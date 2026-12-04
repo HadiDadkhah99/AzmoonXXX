@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
         <variable
@@ -24,12 +25,19 @@
             android:orientation="vertical">
 
             <!-- کارت معرفی آزمون استاندارد ۳۰ سوالی -->
-            <LinearLayout
+
+            <androidx.cardview.widget.CardView
+                app:cardCornerRadius="14dp"
+                app:cardElevation="1dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_card_white"
-                android:elevation="2dp"
+
+                >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingBottom="14dp">
 
@@ -52,6 +60,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        tools:text="تست تست"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentStart="true"
@@ -75,6 +84,7 @@
                     android:paddingEnd="16dp">
 
                     <LinearLayout
+                        android:layout_marginTop="8dp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="8dp"
@@ -155,6 +165,9 @@
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
 
             <!-- کارت تنظیمات اجرا و حالت سه‌بعدی/دوبعدی -->
             <LinearLayout

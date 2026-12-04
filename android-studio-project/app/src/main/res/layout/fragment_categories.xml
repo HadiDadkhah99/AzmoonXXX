@@ -79,6 +79,7 @@
                 android:padding="3dp">
 
                 <androidx.appcompat.widget.AppCompatButton
+                    android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                     android:id="@+id/btnCount10"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -95,6 +96,7 @@
                     app:segActive="@{vm.categoryQuestionCount == 10}" />
 
                 <androidx.appcompat.widget.AppCompatButton
+                    android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                     android:id="@+id/btnCount20"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -111,6 +113,7 @@
                     app:segActive="@{vm.categoryQuestionCount == 20}" />
 
                 <androidx.appcompat.widget.AppCompatButton
+                    android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                     android:id="@+id/btnCount30"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"

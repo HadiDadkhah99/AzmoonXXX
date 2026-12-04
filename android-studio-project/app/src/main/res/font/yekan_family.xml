@@ -2,10 +2,10 @@
 <font-family xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <font
-        android:font="@font/yekan"
+        android:font="@font/iran_yekan_reqular_mobile_fa_num"
         android:fontStyle="normal"
         android:fontWeight="400"
-        app:font="@font/yekan"
+        app:font="@font/iran_yekan_reqular_mobile_fa_num"
         app:fontStyle="normal"
         app:fontWeight="400" />
     <font
