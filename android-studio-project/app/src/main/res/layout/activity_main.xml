@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <import type="android.view.View" />
+        <variable
+            name="vm"
+            type="com.foc.exam.driver.viewmodel.MainObservableViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/mainRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/surface_bg">
+
+        <FrameLayout
+            android:id="@+id/topBarContainer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_topbar_navy"
+            android:elevation="4dp"
+            android:visibility="@{vm.showMainChrome ? View.VISIBLE : View.GONE}"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <RelativeLayout
+                android:id="@+id/topBar"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <TextView
+                    android:id="@+id/tvTopbarTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:text="@{vm.topbarTitle}"
+                    android:textColor="@color/white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnSoundToggle"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_sound_toggle"
+                    android:onClick="@{() -> vm.toggleSound()}"
+                    android:src="@{vm.soundEnabled ? @drawable/ic_sound_on : @drawable/ic_sound_off}"
+                    app:tint="@color/white" />
+            </RelativeLayout>
+        </FrameLayout>
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/navHostFragment"
+            android:name="androidx.navigation.fragment.NavHostFragment"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:defaultNavHost="true"
+            app:layout_constraintBottom_toTopOf="@id/bottomNavContainer"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/topBarContainer"
+            app:navGraph="@navigation/nav_graph" />
+
+        <LinearLayout
+            android:id="@+id/bottomNavContainer"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:background="@color/white"
+            android:elevation="10dp"
+            android:orientation="vertical"
+            android:visibility="@{vm.showMainChrome ? View.VISIBLE : View.GONE}"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/border_subtle" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="64dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:weightSum="4">
+
+                <LinearLayout
+                    android:id="@+id/navExamTab"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/tab_exam"
+                        android:src="@drawable/ic_nav_exam"
+                        app:navTint="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/tab_exam"
+                        android:textColor="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}"
+                        android:textSize="11sp"
+                        app:navBold="@{vm.activeTabIndex == 0}" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navGameTab"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/tab_game"
+                        android:src="@drawable/ic_nav_game"
+                        app:navTint="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/tab_game"
+                        android:textColor="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}"
+                        android:textSize="11sp"
+                        app:navBold="@{vm.activeTabIndex == 1}" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navCategoriesTab"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/tab_categories"
+                        android:src="@drawable/ic_nav_categories"
+                        app:navTint="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/tab_categories"
+                        android:textColor="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}"
+                        android:textSize="11sp"
+                        app:navBold="@{vm.activeTabIndex == 2}" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/navProfileTab"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/tab_profile"
+                        android:src="@drawable/ic_nav_profile"
+                        app:navTint="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="@string/tab_profile"
+                        android:textColor="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}"
+                        android:textSize="11sp"
+                        app:navBold="@{vm.activeTabIndex == 3}" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

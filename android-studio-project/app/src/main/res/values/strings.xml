@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">آیین‌ران</string>
+
+    <!-- Bottom Tabs & Topbar Titles -->
+    <string name="tab_exam">آزمون</string>
+    <string name="tab_game">آموزش با بازی</string>
+    <string name="tab_categories">دسته‌بندی‌ها</string>
+    <string name="tab_profile">کارنامه</string>
+
+    <string name="title_exam">آزمون آیین‌نامه</string>
+    <string name="title_game">آموزش با بازی</string>
+    <string name="title_categories">دسته‌بندی‌ها و تابلوها</string>
+    <string name="title_profile">کارنامه و سوابق</string>
+
+    <!-- Exam & Game Titles -->
+    <string name="exam_title_sheet">آزمون ۳۰ سوالی آیین‌نامه</string>
+    <string name="exam_title_drive">آزمون ۳۰ سوالی در مسیر رانندگی</string>
+    <string name="practice_title_default">تست موضوعی</string>
+    <string name="category_fallback">آیین‌نامه</string>
+
+    <string name="game_title_signs">آموزش با بازی: تابلوها</string>
+    <string name="game_title_right_of_way">آموزش با بازی: حق تقدم</string>
+    <string name="game_title_lights">آموزش با بازی: چراغ‌ها و عابر</string>
+    <string name="game_title_mixed">آموزش با بازی: مسیر ترکیبی</string>
+    <string name="game_title_category_fmt">بازی: %1$s</string>
+
+    <!-- Categories -->
+    <string name="cat_signs_title">تابلوها و علائم راهنمایی</string>
+    <string name="cat_signs_desc">بازدارنده، اخطاری، انتظامی، اخباری و تابلوهای مکمل</string>
+    <string name="cat_right_of_way_title">حق تقدم در تقاطع‌ها و میادین</string>
+    <string name="cat_right_of_way_desc">چهارراه هم‌عرض، سه‌راهی، میدان، خیابان اصلی و خودروی امدادی</string>
+    <string name="cat_technical_safety_title">فنی خودرو و کمک‌های اولیه</string>
+    <string name="cat_technical_safety_desc">سیستم ترمز، موتور، لاستیک، باتری، تجهیزات ایمنی و امداد</string>
+    <string name="cat_speed_highway_title">سرعت مجاز و مقررات بزرگراه</string>
+    <string name="cat_speed_highway_desc">سقف سرعت در شهر، جاده، آزادراه، شب و شرایط جوی نامساعد</string>
+    <string name="cat_overtaking_parking_title">سبقت، پارک و فواصل ایمنی</string>
+    <string name="cat_overtaking_parking_desc">قوانین سبقت مجاز و ممنوع، توقف کنار خیابان و فاصله طولی</string>
+    <string name="cat_lights_pedestrians_title">چراغ‌های راهنمایی و عابر پیاده</string>
+    <string name="cat_lights_pedestrians_desc">چراغ چشمک‌زن، خط‌کشی عابر پیاده، فرمان پلیس و قوانین شب</string>
+
+    <string name="cat_count_fmt">%1$s سوال</string>
+    <string name="cat_best_fmt">بهترین: %1$s٪</string>
+    <string name="cat_quick_btn_fmt">تست سریع (%1$s)</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_total_exams_fmt">%1$s آزمون</string>
+    <string name="profile_avg_score_fmt">%1$s٪ (قبولی: %2$s)</string>
+    <string name="exam_ready_default">آماده شروع</string>
+    <string name="exam_last_passed_fmt">آخرین آزمون: %1$s از %2$s</string>
+    <string name="exam_last_failed_fmt">آخرین: %1$s از %2$s</string>
+
+    <string name="render_mode_3d">نمایش: سه‌بعدی</string>
+    <string name="render_mode_2d">نمایش: دوبعدی</string>
+    <string name="sound_on_label">صدا: روشن</string>
+    <string name="sound_off_label">صدا: بی‌صدا</string>
+
+    <!-- Quiz -->
+    <string name="quiz_question_num_fmt">سوال %1$s از %2$s</string>
+    <string name="quiz_pass_hint_fmt">حد نصاب: %1$s از %2$s</string>
+    <string name="quiz_verdict_correct">پاسخ صحیح است</string>
+    <string name="quiz_verdict_wrong_fmt">پاسخ نادرست — گزینه %1$s صحیح است</string>
+    <string name="quiz_next_results">مشاهده کارنامه</string>
+    <string name="quiz_next_question">سوال بعدی</string>
+
+    <!-- Results -->
+    <string name="results_verdict_passed">قبول شده</string>
+    <string name="results_verdict_failed">مردود</string>
+    <string name="results_headline_passed">تبریک! در آزمون آیین‌نامه قبول شدید</string>
+    <string name="results_headline_failed">نیاز به تمرین بیشتر دارید</string>
+    <string name="results_subtitle_passed_fmt">شما با کسب %1$s پاسخ صحیح از %2$s سوال، حد نصاب قبولی (%3$s) را به دست آوردید.</string>
+    <string name="results_subtitle_failed_fmt">برای قبولی در این بخش حداقل به %1$s پاسخ صحیح نیاز بود. اشتباهات خود را مرور کنید.</string>
+    <string name="results_score_fmt">%1$s / %2$s</string>
+    <string name="results_percent_fmt">%1$s٪</string>
+    <string name="results_review_perfect">عملکرد بدون خطا</string>
+    <string name="results_review_mistakes_fmt">مرور اشتباهات (%1$s مورد)</string>
+
+    <!-- Misc -->
+    <string name="label_you">شما</string>
+    <string name="cd_sound_toggle">تغییر وضعیت صدا</string>
+    <string name="cd_back">بازگشت</string>
+</resources>

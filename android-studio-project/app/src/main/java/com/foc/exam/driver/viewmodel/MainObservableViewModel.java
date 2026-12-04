@@ -1,0 +1,292 @@
+package com.foc.exam.driver.viewmodel;
+
+import android.content.Context;
+
+import androidx.databinding.BaseObservable;
+import androidx.databinding.Bindable;
+
+import com.foc.exam.driver.BR;
+import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.HistoryRepository;
+import com.foc.exam.driver.data.QuestionRepository;
+import com.foc.exam.driver.model.CategoryItem;
+import com.foc.exam.driver.model.ExamHistoryItem;
+import com.foc.exam.driver.util.PersianFormat;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainObservableViewModel extends BaseObservable {
+    private final Context appContext;
+    private final QuestionRepository questionRepository;
+    private final HistoryRepository historyRepository;
+
+    private String topbarTitle;
+    private int activeTabIndex = 0; // 0=exam, 1=game, 2=categories, 3=profile
+    private boolean showMainChrome = true;
+    private String examStyle = "sheet"; // "sheet" | "drive"
+    private String renderMode = "3d";   // "3d" | "2d"
+    private boolean soundEnabled = true;
+    private int categoryQuestionCount = 10;
+    private String categoriesSubTab = "topics"; // "topics" | "signs_guide"
+
+    private String examReadinessText;
+    private int examReadinessStatus = 0; // 0 = neutral, 1 = ok, -1 = err
+    private String totalExamsText;
+    private String avgScoreText;
+    private boolean historyEmpty = true;
+
+    public MainObservableViewModel(Context context) {
+        this.appContext = context.getApplicationContext();
+        this.questionRepository = QuestionRepository.getInstance(this.appContext);
+        this.historyRepository = new HistoryRepository(this.appContext);
+        this.topbarTitle = appContext.getString(R.string.title_exam);
+        this.examReadinessText = appContext.getString(R.string.exam_ready_default);
+        this.soundEnabled = historyRepository.isSoundEnabled();
+        this.renderMode = historyRepository.getRenderMode();
+        refreshFromHistory();
+    }
+
+    public void refreshFromHistory() {
+        List<ExamHistoryItem> list = historyRepository.getHistory();
+        int total = list.size();
+        int passedCount = 0;
+        int pctSum = 0;
+        ExamHistoryItem lastOfficial = null;
+
+        for (ExamHistoryItem item : list) {
+            if (item.passed) passedCount++;
+            pctSum += item.getPercent();
+            if (lastOfficial == null && "official".equals(item.mode)) {
+                lastOfficial = item;
+            }
+        }
+
+        int avgPct = total > 0 ? Math.round(pctSum / (float) total) : 0;
+        this.totalExamsText = appContext.getString(R.string.profile_total_exams_fmt, PersianFormat.toFa(total));
+        this.avgScoreText = appContext.getString(
+                R.string.profile_avg_score_fmt,
+                PersianFormat.toFa(avgPct),
+                PersianFormat.toFa(passedCount)
+        );
+        this.historyEmpty = list.isEmpty();
+
+        if (lastOfficial != null) {
+            int resId = lastOfficial.passed ? R.string.exam_last_passed_fmt : R.string.exam_last_failed_fmt;
+            this.examReadinessText = appContext.getString(
+                    resId,
+                    PersianFormat.toFa(lastOfficial.correct),
+                    PersianFormat.toFa(lastOfficial.total)
+            );
+            this.examReadinessStatus = lastOfficial.passed ? 1 : -1;
+        } else {
+            this.examReadinessText = appContext.getString(R.string.exam_ready_default);
+            this.examReadinessStatus = 0;
+        }
+
+        notifyPropertyChanged(BR.totalExamsText);
+        notifyPropertyChanged(BR.avgScoreText);
+        notifyPropertyChanged(BR.historyEmpty);
+        notifyPropertyChanged(BR.examReadinessText);
+        notifyPropertyChanged(BR.examReadinessStatus);
+    }
+
+    public List<CategoryItem> buildCategoryItems() {
+        List<CategoryItem> items = new ArrayList<>();
+        String[] keys = {"signs", "right_of_way", "technical_safety", "speed_highway", "overtaking_parking", "lights_pedestrians"};
+        int[] titleRes = {
+                R.string.cat_signs_title,
+                R.string.cat_right_of_way_title,
+                R.string.cat_technical_safety_title,
+                R.string.cat_speed_highway_title,
+                R.string.cat_overtaking_parking_title,
+                R.string.cat_lights_pedestrians_title
+        };
+        int[] descRes = {
+                R.string.cat_signs_desc,
+                R.string.cat_right_of_way_desc,
+                R.string.cat_technical_safety_desc,
+                R.string.cat_speed_highway_desc,
+                R.string.cat_overtaking_parking_desc,
+                R.string.cat_lights_pedestrians_desc
+        };
+
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            int available = questionRepository.countByCategory(key);
+            Integer best = historyRepository.getBestPercentForCategory(key);
+            String countBadge = appContext.getString(R.string.cat_count_fmt, PersianFormat.toFa(available));
+            String statusBadge = best != null
+                    ? appContext.getString(R.string.cat_best_fmt, PersianFormat.toFa(best))
+                    : countBadge;
+            boolean passedBest = best != null && best >= 90;
+            int quickCount = Math.min(categoryQuestionCount, Math.max(1, available));
+            String quickBtn = appContext.getString(R.string.cat_quick_btn_fmt, PersianFormat.toFa(quickCount));
+            items.add(new CategoryItem(
+                    key,
+                    appContext.getString(titleRes[i]),
+                    appContext.getString(descRes[i]),
+                    countBadge,
+                    statusBadge,
+                    passedBest,
+                    best != null,
+                    quickBtn
+            ));
+        }
+        return items;
+    }
+
+    public List<ExamHistoryItem> getHistoryItems() {
+        return historyRepository.getHistory();
+    }
+
+    @Bindable
+    public String getTopbarTitle() {
+        return topbarTitle;
+    }
+
+    public void setTopbarTitle(String topbarTitle) {
+        this.topbarTitle = topbarTitle;
+        notifyPropertyChanged(BR.topbarTitle);
+    }
+
+    @Bindable
+    public int getActiveTabIndex() {
+        return activeTabIndex;
+    }
+
+    public void setActiveTabIndex(int index) {
+        this.activeTabIndex = index;
+        notifyPropertyChanged(BR.activeTabIndex);
+    }
+
+    @Bindable
+    public boolean isShowMainChrome() {
+        return showMainChrome;
+    }
+
+    public void setShowMainChrome(boolean showMainChrome) {
+        if (this.showMainChrome != showMainChrome) {
+            this.showMainChrome = showMainChrome;
+            notifyPropertyChanged(BR.showMainChrome);
+        }
+    }
+
+    @Bindable
+    public String getExamStyle() {
+        return examStyle;
+    }
+
+    public void selectExamStyle(String style) {
+        this.examStyle = style;
+        notifyPropertyChanged(BR.examStyle);
+        notifyPropertyChanged(BR.sheetExamStyle);
+        notifyPropertyChanged(BR.driveExamStyle);
+    }
+
+    @Bindable
+    public boolean isSheetExamStyle() {
+        return "sheet".equals(examStyle);
+    }
+
+    @Bindable
+    public boolean isDriveExamStyle() {
+        return "drive".equals(examStyle);
+    }
+
+    @Bindable
+    public String getRenderMode() {
+        return renderMode;
+    }
+
+    public void selectRenderMode(String mode) {
+        this.renderMode = mode;
+        historyRepository.setRenderMode(mode);
+        notifyPropertyChanged(BR.renderMode);
+        notifyPropertyChanged(BR.render3d);
+        notifyPropertyChanged(BR.renderModeLabel);
+    }
+
+    @Bindable
+    public boolean isRender3d() {
+        return "3d".equals(renderMode);
+    }
+
+    @Bindable
+    public String getRenderModeLabel() {
+        return appContext.getString(isRender3d() ? R.string.render_mode_3d : R.string.render_mode_2d);
+    }
+
+    @Bindable
+    public boolean isSoundEnabled() {
+        return soundEnabled;
+    }
+
+    public void toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        historyRepository.setSoundEnabled(soundEnabled);
+        notifyPropertyChanged(BR.soundEnabled);
+        notifyPropertyChanged(BR.soundLabel);
+    }
+
+    @Bindable
+    public String getSoundLabel() {
+        return appContext.getString(soundEnabled ? R.string.sound_on_label : R.string.sound_off_label);
+    }
+
+    @Bindable
+    public int getCategoryQuestionCount() {
+        return categoryQuestionCount;
+    }
+
+    public void setCategoryQuestionCount(int count) {
+        this.categoryQuestionCount = count;
+        notifyPropertyChanged(BR.categoryQuestionCount);
+    }
+
+    @Bindable
+    public String getCategoriesSubTab() {
+        return categoriesSubTab;
+    }
+
+    public void setCategoriesSubTab(String subTab) {
+        this.categoriesSubTab = subTab;
+        notifyPropertyChanged(BR.categoriesSubTab);
+        notifyPropertyChanged(BR.topicsSubTabActive);
+    }
+
+    @Bindable
+    public boolean isTopicsSubTabActive() {
+        return "topics".equals(categoriesSubTab);
+    }
+
+    @Bindable
+    public String getExamReadinessText() {
+        return examReadinessText;
+    }
+
+    @Bindable
+    public int getExamReadinessStatus() {
+        return examReadinessStatus;
+    }
+
+    @Bindable
+    public String getTotalExamsText() {
+        return totalExamsText;
+    }
+
+    @Bindable
+    public String getAvgScoreText() {
+        return avgScoreText;
+    }
+
+    @Bindable
+    public boolean isHistoryEmpty() {
+        return historyEmpty;
+    }
+
+    public void clearHistory() {
+        historyRepository.clearHistory();
+        refreshFromHistory();
+    }
+}

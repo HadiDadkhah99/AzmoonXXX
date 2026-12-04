@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2b364b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>آیین‌ران سه‌بعدی | شبیه‌ساز آزمون آیین‌نامه راهنمایی و رانندگی ایران</title>
+    <meta
+      name="description"
+      content="بازی سه‌بعدی آموزش و شبیه‌ساز آزمون استاندارد آیین‌نامه راهنمایی و رانندگی ایران با ۳۰ سوال تصادفی، تست‌های موضوعی و آموزش با بازی."
+    />
+    <meta property="og:title" content="آیین‌ران سه‌بعدی | شبیه‌ساز آزمون آیین‌نامه ایران" />
+    <meta
+      property="og:description"
+      content="آزمون سه‌بعدی و موضوعی آیین‌نامه راهنمایی و رانندگی ایران؛ ۳۰ سوال تصادفی با حد نصاب قبولی ۲۷ پاسخ صحیح."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      if (
+        location.search.indexOf('webview=1') !== -1 ||
+        location.search.indexOf('autostart=1') !== -1
+      ) {
+        document.documentElement.classList.add('is-webview-direct');
+      }
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.js",
+          "three/examples/jsm/environments/RoomEnvironment.js": "./vendor/three/RoomEnvironment.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Dedicated isolated container for Three.js WebGL / 2D driving canvas -->
+      <div id="canvas-container" aria-label="نمای مسیر رانندگی"></div>
+
+      <!-- Fallback banner if both WebGL and 2D Canvas fail -->
+      <div id="webgl-fallback" class="hidden" role="alert">
+        <div class="fallback-card">
+          <h2>عدم پشتیبانی از گرافیک سه‌بعدی</h2>
+          <p>لطفاً شتاب‌دهنده سخت‌افزاری مرورگر را فعال کنید یا از حالت آزمون استاندارد استفاده نمایید.</p>
+        </div>
+      </div>
+
+      <!-- Native Android Main Shell (Tabs: Exam, Game, Categories, Profile) -->
+      <div id="app-shell" class="app-shell">
+        <!-- Curved Deep-Navy Top App Bar (matches Android WebView design) -->
+        <header id="shell-topbar" class="android-topbar">
+          <div class="topbar-side">
+            <button id="btn-topbar-sound" type="button" class="topbar-icon-btn" aria-label="تنظیم صدا" aria-pressed="false">
+              <svg class="svg-vol-on" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+              <svg class="svg-vol-off" viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </button>
+          </div>
+          <h1 id="shell-title" class="topbar-title">آزمون آیین‌نامه</h1>
+          <div class="topbar-side topbar-side-end"></div>
+        </header>
+
+        <!-- Sub-Tab Strip (Directly beneath header, matching Screenshot 1 & 3) -->
+        <div id="sub-tab-bar" class="sub-tab-bar hidden" role="tablist" aria-label="زیربخش‌ها"></div>
+
+        <!-- Scrollable App Body -->
+        <main id="shell-content" class="shell-content">
+          <!-- TAB 1: Official 30-Question Exam -->
+          <section id="view-exam" class="tab-view" aria-label="آزمون ۳۰ سوالی">
+            <div class="content-wrap">
+              <!-- Navy Hero Header Extension Card -->
+              <div class="android-card hero-exam-card">
+                <div class="card-corner-row">
+                  <span class="corner-tag-dark">شبیه‌ساز رسمی</span>
+                  <span id="exam-readiness-tag" class="corner-tag-status status-neutral">آماده شروع</span>
+                </div>
+                <div class="hero-exam-body">
+                  <h2 class="section-heading">آزمون جامع آیین‌نامه (۳۰ سوال تصادفی)</h2>
+                  <p class="section-desc">
+                    در هر نوبت ۳۰ سوال استاندارد از تمامی بخش‌های تابلوها، حق تقدم، فنی، سرعت و مقررات به‌صورت تصادفی انتخاب می‌شود.
+                  </p>
+                  <div class="kv-list">
+                    <div class="kv-row">
+                      <span class="kv-label">تعداد سوالات هر آزمون :</span>
+                      <strong class="kv-val tabular">۳۰ سوال تصادفی</strong>
+                    </div>
+                    <div class="kv-row">
+                      <span class="kv-label">حداقل نمره قبولی :</span>
+                      <strong class="kv-val text-ok tabular">۲۷ پاسخ صحیح از ۳۰</strong>
+                    </div>
+                    <div class="kv-row">
+                      <span class="kv-label">زمان استاندارد آزمون :</span>
+                      <strong class="kv-val tabular">۲۰ دقیقه</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Exam Delivery Style Selector (Screenshot 3 stacked card aesthetic) -->
+              <div class="android-card form-card">
+                <div class="form-group">
+                  <label class="form-label">نحوه برگزاری آزمون</label>
+                  <div class="navy-choice-stack" role="radiogroup" aria-label="نحوه برگزاری آزمون">
+                    <button id="btn-exam-style-sheet" type="button" class="navy-choice-btn is-selected" aria-pressed="true">
+                      <span class="choice-title">برگه آزمون استاندارد (سریع و تحلیلی)</span>
+                      <span class="choice-sub">پاسخگویی سریع با تایمر ۲۰ دقیقه‌ای، دیاگرام تقاطع و کارنامه فوری</span>
+                    </button>
+                    <button id="btn-exam-style-drive" type="button" class="navy-choice-btn" aria-pressed="false">
+                      <span class="choice-title">آزمون در مسیر رانندگی (3D / 2D)</span>
+                      <span class="choice-sub">رانندگی در شهر و بزرگراه همراه با ۳۰ چالش واقعی جاده</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-group form-group-spaced">
+                  <label class="form-label">حالت نمایش مسیر رانندگی</label>
+                  <div class="segmented-control" role="radiogroup" aria-label="انتخاب حالت نمایش سه‌بعدی یا دوبعدی">
+                    <button type="button" class="seg-btn is-active" data-render-mode="3d" aria-pressed="true">
+                      <span>سه‌بعدی (3D)</span>
+                    </button>
+                    <button type="button" class="seg-btn" data-render-mode="2d" aria-pressed="false">
+                      <span>دوبعدی (2D)</span>
+                    </button>
+                  </div>
+                  <p id="exam-render-mode-note" class="inline-alert hidden" role="status"></p>
+                </div>
+
+                <div class="exam-action-footer">
+                  <div class="exam-footer-info">
+                    <span class="muted-label">نمره قبولی</span>
+                    <strong class="tabular">۲۷ از ۳۰</strong>
+                  </div>
+                  <button id="btn-launch-exam" type="button" class="btn-navy-cta">
+                    <span>شروع آزمون ۳۰ سوالی</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: Learn with Game (3D / 2D Driving Simulator) -->
+          <section id="view-game" class="tab-view hidden" aria-label="آموزش با بازی">
+            <div class="content-wrap">
+              <div class="android-card form-card">
+                <div class="card-head-inline">
+                  <div>
+                    <h2 class="section-heading">آموزش آیین‌نامه با بازی رانندگی</h2>
+                    <p class="section-desc">
+                      در خیابان‌ها و بزرگراه‌های سه‌بعدی رانندگی کنید، تابلوها و تقاطع‌ها را از نزدیک ببینید و حق تقدم را در صحنه یاد بگیرید.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">کیفیت نمایش مسیر بازی</label>
+                  <div class="segmented-control" role="radiogroup" aria-label="حالت نمایش مسیر">
+                    <button id="btn-render-3d" type="button" class="seg-btn is-active" data-render-mode="3d" aria-pressed="true">
+                      <span>نمای سه‌بعدی (3D)</span>
+                    </button>
+                    <button id="btn-render-2d" type="button" class="seg-btn" data-render-mode="2d" aria-pressed="false">
+                      <span>نمای دوبعدی (2D)</span>
+                    </button>
+                  </div>
+                  <p id="render-mode-note" class="inline-alert hidden" role="status"></p>
+                </div>
+              </div>
+
+              <div class="cards-grid">
+                <div class="android-card game-stage-card">
+                  <div class="card-corner-row">
+                    <span class="corner-tag-dark">مسیر آموزشی</span>
+                    <span class="corner-tag-status status-ok">پیشنهادی</span>
+                  </div>
+                  <div class="stage-body">
+                    <h3 class="stage-title">سفر آموزشی ترکیبی (۱۰ چالش)</h3>
+                    <p class="stage-desc">ترکیب تابلوهای کنار جاده، چهارراه، میدان، چراغ قرمز و قوانین سرعت در یک مسیر کوتاه.</p>
+                    <button type="button" class="btn-navy-full" data-game-mode="practice" data-game-cat="all" data-game-count="10">
+                      <span>شروع رانندگی آموزشی</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="android-card game-stage-card">
+                  <div class="card-corner-row">
+                    <span class="corner-tag-dark">چالش حق تقدم</span>
+                    <span class="corner-tag-status status-info">۱۰ تقاطع</span>
+                  </div>
+                  <div class="stage-body">
+                    <h3 class="stage-title">تمرین تقاطع‌ها و میادین</h3>
+                    <p class="stage-desc">مواجهه مستقیم با خودروهای امدادی، سه‌راهی، چهارراه هم‌عرض و میدان‌ها با نمای بالا.</p>
+                    <button type="button" class="btn-navy-full" data-game-mode="practice" data-game-cat="right_of_way" data-game-count="10">
+                      <span>ورود به چالش حق تقدم</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="android-card game-stage-card">
+                  <div class="card-corner-row">
+                    <span class="corner-tag-dark">تابلوخوانی</span>
+                    <span class="corner-tag-status status-info">۱۰ تابلو</span>
+                  </div>
+                  <div class="stage-body">
+                    <h3 class="stage-title">جاده تابلوها، شیب و تونل</h3>
+                    <p class="stage-desc">تشخیص تابلوهای بازدارنده، اخطاری و انتظامی در جاده‌های شهری، کوهستانی و تقاطع ریل.</p>
+                    <button type="button" class="btn-navy-full" data-game-mode="practice" data-game-cat="signs" data-game-count="10">
+                      <span>شروع مسیر تابلوها</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="android-card game-stage-card">
+                  <div class="card-corner-row">
+                    <span class="corner-tag-dark">مسیر کامل</span>
+                    <span class="corner-tag-status status-ok">۳۰ مرحله</span>
+                  </div>
+                  <div class="stage-body">
+                    <h3 class="stage-title">آزمون کامل ۳۰ مرحله‌ای در جاده</h3>
+                    <p class="stage-desc">شبیه‌ساز کامل آزمون اصلی آیین‌نامه در حین رانندگی با ثبت نمره نهایی در کارنامه.</p>
+                    <button type="button" class="btn-navy-full" data-game-mode="official" data-game-cat="all" data-game-count="30">
+                      <span>شروع آزمون سه‌بعدی</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: Categorized Tests & Signs Encyclopedia -->
+          <section id="view-categories" class="tab-view hidden" aria-label="دسته‌بندی آزمون‌ها">
+            <div class="content-wrap">
+              <!-- Sub-view 1: Topic Tests -->
+              <div id="subview-topics">
+                <div class="android-card compact-control-card">
+                  <span class="form-label-inline">تعداد سوال در هر تست موضوعی:</span>
+                  <div class="segmented-control segmented-sm" role="radiogroup" aria-label="تعداد سوال دسته‌بندی">
+                    <button type="button" class="seg-btn is-active" data-cat-count="10" aria-pressed="true">۱۰ سوال</button>
+                    <button type="button" class="seg-btn" data-cat-count="20" aria-pressed="false">۲۰ سوال</button>
+                    <button type="button" class="seg-btn" data-cat-count="30" aria-pressed="false">۳۰ سوال</button>
+                  </div>
+                </div>
+
+                <div id="categories-grid" class="cards-grid">
+                  <!-- Populated dynamically from QUESTIONS_DB -->
+                </div>
+              </div>
+
+              <!-- Sub-view 2: Signs Guide -->
+              <div id="subview-signs-guide" class="hidden">
+                <div class="android-card compact-control-card signs-toolbar">
+                  <input
+                    id="signs-search-input"
+                    type="search"
+                    class="android-input"
+                    placeholder="جستجوی نام یا مفهوم تابلو (مثلاً ایست، سبقت، سرعت)..."
+                    aria-label="جستجوی تابلو"
+                  />
+                  <div class="segmented-control signs-filter-scroll" role="radiogroup" aria-label="فیلتر نوع تابلو">
+                    <button type="button" class="seg-btn is-active" data-sign-filter="all" aria-pressed="true">همه</button>
+                    <button type="button" class="seg-btn" data-sign-filter="prohibitory" aria-pressed="false">انتظامی / بازدارنده</button>
+                    <button type="button" class="seg-btn" data-sign-filter="mandatory" aria-pressed="false">دستوری</button>
+                    <button type="button" class="seg-btn" data-sign-filter="warning" aria-pressed="false">اخطاری</button>
+                    <button type="button" class="seg-btn" data-sign-filter="info" aria-pressed="false">اخباری</button>
+                    <button type="button" class="seg-btn" data-sign-filter="guide" aria-pressed="false">راهنما / محلی</button>
+                    <button type="button" class="seg-btn" data-sign-filter="supplementary" aria-pressed="false">مکمل</button>
+                  </div>
+                </div>
+                <div id="signs-catalog-grid" class="signs-grid">
+                  <!-- Populated dynamically with rendered canvases -->
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: Profile & Results History (Styled directly after Screenshot 2) -->
+          <section id="view-profile" class="tab-view hidden" aria-label="پروفایل و کارنامه">
+            <!-- Deep Navy Curved Profile Banner (matches Screenshot 2) -->
+            <div class="profile-navy-banner">
+              <div class="profile-actions-grid">
+                <button id="btn-profile-sound" type="button" class="pill-white-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+                  </svg>
+                  <span id="profile-sound-label">صدا: روشن</span>
+                </button>
+                <button id="btn-profile-render" type="button" class="pill-white-btn">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                    <path d="M21 16.5c0 .38-.21.71-.53.88l-7.9 4.44c-.16.12-.36.18-.57.18-.21 0-.41-.06-.57-.18l-7.9-4.44A.991.991 0 013 16.5v-9c0-.38.21-.71.53-.88l7.9-4.44c.16-.12.36-.18.57-.18.21 0 .41.06.57.18l7.9 4.44c.32.17.53.5.53.88v9z"/>
+                  </svg>
+                  <span id="profile-render-label">نمایش: سه‌بعدی</span>
+                </button>
+                <button id="btn-profile-clear" type="button" class="pill-white-btn pill-danger-text">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                  </svg>
+                  <span>پاک کردن کارنامه</span>
+                </button>
+              </div>
+
+              <div class="profile-summary-pills">
+                <div class="summary-white-pill">
+                  <span>آزمون‌های انجام‌شده:</span>
+                  <strong id="profile-total-exams" class="tabular">۰ آزمون</strong>
+                </div>
+                <div class="summary-white-pill">
+                  <span>میانگین نمره کل:</span>
+                  <strong id="profile-avg-score" class="tabular">۰٪ (قبولی: ۰)</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="content-wrap profile-history-wrap">
+              <div class="android-card form-card">
+                <h2 class="section-heading">پروژه آماده اندروید استودیو (Java + MVVM)</h2>
+                <p class="section-desc">
+                  نسخه کامل اندروید با معماری MVVM (بر پایه BaseObservable و DataBinding)، بخش‌های نیتیو و بازی سه‌بعدی در پوشه assets.
+                </p>
+                <a
+                  href="./downloads/AeenRanAndroidStudio.zip"
+                  download="AeenRanAndroidStudio.zip"
+                  class="btn-navy-full"
+                  style="text-decoration: none;"
+                >
+                  <span>دانلود فایل زیپ پروژه Android Studio</span>
+                </a>
+              </div>
+
+              <div class="section-title-row">
+                <h2 class="history-section-title">کارنامه و آزمون‌های اخیر</h2>
+              </div>
+              <div id="history-list" class="history-list">
+                <!-- Populated dynamically with Screenshot 1 & 2 style white cards -->
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- Fixed Native Android Bottom Navigation Bar -->
+        <nav id="bottom-nav" class="bottom-nav" aria-label="منوی اصلی">
+          <button type="button" class="nav-tab is-active" data-tab="exam" aria-current="page">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="m9 14 2 2 4-4"/>
+            </svg>
+            <span>آزمون</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="game">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>
+              <circle cx="7" cy="17" r="2"/>
+              <circle cx="17" cy="17" r="2"/>
+            </svg>
+            <span>آموزش با بازی</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="categories">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+            </svg>
+            <span>دسته‌بندی‌ها</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="profile">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20a8 8 0 0 1 16 0"/>
+            </svg>
+            <span>کارنامه</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Standalone Android Theory Test Activity (for 30-Q Exam & Topic Tests) -->
+      <section id="theory-quiz-view" class="theory-quiz-view hidden" aria-label="صفحه آزمون">
+        <header class="android-topbar theory-topbar">
+          <div class="topbar-side">
+            <button id="btn-theory-exit" type="button" class="topbar-icon-btn" aria-label="خروج از آزمون">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="theory-title-group">
+            <span id="theory-title" class="topbar-title">آزمون ۳۰ سوالی</span>
+          </div>
+          <div class="topbar-side topbar-side-end">
+            <span id="theory-timer" class="theory-timer mono tabular">20:00</span>
+          </div>
+        </header>
+
+        <div class="theory-progress-track">
+          <div id="theory-progress-fill" class="theory-progress-fill" style="width: 0%"></div>
+        </div>
+
+        <div class="theory-body">
+          <div class="theory-card">
+            <div class="theory-meta">
+              <span id="t-category" class="q-category">تابلوها و علائم راهنمایی</span>
+              <span class="hud-sep" aria-hidden="true">·</span>
+              <span id="t-number" class="tabular">سوال ۱ از ۳۰</span>
+              <span class="hud-sep" aria-hidden="true">·</span>
+              <span id="t-pass-hint" class="tabular">حد نصاب: ۲۷</span>
+            </div>
+
+            <div id="t-visual-wrap" class="t-visual-wrap hidden">
+              <canvas id="t-sign-canvas" width="128" height="128" class="hidden" aria-label="تصویر تابلو"></canvas>
+              <canvas id="t-diagram-canvas" width="240" height="240" class="hidden" aria-label="دیاگرام تقاطع"></canvas>
+            </div>
+
+            <h2 id="t-question-text" class="t-question-text">متن سوال</h2>
+
+            <div id="t-options" class="t-options" role="radiogroup" aria-label="گزینه‌های پاسخ">
+              <!-- Populated dynamically with Screenshot 3 style navy buttons -->
+            </div>
+
+            <div id="t-feedback" class="t-feedback hidden">
+              <div id="t-feedback-verdict" class="feedback-verdict"></div>
+              <p id="t-feedback-exp" class="feedback-explanation"></p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="theory-footer">
+          <div class="theory-footer-stats">
+            <span class="tf-item text-ok tabular">صحیح: <strong id="t-correct-count">۰</strong></span>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <span class="tf-item text-err tabular">غلط: <strong id="t-wrong-count">۰</strong></span>
+          </div>
+          <button id="btn-theory-next" type="button" class="btn-navy-cta" disabled>
+            <span>سوال بعدی</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- Active 3D/2D Driving Game Top App Bar -->
+      <header id="hud-top" class="hud-top hidden" aria-label="اطلاعات رانندگی">
+        <div class="hud-brand">
+          <button id="btn-drive-exit" type="button" class="icon-btn hud-back-btn" aria-label="خروج از بازی">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+            </svg>
+          </button>
+          <span id="hud-mode-label" class="hud-title">آموزش با بازی</span>
+        </div>
+
+        <div class="hud-stats">
+          <div class="hud-stat">
+            <span class="hud-stat-label">سوال</span>
+            <strong id="hud-progress" class="hud-stat-val tabular">۰ / ۱۰</strong>
+          </div>
+          <span class="hud-sep" aria-hidden="true">|</span>
+          <div class="hud-stat">
+            <span class="hud-stat-label">صحیح</span>
+            <strong id="hud-correct" class="hud-stat-val text-ok-light tabular">۰</strong>
+          </div>
+          <span class="hud-sep" aria-hidden="true">|</span>
+          <div class="hud-stat">
+            <span class="hud-stat-label">غلط</span>
+            <strong id="hud-wrong" class="hud-stat-val text-err-light tabular">۰</strong>
+          </div>
+          <span class="hud-sep hide-sm" aria-hidden="true">|</span>
+          <div class="hud-stat hide-sm">
+            <span class="hud-stat-label">سرعت</span>
+            <strong id="hud-speed" class="hud-stat-val mono tabular">0 <small>km/h</small></strong>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-mute" type="button" class="icon-btn hud-sound-btn" aria-label="تنظیم صدا" aria-pressed="false">
+            <span id="icon-sound" class="icon-sound-wrap" aria-hidden="true">
+              <svg class="svg-vol-on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+              </svg>
+              <svg class="svg-vol-off" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mini Top-Down Snapshot Card for Intersections / Roundabouts / Crossings -->
+      <aside id="junction-preview-card" class="junction-preview-card hidden" aria-label="نمای بالا از تقاطع">
+        <div class="jp-header">
+          <span id="jp-title" class="jp-title">نمای بالا از تقاطع</span>
+          <span class="jp-legend"><span class="jp-dot-player" aria-hidden="true"></span>شما</span>
+        </div>
+        <canvas id="junction-preview-canvas" width="240" height="240"></canvas>
+      </aside>
+
+      <!-- Driving Controls Sheet (shown while cruising between challenges) -->
+      <div id="driving-bar" class="driving-bar hidden">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="driving-inner">
+          <div class="driving-hint">
+            <span id="driving-status-text">در حال حرکت به سمت چالش بعدی...</span>
+            <span class="hud-sep hide-sm" aria-hidden="true">·</span>
+            <span class="hide-sm muted-text">شتاب: کلید فاصله (Space)</span>
+          </div>
+          <div class="driving-touch-controls">
+            <button id="btn-boost" type="button" class="btn-navy-cta btn-sm">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z"/>
+              </svg>
+              <span>شتاب تا چالش بعدی</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Anchored Android Quiz Sheet during 3D Driving -->
+      <section id="quiz-dock" class="quiz-dock hidden" aria-live="polite" aria-label="سوال آزمون">
+        <div class="quiz-card">
+          <div class="sheet-handle" aria-hidden="true"></div>
+          <div class="quiz-header">
+            <div class="quiz-meta-line">
+              <span id="q-category" class="q-category">تابلوهای بازدارنده</span>
+              <span class="hud-sep" aria-hidden="true">·</span>
+              <span id="q-number" class="q-number tabular">سوال ۱ از ۱۰</span>
+              <span class="hud-sep" aria-hidden="true">·</span>
+              <span id="q-pass-hint" class="q-pass-hint tabular">حد نصاب: ۹ از ۱۰</span>
+            </div>
+          </div>
+
+          <div class="q-question-row">
+            <div id="q-sign-wrap" class="q-sign-wrap hidden">
+              <canvas id="q-sign-preview" width="112" height="112" aria-label="پیش‌نمایش تابلوی جاده"></canvas>
+            </div>
+            <h2 id="q-text" class="q-question">متن سوال اینجا قرار می‌گیرد</h2>
+          </div>
+
+          <div id="q-options" class="q-options" role="radiogroup" aria-label="گزینه‌های پاسخ"></div>
+
+          <div id="q-feedback" class="q-feedback hidden">
+            <div class="feedback-row">
+              <div class="feedback-body">
+                <div id="feedback-verdict" class="feedback-verdict"></div>
+                <p id="feedback-explanation" class="feedback-explanation"></p>
+              </div>
+              <button id="btn-next" type="button" class="btn-navy-cta btn-next">
+                <span>ادامه رانندگی</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results & Review Screen -->
+      <section id="results-overlay" class="results-overlay hidden" aria-label="نتیجه آزمون">
+        <header class="android-topbar">
+          <div class="topbar-side">
+            <button id="btn-res-close" type="button" class="topbar-icon-btn" aria-label="بازگشت">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+              </svg>
+            </button>
+          </div>
+          <h2 class="topbar-title">کارنامه آزمون</h2>
+          <div class="topbar-side"></div>
+        </header>
+
+        <div class="results-scroll">
+          <div class="results-panel">
+            <div class="android-card results-summary-card">
+              <div class="card-corner-row">
+                <span id="res-mode-tag" class="corner-tag-dark">آزمون ۳۰ سوالی</span>
+                <span id="res-verdict-tag" class="corner-tag-status status-ok">قبول</span>
+              </div>
+              <div class="results-header">
+                <h2 id="res-title" class="res-title"></h2>
+                <p id="res-subtitle" class="res-subtitle"></p>
+              </div>
+              <div class="res-metrics">
+                <div class="metric-box">
+                  <span class="metric-label">نمره کل</span>
+                  <strong id="res-score" class="metric-val tabular">۰ / ۳۰</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">پاسخ صحیح</span>
+                  <strong id="res-correct" class="metric-val text-ok tabular">۰</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">پاسخ غلط</span>
+                  <strong id="res-wrong" class="metric-val text-err tabular">۰</strong>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">درصد قبولی</span>
+                  <strong id="res-percent" class="metric-val tabular">۰٪</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="android-card review-card">
+              <h3 id="review-heading" class="review-heading">مرور اشتباهات آزمون</h3>
+              <div id="review-list" class="review-list"></div>
+            </div>
+
+            <div class="results-actions">
+              <button id="btn-retry" type="button" class="btn-navy-cta">
+                <span>شروع آزمون تصادفی جدید</span>
+              </button>
+              <button id="btn-back-menu" type="button" class="btn-outline-navy">
+                <span>بازگشت به خانه</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

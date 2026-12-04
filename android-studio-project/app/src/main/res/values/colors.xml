@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy_primary">#2B364B</color>
+    <color name="navy_dark">#1D273B</color>
+    <color name="navy_btn">#34405A</color>
+    <color name="surface_bg">#F4F6F9</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_muted">#F8FAFC</color>
+    <color name="border_subtle">#EAECEF</color>
+    <color name="border_card">#E2E8F0</color>
+    <color name="tab_active">#1692D6</color>
+    <color name="tab_inactive">#475569</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#475569</color>
+    <color name="text_muted">#64748B</color>
+    <color name="status_ok">#0ACF83</color>
+    <color name="status_ok_dark">#059669</color>
+    <color name="status_err">#E11D48</color>
+    <color name="status_err_dark">#BE123C</color>
+    <color name="status_warn">#F59E0B</color>
+    <color name="white">#FFFFFF</color>
+</resources>

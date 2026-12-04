@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AeenRan" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/navy_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/tab_active</item>
+        <item name="android:windowBackground">@color/surface_bg</item>
+        <item name="android:statusBarColor">@color/navy_primary</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:layoutDirection">rtl</item>
+        <item name="android:fontFamily">@font/yekan_family</item>
+        <item name="fontFamily">@font/yekan_family</item>
+        <item name="android:textViewStyle">@style/Widget.AeenRan.TextView</item>
+        <item name="android:buttonStyle">@style/Widget.AeenRan.Button</item>
+        <item name="buttonStyle">@style/Widget.AeenRan.Button</item>
+        <item name="android:editTextStyle">@style/Widget.AeenRan.EditText</item>
+    </style>
+
+    <style name="Widget.AeenRan.TextView" parent="android:Widget.TextView">
+        <item name="android:fontFamily">@font/yekan_family</item>
+        <item name="fontFamily">@font/yekan_family</item>
+    </style>
+
+    <style name="Widget.AeenRan.Button" parent="Widget.AppCompat.Button">
+        <item name="android:fontFamily">@font/yekan_family</item>
+        <item name="fontFamily">@font/yekan_family</item>
+    </style>
+
+    <style name="Widget.AeenRan.EditText" parent="Widget.AppCompat.EditText">
+        <item name="android:fontFamily">@font/yekan_family</item>
+        <item name="fontFamily">@font/yekan_family</item>
+    </style>
+
+    <style name="Theme.AeenRan.Game" parent="Theme.AeenRan">
+        <item name="android:statusBarColor">@color/navy_dark</item>
+        <item name="android:navigationBarColor">@color/navy_dark</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

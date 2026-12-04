@@ -1,0 +1,153 @@
+package com.foc.exam.driver.ui;
+
+import android.os.Bundle;
+import android.view.View;
+import android.view.animation.OvershootInterpolator;
+
+import androidx.annotation.IdRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.databinding.DataBindingUtil;
+import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.foc.exam.driver.R;
+import com.foc.exam.driver.databinding.ActivityMainBinding;
+import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
+import com.foc.exam.driver.ui.fragment.QuizFragment;
+import com.foc.exam.driver.util.EdgeToEdgeHelper;
+import com.foc.exam.driver.viewmodel.MainObservableViewModel;
+
+public class MainActivity extends AppCompatActivity {
+    private ActivityMainBinding binding;
+    private MainObservableViewModel viewModel;
+    private NavController navController;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
+        viewModel = new MainObservableViewModel(this);
+        binding.setVm(viewModel);
+
+        EdgeToEdgeHelper.setup(
+                this,
+                binding.mainRoot,
+                binding.topBarContainer,
+                binding.bottomNavContainer,
+                false,
+                true
+        );
+
+        NavHostFragment navHostFragment = (NavHostFragment)
+                getSupportFragmentManager().findFragmentById(R.id.navHostFragment);
+        if (navHostFragment != null) {
+            navController = navHostFragment.getNavController();
+            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                int id = destination.getId();
+                if (id == R.id.examFragment) {
+                    viewModel.setShowMainChrome(true);
+                    viewModel.setActiveTabIndex(0);
+                    viewModel.setTopbarTitle(getString(R.string.title_exam));
+                    EdgeToEdgeHelper.setAppearance(this, false, true);
+                    viewModel.refreshFromHistory();
+                } else if (id == R.id.gameFragment) {
+                    viewModel.setShowMainChrome(true);
+                    viewModel.setActiveTabIndex(1);
+                    viewModel.setTopbarTitle(getString(R.string.title_game));
+                    EdgeToEdgeHelper.setAppearance(this, false, true);
+                } else if (id == R.id.categoriesFragment) {
+                    viewModel.setShowMainChrome(true);
+                    viewModel.setActiveTabIndex(2);
+                    viewModel.setTopbarTitle(getString(R.string.title_categories));
+                    EdgeToEdgeHelper.setAppearance(this, false, true);
+                    viewModel.refreshFromHistory();
+                } else if (id == R.id.profileFragment) {
+                    viewModel.setShowMainChrome(true);
+                    viewModel.setActiveTabIndex(3);
+                    viewModel.setTopbarTitle(getString(R.string.title_profile));
+                    EdgeToEdgeHelper.setAppearance(this, false, true);
+                    viewModel.refreshFromHistory();
+                } else if (id == R.id.gameWebViewFragment) {
+                    viewModel.setShowMainChrome(false);
+                    EdgeToEdgeHelper.setAppearance(this, false, false);
+                } else {
+                    viewModel.setShowMainChrome(false);
+                    EdgeToEdgeHelper.setAppearance(this, false, true);
+                }
+                binding.mainRoot.post(() -> ViewCompat.requestApplyInsets(binding.mainRoot));
+            });
+        }
+
+        binding.navExamTab.setOnClickListener(v -> navigateToTab(v, R.id.examFragment));
+        binding.navGameTab.setOnClickListener(v -> navigateToTab(v, R.id.gameFragment));
+        binding.navCategoriesTab.setOnClickListener(v -> navigateToTab(v, R.id.categoriesFragment));
+        binding.navProfileTab.setOnClickListener(v -> navigateToTab(v, R.id.profileFragment));
+    }
+
+    private void navigateToTab(View tabView, @IdRes int destinationId) {
+        animateTabTap(tabView);
+        if (navController == null) return;
+        if (navController.getCurrentDestination() != null
+                && navController.getCurrentDestination().getId() == destinationId) {
+            return;
+        }
+        NavOptions options = new NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setRestoreState(true)
+                .setEnterAnim(R.anim.nav_tab_enter)
+                .setExitAnim(R.anim.nav_tab_exit)
+                .setPopEnterAnim(R.anim.nav_tab_enter)
+                .setPopExitAnim(R.anim.nav_tab_exit)
+                .setPopUpTo(navController.getGraph().getStartDestinationId(), false, true)
+                .build();
+        navController.navigate(destinationId, null, options);
+    }
+
+    private void animateTabTap(View tabView) {
+        tabView.animate().cancel();
+        tabView.setScaleX(0.92f);
+        tabView.setScaleY(0.92f);
+        tabView.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(220)
+                .setInterpolator(new OvershootInterpolator(1.6f))
+                .start();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (viewModel != null) {
+            viewModel.refreshFromHistory();
+        }
+    }
+
+    public MainObservableViewModel getSharedViewModel() {
+        return viewModel;
+    }
+
+    public void launchNativeQuiz(String mode, String category, int count, String title) {
+        if (navController == null) return;
+        Bundle args = new Bundle();
+        args.putString(QuizFragment.ARG_MODE, mode);
+        args.putString(QuizFragment.ARG_CATEGORY, category);
+        args.putInt(QuizFragment.ARG_COUNT, count);
+        args.putString(QuizFragment.ARG_TITLE, title);
+        navController.navigate(R.id.action_global_to_quizFragment, args);
+    }
+
+    public void launchWebViewGame(String mode, String category, int count, String title) {
+        if (navController == null) return;
+        Bundle args = new Bundle();
+        args.putString(GameWebViewFragment.ARG_MODE, mode);
+        args.putString(GameWebViewFragment.ARG_CATEGORY, category);
+        args.putInt(GameWebViewFragment.ARG_COUNT, count);
+        args.putString(GameWebViewFragment.ARG_TITLE, title);
+        args.putString(GameWebViewFragment.ARG_RENDER, viewModel.getRenderMode());
+        args.putBoolean(GameWebViewFragment.ARG_MUTED, !viewModel.isSoundEnabled());
+        navController.navigate(R.id.action_global_to_gameWebViewFragment, args);
+    }
+}
