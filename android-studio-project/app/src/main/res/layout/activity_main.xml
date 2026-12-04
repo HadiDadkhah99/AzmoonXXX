@@ -29,9 +29,9 @@
             <RelativeLayout
                 android:id="@+id/topBar"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
+                android:layout_height="50dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
 
                 <TextView
                     android:id="@+id/tvTopbarTitle"
@@ -40,13 +40,13 @@
                     android:layout_centerInParent="true"
                     android:text="@{vm.topbarTitle}"
                     android:textColor="@color/white"
-                    android:textSize="17sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <ImageButton
                     android:id="@+id/btnSoundToggle"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -88,7 +88,7 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
+                android:layout_height="56dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:paddingTop="4dp"
@@ -107,8 +107,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@string/tab_exam"
                         android:src="@drawable/ic_nav_exam"
                         app:navTint="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}" />
@@ -116,12 +116,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_exam"
                         android:textColor="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}"
-                        android:textSize="11sp"
+                        android:textSize="10.5sp"
                         app:navBold="@{vm.activeTabIndex == 0}" />
                 </LinearLayout>
 
@@ -137,8 +137,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@string/tab_game"
                         android:src="@drawable/ic_nav_game"
                         app:navTint="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}" />
@@ -146,12 +146,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_game"
                         android:textColor="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}"
-                        android:textSize="11sp"
+                        android:textSize="10.5sp"
                         app:navBold="@{vm.activeTabIndex == 1}" />
                 </LinearLayout>
 
@@ -167,8 +167,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@string/tab_categories"
                         android:src="@drawable/ic_nav_categories"
                         app:navTint="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}" />
@@ -176,12 +176,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_categories"
                         android:textColor="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}"
-                        android:textSize="11sp"
+                        android:textSize="10.5sp"
                         app:navBold="@{vm.activeTabIndex == 2}" />
                 </LinearLayout>
 
@@ -197,8 +197,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:contentDescription="@string/tab_profile"
                         android:src="@drawable/ic_nav_profile"
                         app:navTint="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}" />
@@ -206,12 +206,12 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_profile"
                         android:textColor="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}"
-                        android:textSize="11sp"
+                        android:textSize="10.5sp"
                         app:navBold="@{vm.activeTabIndex == 3}" />
                 </LinearLayout>
             </LinearLayout>

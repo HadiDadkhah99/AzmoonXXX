@@ -29,14 +29,14 @@
             <RelativeLayout
                 android:id="@+id/quizTopBar"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="50dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp">
 
                 <ImageButton
                     android:id="@+id/btnQuizBack"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_alignParentStart="true"
                     android:layout_centerVertical="true"
                     android:background="?attr/selectableItemBackgroundBorderless"
@@ -52,7 +52,7 @@
                     android:maxLines="1"
                     android:text="@{vm.sessionTitle}"
                     android:textColor="@color/white"
-                    android:textSize="15sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -62,12 +62,12 @@
                     android:layout_centerVertical="true"
                     android:background="@drawable/bg_pill_white"
                     android:paddingStart="10dp"
-                    android:paddingTop="4dp"
+                    android:paddingTop="3dp"
                     android:paddingEnd="10dp"
-                    android:paddingBottom="4dp"
+                    android:paddingBottom="3dp"
                     android:text="@{vm.timerText}"
                     android:textColor="@color/navy_primary"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </RelativeLayout>
         </FrameLayout>
@@ -106,7 +106,7 @@
                 android:background="@drawable/bg_card_white"
                 android:elevation="2dp"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="14dp">
 
                 <!-- اطلاعات سوال -->
                 <LinearLayout
@@ -119,13 +119,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/bg_badge_neutral"
-                        android:paddingStart="10dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="10dp"
-                        android:paddingBottom="4dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="3dp"
                         android:text="@{vm.categoryLabel}"
                         android:textColor="@color/navy_primary"
-                        android:textSize="11sp"
+                        android:textSize="10.5sp"
                         android:textStyle="bold" />
 
                     <View
@@ -138,7 +138,7 @@
                         android:layout_height="wrap_content"
                         android:text="@{vm.questionNumberText}"
                         android:textColor="@color/text_primary"
-                        android:textSize="12sp"
+                        android:textSize="11.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -148,7 +148,7 @@
                     android:layout_marginTop="4dp"
                     android:text="@{vm.passHintText}"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="10.5sp" />
 
                 <!-- تصویر تابلو (اگر سوال تابلویی باشد) -->
                 <FrameLayout
@@ -185,29 +185,29 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:layout_marginBottom="14dp"
-                    android:lineSpacingMultiplier="1.35"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:lineSpacingMultiplier="1.3"
                     android:text="@{vm.questionText}"
                     android:textColor="@color/text_primary"
-                    android:textSize="15sp"
+                    android:textSize="13.5sp"
                     android:textStyle="bold" />
 
                 <!-- گزینه‌های چهارگانه -->
                 <androidx.appcompat.widget.AppCompatButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:minHeight="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:minHeight="42dp"
                     android:onClick="@{() -> vm.selectOption(0)}"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="10dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:stateListAnimator="@null"
                     android:text="@{vm.option0}"
                     android:textAllCaps="false"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:answered="@{vm.answered}"
                     app:correctIndex="@{vm.correctIndex}"
@@ -217,17 +217,17 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:minHeight="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:minHeight="42dp"
                     android:onClick="@{() -> vm.selectOption(1)}"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="10dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:stateListAnimator="@null"
                     android:text="@{vm.option1}"
                     android:textAllCaps="false"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:answered="@{vm.answered}"
                     app:correctIndex="@{vm.correctIndex}"
@@ -237,17 +237,17 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:minHeight="48dp"
+                    android:layout_marginBottom="8dp"
+                    android:minHeight="42dp"
                     android:onClick="@{() -> vm.selectOption(2)}"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="10dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:stateListAnimator="@null"
                     android:text="@{vm.option2}"
                     android:textAllCaps="false"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:answered="@{vm.answered}"
                     app:correctIndex="@{vm.correctIndex}"
@@ -257,16 +257,16 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="48dp"
+                    android:minHeight="42dp"
                     android:onClick="@{() -> vm.selectOption(3)}"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="14dp"
-                    android:paddingBottom="10dp"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp"
                     android:stateListAnimator="@null"
                     android:text="@{vm.option3}"
                     android:textAllCaps="false"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     app:answered="@{vm.answered}"
                     app:correctIndex="@{vm.correctIndex}"
@@ -309,15 +309,15 @@
             android:id="@+id/quizFooter"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="64dp"
+            android:minHeight="54dp"
             android:background="@color/white"
             android:elevation="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="10dp"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent">
@@ -327,16 +327,16 @@
                 android:layout_height="wrap_content"
                 android:text='@{"صحیح: " + vm.correctCountText}'
                 android:textColor="@color/status_ok_dark"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="14dp"
+                android:layout_marginStart="12dp"
                 android:text='@{"غلط: " + vm.wrongCountText}'
                 android:textColor="@color/status_err"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <View
@@ -347,23 +347,23 @@
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnNextQuestion"
                 android:layout_width="wrap_content"
-                android:layout_height="46dp"
+                android:layout_height="40dp"
                 android:alpha="@{vm.answered ? 1f : 0.45f}"
                 android:background="@drawable/bg_navy_cta"
                 android:enabled="@{vm.answered}"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:minWidth="148dp"
+                android:minWidth="130dp"
                 android:onClick="@{() -> vm.nextQuestion()}"
-                android:paddingStart="18dp"
+                android:paddingStart="16dp"
                 android:paddingTop="0dp"
-                android:paddingEnd="18dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="0dp"
                 android:stateListAnimator="@null"
                 android:text="@{vm.nextButtonText}"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
-                android:textSize="14sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>

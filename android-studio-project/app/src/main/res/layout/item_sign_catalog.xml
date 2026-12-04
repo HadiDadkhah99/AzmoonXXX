@@ -11,17 +11,17 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="8dp"
         android:background="@drawable/bg_card_white"
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="14dp">
+        android:padding="12dp">
 
         <com.foc.exam.driver.ui.view.SignCanvasView
-            android:layout_width="68dp"
-            android:layout_height="68dp"
-            android:layout_marginEnd="14dp"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:layout_marginEnd="12dp"
             app:signKey="@{item.signKey}"
             app:signShape="@{item.shape}" />
 
@@ -36,17 +36,17 @@
                 android:layout_height="wrap_content"
                 android:text="@{item.title}"
                 android:textColor="@color/text_primary"
-                android:textSize="14sp"
+                android:textSize="12.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:lineSpacingMultiplier="1.25"
+                android:layout_marginTop="3dp"
+                android:lineSpacingMultiplier="1.2"
                 android:text="@{item.explanation}"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
 </layout>

@@ -56,11 +56,12 @@ public final class BindingAdapters {
 
     @BindingAdapter("navyChoiceSelected")
     public static void bindNavyChoiceSelected(View view, boolean selected) {
+        float density = view.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(36f);
+        bg.setCornerRadius(12f * density);
         bg.setColor(Color.parseColor(selected ? "#1D273B" : "#34405A"));
         if (selected) {
-            bg.setStroke(5, Color.parseColor("#1692D6"));
+            bg.setStroke(Math.max(2, Math.round(1.5f * density)), Color.parseColor("#1692D6"));
         }
         view.setBackground(bg);
     }
@@ -69,19 +70,21 @@ public final class BindingAdapters {
     public static void bindSegActive(Button btn, boolean active) {
         float density = btn.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(10f * density);
+        bg.setCornerRadius(8.5f * density);
         bg.setColor(active ? Color.parseColor("#2B364B") : Color.TRANSPARENT);
         btn.setBackground(bg);
         btn.setIncludeFontPadding(false);
-        int padH = Math.round(8f * density);
+        int padH = Math.round(6f * density);
         btn.setPadding(padH, 0, padH, 0);
         btn.setTextColor(Color.parseColor(active ? "#FFFFFF" : "#475569"));
     }
 
     @BindingAdapter(value = {"optionIndex", "selectedIndex", "correctIndex", "answered"}, requireAll = true)
     public static void bindOptionState(Button btn, int optionIndex, int selectedIndex, int correctIndex, boolean answered) {
+        float density = btn.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(34f);
+        bg.setCornerRadius(11f * density);
+        int strokeW = Math.max(2, Math.round(1.5f * density));
 
         if (!answered) {
             bg.setColor(Color.parseColor("#34405A"));
@@ -91,11 +94,11 @@ public final class BindingAdapters {
             btn.setEnabled(false);
             if (optionIndex == correctIndex) {
                 bg.setColor(Color.parseColor("#059669"));
-                bg.setStroke(4, Color.parseColor("#10B981"));
+                bg.setStroke(strokeW, Color.parseColor("#10B981"));
                 btn.setAlpha(1f);
             } else if (optionIndex == selectedIndex) {
                 bg.setColor(Color.parseColor("#BE123C"));
-                bg.setStroke(4, Color.parseColor("#FB7185"));
+                bg.setStroke(strokeW, Color.parseColor("#FB7185"));
                 btn.setAlpha(1f);
             } else {
                 bg.setColor(Color.parseColor("#34405A"));
@@ -108,8 +111,11 @@ public final class BindingAdapters {
 
     @BindingAdapter("statusTone")
     public static void bindStatusTone(View view, int status) {
+        float density = view.getResources().getDisplayMetrics().density;
+        float rOuter = 14f * density;
+        float rInner = 12f * density;
         GradientDrawable bg = new GradientDrawable();
-        float[] radii = {44f, 44f, 0f, 0f, 36f, 36f, 0f, 0f};
+        float[] radii = {rOuter, rOuter, 0f, 0f, rInner, rInner, 0f, 0f};
         bg.setCornerRadii(radii);
         if (status > 0) {
             bg.setColor(Color.parseColor("#0ACF83"));

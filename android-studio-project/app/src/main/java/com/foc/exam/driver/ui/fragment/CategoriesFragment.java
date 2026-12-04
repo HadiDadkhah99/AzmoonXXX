@@ -167,10 +167,10 @@ public class CategoriesFragment extends Fragment {
     private void styleFilterButton(Button btn, boolean active, boolean animate) {
         float density = btn.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(10f * density);
+        bg.setCornerRadius(8.5f * density);
         btn.setBackground(bg);
         btn.setIncludeFontPadding(false);
-        int padH = Math.round(6f * density);
+        int padH = Math.round(4f * density);
         btn.setPadding(padH, 0, padH, 0);
 
         if (!animate) {
