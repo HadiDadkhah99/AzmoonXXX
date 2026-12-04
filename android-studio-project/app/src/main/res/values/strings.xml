@@ -162,4 +162,34 @@
     <string name="mistake_question_fmt">%1$s. %2$s</string>
     <string name="mistake_your_answer_fmt">پاسخ شما: %1$s</string>
     <string name="mistake_correct_answer_fmt">پاسخ صحیح: %1$s</string>
+
+    <!-- Subscription & 24h Trial -->
+    <string name="sub_badge_active">اشتراک ویژه فعال</string>
+    <string name="sub_badge_trial">۲۴ ساعت رایگان فعال</string>
+    <string name="sub_badge_expired">پایان دوره رایگان</string>
+    <string name="sub_card_title_active">اشتراک دائمی شما فعال است</string>
+    <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه‌بعدی و تمامی تابلوها</string>
+    <string name="sub_card_title_trial">دوره رایگان ۲۴ ساعته نصب اول</string>
+    <string name="sub_card_title_expired">مهلت رایگان ۲۴ ساعته به پایان رسید</string>
+    <string name="sub_card_desc_expired">برای ادامه استفاده از آزمون‌ها، بازی و نمایش تمام تابلوها اشتراک تهیه کنید.</string>
+    <string name="sub_trial_remaining_hm_fmt">%1$s ساعت و %2$s دقیقه باقی‌مانده از دسترسی رایگان</string>
+    <string name="sub_trial_remaining_h_fmt">%1$s ساعت باقی‌مانده از دسترسی رایگان</string>
+    <string name="sub_trial_remaining_m_fmt">%1$s دقیقه باقی‌مانده از دسترسی رایگان</string>
+    <string name="sub_trial_expired_short">مهلت ۲۴ ساعته تمام شده است</string>
+    <string name="sub_btn_buy">خرید اشتراک</string>
+    <string name="sub_btn_buy_now">خرید اشتراک و باز کردن قفل</string>
+    <string name="sub_btn_later">بعداً</string>
+    <string name="sub_btn_start_trial">متوجه شدم، شروع رایگان</string>
+    <string name="sub_activated_toast">اشتراک ویژه با موفقیت فعال شد!</string>
+
+    <string name="sub_welcome_badge">هدیه نصب اول: ۲۴ ساعت رایگان</string>
+    <string name="sub_welcome_title">۲۴ ساعت استفاده کاملاً رایگان</string>
+    <string name="sub_welcome_body">از هم‌اکنون به مدت ۲۴ ساعت تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه‌بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان ۲۴ ساعت، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
+
+    <string name="sub_locked_badge">نیاز به اشتراک</string>
+    <string name="sub_locked_title">دوره ۲۴ ساعته رایگان به پایان رسید</string>
+    <string name="sub_locked_body">مهلت ۲۴ ساعته استفاده رایگان از امکانات برنامه به پایان رسیده است. برای شرکت در آزمون‌ها، بازی رانندگی و مشاهده تمامی تابلوها لطفاً اشتراک تهیه کنید.</string>
+
+    <string name="sub_signs_locked_title">نمایش محدود تابلوها (نسخه رایگان)</string>
+    <string name="sub_signs_locked_desc_fmt">پس از پایان مهلت ۲۴ ساعته تنها %1$s تابلوی نمونه نمایش داده می‌شود. برای مشاهده تمامی تابلوها باید اشتراک تهیه کنید.</string>
 </resources>

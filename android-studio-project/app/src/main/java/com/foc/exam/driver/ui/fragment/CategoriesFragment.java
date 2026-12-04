@@ -25,12 +25,14 @@ import androidx.transition.TransitionManager;
 import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.QuestionRepository;
+import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.FragmentCategoriesBinding;
 import com.foc.exam.driver.model.CategoryItem;
 import com.foc.exam.driver.model.SignCatalogItem;
 import com.foc.exam.driver.ui.MainActivity;
 import com.foc.exam.driver.ui.adapter.CategoryAdapter;
 import com.foc.exam.driver.ui.adapter.SignsAdapter;
+import com.foc.exam.driver.util.PersianFormat;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 import java.util.ArrayList;
@@ -58,6 +60,8 @@ public class CategoriesFragment extends Fragment {
                     || propertyId == BR.totalExamsText
                     || propertyId == BR._all) {
                 refreshCategories();
+            } else if (propertyId == BR.hasFullAccess || propertyId == BR.subscribed) {
+                filterSigns(true);
             } else if (propertyId == BR.categoriesSubTab || propertyId == BR.topicsSubTabActive) {
                 AutoTransition transition = new AutoTransition();
                 transition.setDuration(260);
@@ -127,7 +131,14 @@ public class CategoriesFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) {}
         });
 
+        binding.tvSignsLockedDesc.setText(getString(
+                R.string.sub_signs_locked_desc_fmt,
+                PersianFormat.toFa(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT)
+        ));
+        binding.btnUnlockSigns.setOnClickListener(v -> activity.purchaseSubscription(null));
+
         vm.addOnPropertyChangedCallback(vmCallback);
+        vm.refreshSubscriptionState();
         refreshCategories();
         selectSignFilter("all", false);
 
@@ -137,7 +148,11 @@ public class CategoriesFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (vm != null) {
+            vm.refreshSubscriptionState();
+        }
         refreshCategories();
+        filterSigns(false);
     }
 
     private void refreshCategories() {
@@ -210,8 +225,14 @@ public class CategoriesFragment extends Fragment {
     }
 
     private void filterSigns(boolean animateCascade) {
+        if (signsAdapter == null || getContext() == null) return;
+        boolean fullAccess = SubscriptionManager.getInstance(requireContext()).hasFullAccess();
+        List<SignCatalogItem> sourceSigns = fullAccess
+                ? allSigns
+                : allSigns.subList(0, Math.min(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT, allSigns.size()));
+
         List<SignCatalogItem> filtered = new ArrayList<>();
-        for (SignCatalogItem item : allSigns) {
+        for (SignCatalogItem item : sourceSigns) {
             boolean matchesGroup = "all".equals(activeSignGroup) || activeSignGroup.equals(item.group);
             boolean matchesQuery = currentSearch.isEmpty()
                     || (item.title != null && item.title.contains(currentSearch))

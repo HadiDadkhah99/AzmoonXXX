@@ -1,0 +1,96 @@
+package com.foc.exam.driver.ui;
+
+import android.app.Dialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.Button;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+
+import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.SubscriptionManager;
+
+public final class SubscriptionDialogHelper {
+    private SubscriptionDialogHelper() {
+    }
+
+    public static void showFirstInstallTrialDialog(MainActivity activity, SubscriptionManager subManager) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(false);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_ok);
+        tvBadge.setText(R.string.sub_welcome_badge);
+        tvTitle.setText(R.string.sub_welcome_title);
+        tvBody.setText(R.string.sub_welcome_body);
+        btnPrimary.setText(R.string.sub_btn_start_trial);
+        btnSecondary.setVisibility(View.GONE);
+
+        btnPrimary.setOnClickListener(v -> {
+            subManager.markFirstInstallDialogShown();
+            dialog.dismiss();
+        });
+
+        applyDialogWindowStyle(dialog, activity);
+        dialog.show();
+    }
+
+    public static void showSubscriptionRequiredDialog(
+            MainActivity activity,
+            @Nullable Runnable onPurchaseCompleted
+    ) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(true);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
+        tvBadge.setText(R.string.sub_locked_badge);
+        tvTitle.setText(R.string.sub_locked_title);
+        tvBody.setText(R.string.sub_locked_body);
+        btnPrimary.setText(R.string.sub_btn_buy_now);
+        btnSecondary.setVisibility(View.VISIBLE);
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            activity.purchaseSubscription(onPurchaseCompleted);
+        });
+        btnSecondary.setOnClickListener(v -> dialog.dismiss());
+
+        applyDialogWindowStyle(dialog, activity);
+        dialog.show();
+    }
+
+    private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = Math.round(activity.getResources().getDisplayMetrics().widthPixels * 0.90f);
+            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+    }
+}

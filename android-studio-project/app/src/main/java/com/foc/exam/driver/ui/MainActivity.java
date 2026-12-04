@@ -4,7 +4,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
+import android.widget.Toast;
+
 import androidx.annotation.IdRes;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.databinding.DataBindingUtil;
@@ -13,6 +16,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
 import com.foc.exam.driver.ui.fragment.QuizFragment;
@@ -22,12 +26,14 @@ import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
     private MainObservableViewModel viewModel;
+    private SubscriptionManager subscriptionManager;
     private NavController navController;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
+        subscriptionManager = SubscriptionManager.getInstance(this);
         viewModel = new MainObservableViewModel(this);
         binding.setVm(viewModel);
 
@@ -63,12 +69,14 @@ public class MainActivity extends AppCompatActivity {
                     viewModel.setTopbarTitle(getString(R.string.title_categories));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                     viewModel.refreshFromHistory();
+                    viewModel.refreshSubscriptionState();
                 } else if (id == R.id.profileFragment) {
                     viewModel.setShowMainChrome(true);
                     viewModel.setActiveTabIndex(3);
                     viewModel.setTopbarTitle(getString(R.string.title_profile));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                     viewModel.refreshFromHistory();
+                    viewModel.refreshSubscriptionState();
                 } else if (id == R.id.gameWebViewFragment) {
                     viewModel.setShowMainChrome(false);
                     EdgeToEdgeHelper.setAppearance(this, false, false);
@@ -84,6 +92,11 @@ public class MainActivity extends AppCompatActivity {
         binding.navGameTab.setOnClickListener(v -> navigateToTab(v, R.id.gameFragment));
         binding.navCategoriesTab.setOnClickListener(v -> navigateToTab(v, R.id.categoriesFragment));
         binding.navProfileTab.setOnClickListener(v -> navigateToTab(v, R.id.profileFragment));
+
+        if (subscriptionManager.shouldShowFirstInstallDialog()) {
+            binding.mainRoot.post(() ->
+                    SubscriptionDialogHelper.showFirstInstallTrialDialog(this, subscriptionManager));
+        }
     }
 
     private void navigateToTab(View tabView, @IdRes int destinationId) {
@@ -122,6 +135,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         if (viewModel != null) {
             viewModel.refreshFromHistory();
+            viewModel.refreshSubscriptionState();
         }
     }
 
@@ -129,7 +143,36 @@ public class MainActivity extends AppCompatActivity {
         return viewModel;
     }
 
+    public void purchaseSubscription(@Nullable Runnable onSuccess) {
+        subscriptionManager.purchaseSubscription(this, new SubscriptionManager.OnSubscriptionResultListener() {
+            @Override
+            public void onPurchaseSuccess() {
+                if (viewModel != null) {
+                    viewModel.refreshSubscriptionState();
+                }
+                Toast.makeText(MainActivity.this, R.string.sub_activated_toast, Toast.LENGTH_SHORT).show();
+                if (onSuccess != null) {
+                    onSuccess.run();
+                }
+            }
+
+            @Override
+            public void onPurchaseCancelledOrFailed(String reason) {
+                if (reason != null && !reason.isEmpty()) {
+                    Toast.makeText(MainActivity.this, reason, Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
     public void launchNativeQuiz(String mode, String category, int count, String title) {
+        if (!subscriptionManager.hasFullAccess()) {
+            SubscriptionDialogHelper.showSubscriptionRequiredDialog(
+                    this,
+                    () -> launchNativeQuiz(mode, category, count, title)
+            );
+            return;
+        }
         if (navController == null) return;
         Bundle args = new Bundle();
         args.putString(QuizFragment.ARG_MODE, mode);
@@ -140,6 +183,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void launchWebViewGame(String mode, String category, int count, String title) {
+        if (!subscriptionManager.hasFullAccess()) {
+            SubscriptionDialogHelper.showSubscriptionRequiredDialog(
+                    this,
+                    () -> launchWebViewGame(mode, category, count, title)
+            );
+            return;
+        }
         if (navController == null) return;
         Bundle args = new Bundle();
         args.putString(GameWebViewFragment.ARG_MODE, mode);

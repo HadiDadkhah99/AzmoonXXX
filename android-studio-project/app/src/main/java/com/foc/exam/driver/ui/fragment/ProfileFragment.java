@@ -45,7 +45,10 @@ public class ProfileFragment extends Fragment {
         binding.rvHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvHistory.setAdapter(historyAdapter);
 
+        binding.btnBuySubscription.setOnClickListener(v -> activity.purchaseSubscription(null));
+
         vm.addOnPropertyChangedCallback(vmCallback);
+        vm.refreshSubscriptionState();
         refreshList();
 
         return binding.getRoot();
@@ -56,6 +59,7 @@ public class ProfileFragment extends Fragment {
         super.onResume();
         if (vm != null) {
             vm.refreshFromHistory();
+            vm.refreshSubscriptionState();
         }
         refreshList();
     }

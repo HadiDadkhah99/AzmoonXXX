@@ -9,6 +9,7 @@ import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.HistoryRepository;
 import com.foc.exam.driver.data.QuestionRepository;
+import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.model.CategoryItem;
 import com.foc.exam.driver.model.ExamHistoryItem;
 import com.foc.exam.driver.util.PersianFormat;
@@ -20,6 +21,7 @@ public class MainObservableViewModel extends BaseObservable {
     private final Context appContext;
     private final QuestionRepository questionRepository;
     private final HistoryRepository historyRepository;
+    private final SubscriptionManager subscriptionManager;
 
     private String topbarTitle;
     private int activeTabIndex = 0; // 0=exam, 1=game, 2=categories, 3=profile
@@ -36,15 +38,51 @@ public class MainObservableViewModel extends BaseObservable {
     private String avgScoreText;
     private boolean historyEmpty = true;
 
+    private boolean subscribed;
+    private boolean trialActive;
+    private boolean hasFullAccess;
+    private String subscriptionBadgeText;
+    private String subscriptionTitle;
+    private String subscriptionSubtitle;
+
     public MainObservableViewModel(Context context) {
         this.appContext = context.getApplicationContext();
         this.questionRepository = QuestionRepository.getInstance(this.appContext);
         this.historyRepository = new HistoryRepository(this.appContext);
+        this.subscriptionManager = SubscriptionManager.getInstance(this.appContext);
         this.topbarTitle = appContext.getString(R.string.title_exam);
         this.examReadinessText = appContext.getString(R.string.exam_ready_default);
         this.soundEnabled = historyRepository.isSoundEnabled();
         this.renderMode = historyRepository.getRenderMode();
         refreshFromHistory();
+        refreshSubscriptionState();
+    }
+
+    public void refreshSubscriptionState() {
+        this.subscribed = subscriptionManager.isSubscribed();
+        this.trialActive = subscriptionManager.isTrialActive();
+        this.hasFullAccess = subscriptionManager.hasFullAccess();
+
+        if (this.subscribed) {
+            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_active);
+            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_active);
+            this.subscriptionSubtitle = appContext.getString(R.string.sub_card_desc_active);
+        } else if (this.trialActive) {
+            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_trial);
+            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_trial);
+            this.subscriptionSubtitle = subscriptionManager.getFormattedRemainingTrial();
+        } else {
+            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_expired);
+            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_expired);
+            this.subscriptionSubtitle = appContext.getString(R.string.sub_card_desc_expired);
+        }
+
+        notifyPropertyChanged(BR.subscribed);
+        notifyPropertyChanged(BR.trialActive);
+        notifyPropertyChanged(BR.hasFullAccess);
+        notifyPropertyChanged(BR.subscriptionBadgeText);
+        notifyPropertyChanged(BR.subscriptionTitle);
+        notifyPropertyChanged(BR.subscriptionSubtitle);
     }
 
     public void refreshFromHistory() {
@@ -288,5 +326,35 @@ public class MainObservableViewModel extends BaseObservable {
     public void clearHistory() {
         historyRepository.clearHistory();
         refreshFromHistory();
+    }
+
+    @Bindable
+    public boolean isSubscribed() {
+        return subscribed;
+    }
+
+    @Bindable
+    public boolean isTrialActive() {
+        return trialActive;
+    }
+
+    @Bindable
+    public boolean isHasFullAccess() {
+        return hasFullAccess;
+    }
+
+    @Bindable
+    public String getSubscriptionBadgeText() {
+        return subscriptionBadgeText;
+    }
+
+    @Bindable
+    public String getSubscriptionTitle() {
+        return subscriptionTitle;
+    }
+
+    @Bindable
+    public String getSubscriptionSubtitle() {
+        return subscriptionSubtitle;
     }
 }
