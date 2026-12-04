@@ -2,6 +2,8 @@
 // شامل ۱۸۶ سوال استاندارد و طبقه‌بندی‌شده با پیکربندی سناریوی سه‌بعدی متناظر
 
 import { EXISTING_SIGN_META, EXTRA_SIGNS_QUESTIONS } from './extraSignsDb.js';
+import { EXPANDED_PART_1 } from './expandedQuestionsPart1.js';
+import { EXPANDED_PART_2 } from './expandedQuestionsPart2.js';
 
 export const CATEGORY_LABELS = {
   signs: 'تابلوها و علائم راهنمایی',
@@ -4731,7 +4733,12 @@ const BASE_QUESTIONS_DB = [
   },
 ];
 
-export const QUESTIONS_DB = [...BASE_QUESTIONS_DB, ...EXTRA_SIGNS_QUESTIONS].map((q) => {
+export const QUESTIONS_DB = [
+  ...BASE_QUESTIONS_DB,
+  ...EXTRA_SIGNS_QUESTIONS,
+  ...EXPANDED_PART_1,
+  ...EXPANDED_PART_2,
+].map((q) => {
   if (q.scenarioType === 'sign' && q.sceneConfig?.signKey) {
     const meta = EXISTING_SIGN_META[q.sceneConfig.signKey];
     if (meta) {
