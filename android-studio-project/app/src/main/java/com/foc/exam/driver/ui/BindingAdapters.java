@@ -67,10 +67,14 @@ public final class BindingAdapters {
 
     @BindingAdapter("segActive")
     public static void bindSegActive(Button btn, boolean active) {
+        float density = btn.getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(24f);
+        bg.setCornerRadius(10f * density);
         bg.setColor(active ? Color.parseColor("#2B364B") : Color.TRANSPARENT);
         btn.setBackground(bg);
+        btn.setIncludeFontPadding(false);
+        int padH = Math.round(8f * density);
+        btn.setPadding(padH, 0, padH, 0);
         btn.setTextColor(Color.parseColor(active ? "#FFFFFF" : "#475569"));
     }
 

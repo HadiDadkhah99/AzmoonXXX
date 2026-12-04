@@ -246,7 +246,7 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="46dp"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_seg_track"
                     android:orientation="horizontal"
@@ -256,7 +256,11 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:onClick='@{() -> vm.selectRenderMode("3d")}'
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
                         android:text="نمای سه‌بعدی (3D)"
                         android:textAllCaps="false"
@@ -268,7 +272,11 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:layout_weight="1"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
                         android:onClick='@{() -> vm.selectRenderMode("2d")}'
+                        android:paddingTop="0dp"
+                        android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
                         android:text="نمای دوبعدی سبک (2D)"
                         android:textAllCaps="false"
@@ -280,9 +288,12 @@
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnStartOfficialExam"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="52dp"
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_navy_cta"
+                    android:includeFontPadding="false"
+                    android:paddingTop="0dp"
+                    android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
                     android:text="شروع آزمون ۳۰ سوالی آیین‌نامه"
                     android:textAllCaps="false"
