@@ -3,12 +3,14 @@ package com.foc.exam.driver.data;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.os.SystemClock;
 
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.util.PersianFormat;
 
 /**
- * مدیریت دوره آزمایشی رایگان ۲۴ ساعته و اشتراک برنامه.
+ * مدیریت دوره آزمایشی رایگان ۲۴ ساعته و اشتراک برنامه (مقاوم در برابر دستکاری تاریخ گوشی).
  *
  * برای اتصال به درگاه پرداخت واقعی (کافه‌بازار، مایکت، زرین‌پال و ...)،
  * کافیست متد {@link #purchaseSubscription(Activity, OnSubscriptionResultListener)} را
@@ -17,11 +19,16 @@ import com.foc.exam.driver.util.PersianFormat;
 public class SubscriptionManager {
     private static final String PREFS_NAME = "aeenran_sub_prefs_v1";
     private static final String KEY_FIRST_INSTALL_TIME = "first_install_time_ms";
+    private static final String KEY_LAST_WALL_MS = "last_seen_wall_ms";
+    private static final String KEY_LAST_REALTIME_MS = "last_seen_realtime_ms";
+    private static final String KEY_ACCUMULATED_ELAPSED_MS = "accumulated_elapsed_ms";
+    private static final String KEY_TRIAL_EXPIRED = "trial_expired_locked";
     private static final String KEY_SUBSCRIBED = "is_subscribed";
     private static final String KEY_SUBSCRIBED_AT = "subscribed_at_ms";
     private static final String KEY_WELCOME_SHOWN = "welcome_trial_shown";
 
     public static final long TRIAL_DURATION_MS = 24L * 60L * 60L * 1000L; // ۲۴ ساعت
+    private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L; // ۲ دقیقه تلرانس
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 6; // تعداد تابلوهای نمایش‌داده‌شده پس از پایان مهلت رایگان
 
     public interface OnSubscriptionResultListener {
@@ -36,7 +43,7 @@ public class SubscriptionManager {
     private SubscriptionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = this.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        ensureInstallTimestampRecorded();
+        syncTrialClock();
     }
 
     public static SubscriptionManager getInstance(Context context) {
@@ -50,15 +57,76 @@ public class SubscriptionManager {
         return instance;
     }
 
-    private void ensureInstallTimestampRecorded() {
-        long stored = prefs.getLong(KEY_FIRST_INSTALL_TIME, 0L);
-        if (stored <= 0L) {
-            prefs.edit().putLong(KEY_FIRST_INSTALL_TIME, System.currentTimeMillis()).apply();
+    private long getPackageFirstInstallTime(long fallbackWallMs) {
+        try {
+            PackageInfo info = appContext.getPackageManager()
+                    .getPackageInfo(appContext.getPackageName(), 0);
+            if (info != null && info.firstInstallTime > 0L) {
+                return info.firstInstallTime;
+            }
+        } catch (Exception ignored) {
         }
+        return fallbackWallMs;
+    }
+
+    private synchronized void syncTrialClock() {
+        long nowWall = System.currentTimeMillis();
+        long nowRealtime = SystemClock.elapsedRealtime();
+
+        long firstInstall = prefs.getLong(KEY_FIRST_INSTALL_TIME, 0L);
+        if (firstInstall <= 0L) {
+            long pkgInstall = getPackageFirstInstallTime(nowWall);
+            long initialInstall = Math.min(nowWall, pkgInstall);
+            long initialElapsed = Math.max(0L, nowWall - initialInstall);
+            boolean alreadyExpired = initialElapsed >= TRIAL_DURATION_MS;
+            prefs.edit()
+                    .putLong(KEY_FIRST_INSTALL_TIME, initialInstall)
+                    .putLong(KEY_LAST_WALL_MS, nowWall)
+                    .putLong(KEY_LAST_REALTIME_MS, nowRealtime)
+                    .putLong(KEY_ACCUMULATED_ELAPSED_MS, initialElapsed)
+                    .putBoolean(KEY_TRIAL_EXPIRED, alreadyExpired)
+                    .apply();
+            return;
+        }
+
+        if (isSubscribed() || prefs.getBoolean(KEY_TRIAL_EXPIRED, false)) {
+            return;
+        }
+
+        long lastWall = prefs.getLong(KEY_LAST_WALL_MS, firstInstall);
+        long lastRealtime = prefs.getLong(KEY_LAST_REALTIME_MS, nowRealtime);
+        long accumulated = prefs.getLong(KEY_ACCUMULATED_ELAPSED_MS, 0L);
+
+        // تشخیص عقب بردن تاریخ/ساعت گوشی
+        if (nowWall + CLOCK_ROLLBACK_TOLERANCE_MS < lastWall
+                || nowWall + CLOCK_ROLLBACK_TOLERANCE_MS < firstInstall) {
+            prefs.edit()
+                    .putBoolean(KEY_TRIAL_EXPIRED, true)
+                    .putLong(KEY_ACCUMULATED_ELAPSED_MS, TRIAL_DURATION_MS)
+                    .apply();
+            return;
+        }
+
+        long wallDelta = Math.max(0L, nowWall - lastWall);
+        long realtimeDelta = (nowRealtime >= lastRealtime)
+                ? (nowRealtime - lastRealtime)
+                : wallDelta; // در صورت ری‌استارت گوشی از اختلاف ساعت استفاده می‌شود
+
+        long stepDelta = Math.max(wallDelta, realtimeDelta);
+        long newAccumulated = Math.max(accumulated + stepDelta, Math.max(0L, nowWall - firstInstall));
+        long maxWall = Math.max(lastWall, nowWall);
+        boolean expired = newAccumulated >= TRIAL_DURATION_MS;
+
+        prefs.edit()
+                .putLong(KEY_LAST_WALL_MS, maxWall)
+                .putLong(KEY_LAST_REALTIME_MS, nowRealtime)
+                .putLong(KEY_ACCUMULATED_ELAPSED_MS, newAccumulated)
+                .putBoolean(KEY_TRIAL_EXPIRED, expired)
+                .apply();
     }
 
     public long getFirstInstallTimeMs() {
-        ensureInstallTimestampRecorded();
+        syncTrialClock();
         return prefs.getLong(KEY_FIRST_INSTALL_TIME, System.currentTimeMillis());
     }
 
@@ -70,8 +138,12 @@ public class SubscriptionManager {
         if (isSubscribed()) {
             return 0L;
         }
-        long elapsed = Math.max(0L, System.currentTimeMillis() - getFirstInstallTimeMs());
-        return Math.max(0L, TRIAL_DURATION_MS - elapsed);
+        syncTrialClock();
+        if (prefs.getBoolean(KEY_TRIAL_EXPIRED, false)) {
+            return 0L;
+        }
+        long accumulated = prefs.getLong(KEY_ACCUMULATED_ELAPSED_MS, 0L);
+        return Math.max(0L, TRIAL_DURATION_MS - accumulated);
     }
 
     public boolean isTrialActive() {
