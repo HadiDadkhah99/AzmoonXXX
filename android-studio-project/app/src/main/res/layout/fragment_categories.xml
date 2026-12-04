@@ -34,7 +34,7 @@
                 android:paddingTop="0dp"
                 android:paddingBottom="0dp"
                 android:stateListAnimator="@null"
-                android:text="تست‌های موضوعی"
+                android:text="@string/cat_subtab_topics"
                 android:textAllCaps="false"
                 android:textColor='@{vm.topicsSubTabActive ? @color/text_primary : @color/text_muted}'
                 android:textSize="12sp"
@@ -51,7 +51,7 @@
                 android:paddingTop="0dp"
                 android:paddingBottom="0dp"
                 android:stateListAnimator="@null"
-                android:text="آموزش تابلوها"
+                android:text="@string/cat_subtab_signs"
                 android:textAllCaps="false"
                 android:textColor='@{!vm.topicsSubTabActive ? @color/text_primary : @color/text_muted}'
                 android:textSize="12sp"
@@ -89,7 +89,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="۱۰ سوال"
+                    android:text="@string/cat_count_10"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -106,7 +106,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="۲۰ سوال"
+                    android:text="@string/cat_count_20"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -123,7 +123,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="۳۰ سوال"
+                    android:text="@string/cat_count_30"
                     android:textAllCaps="false"
                     android:textSize="11.5sp"
                     android:textStyle="bold"
@@ -159,7 +159,7 @@
                 android:layout_marginBottom="8dp"
                 android:background="@drawable/bg_input_field"
                 android:gravity="center_vertical|start"
-                android:hint="جستجوی نام تابلو (مثلاً: ایست، دور زدن...)"
+                android:hint="@string/cat_signs_search_hint"
                 android:inputType="text"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
@@ -192,7 +192,7 @@
                         android:paddingEnd="8dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="همه"
+                        android:text="@string/sign_filter_all"
                         android:textAllCaps="false"
                         android:textSize="11sp" />
 
@@ -208,7 +208,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="انتظامی / بازدارنده"
+                        android:text="@string/sign_filter_prohibitory"
                         android:textAllCaps="false"
                         android:textSize="11sp"
                         app:autoSizeMaxTextSize="11sp"
@@ -227,7 +227,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="دستوری"
+                        android:text="@string/sign_filter_mandatory"
                         android:textAllCaps="false"
                         android:textSize="11sp" />
 
@@ -243,7 +243,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="اخطاری"
+                        android:text="@string/sign_filter_warning"
                         android:textAllCaps="false"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -266,7 +266,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="اخباری"
+                        android:text="@string/sign_filter_info"
                         android:textAllCaps="false"
                         android:textSize="11sp" />
 
@@ -282,7 +282,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="راهنما / محلی"
+                        android:text="@string/sign_filter_guide"
                         android:textAllCaps="false"
                         android:textSize="11sp"
                         app:autoSizeMaxTextSize="11sp"
@@ -301,7 +301,7 @@
                         android:paddingEnd="4dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="مکمل"
+                        android:text="@string/sign_filter_supplementary"
                         android:textAllCaps="false"
                         android:textSize="11sp" />
                 </LinearLayout>

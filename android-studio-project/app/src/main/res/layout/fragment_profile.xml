@@ -120,7 +120,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="پاکسازی تاریخچه"
+                        android:text="@string/profile_clear_history"
                         android:textColor="@color/status_err"
                         android:textSize="11sp"
                         android:textStyle="bold" />
@@ -140,7 +140,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{"کل آزمون‌ها: " + vm.totalExamsText}'
+                    android:text="@{@string/profile_total_exams_label_fmt(vm.totalExamsText)}"
                     android:textColor="@color/text_primary"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -151,7 +151,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="4dp"
-                android:text="+"
+                android:text="@string/profile_stats_plus"
                 android:textColor="#CBD5E1"
                 android:textSize="14sp" />
 
@@ -166,7 +166,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{"میانگین نمره: " + vm.avgScoreText}'
+                    android:text="@{@string/profile_avg_score_label_fmt(vm.avgScoreText)}"
                     android:textColor="@color/text_primary"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -181,7 +181,7 @@
             android:paddingTop="12dp"
             android:paddingEnd="16dp"
             android:paddingBottom="6dp"
-            android:text="تاریخچه آزمون‌ها"
+            android:text="@string/profile_history_heading"
             android:textColor="@color/navy_primary"
             android:textSize="13.5sp"
             android:textStyle="bold" />
@@ -216,7 +216,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="هنوز هیچ آزمونی ثبت نشده است"
+                    android:text="@string/profile_history_empty_title"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -226,7 +226,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:gravity="center"
-                    android:text="پس از شرکت در آزمون ۳۰ سوالی یا تست‌های موضوعی و بازی، کارنامه و سوابق شما در این بخش ذخیره می‌شود."
+                    android:text="@string/profile_history_empty_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
             </LinearLayout>

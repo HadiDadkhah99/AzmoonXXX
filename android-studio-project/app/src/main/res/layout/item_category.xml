@@ -117,7 +117,7 @@
                 android:paddingEnd="6dp"
                 android:paddingBottom="0dp"
                 android:stateListAnimator="@null"
-                android:text="بازی رانندگی"
+                android:text="@string/cat_drive_game_btn"
                 android:textAllCaps="false"
                 android:textColor="@color/navy_primary"
                 android:textSize="11.5sp"

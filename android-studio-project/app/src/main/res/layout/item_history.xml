@@ -43,7 +43,7 @@
                 android:paddingTop="4dp"
                 android:paddingEnd="11dp"
                 android:paddingBottom="4dp"
-                android:text='@{item.passed ? "قبول شده" : "مردود"}'
+                android:text="@{item.passed ? @string/results_verdict_passed : @string/results_verdict_failed}"
                 android:textColor="@color/white"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
@@ -68,14 +68,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="نمره آزمون:"
+                    android:text="@string/history_label_score"
                     android:textColor="@color/text_muted"
                     android:textSize="11.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{PersianFormat.toFa(item.correct) + " از " + PersianFormat.toFa(item.total)}'
+                    android:text="@{@string/history_value_score_fmt(PersianFormat.toFa(item.correct), PersianFormat.toFa(item.total))}"
                     android:textColor="@color/text_primary"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -97,14 +97,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="درصد پاسخ صحیح:"
+                    android:text="@string/history_label_percent"
                     android:textColor="@color/text_muted"
                     android:textSize="11.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{PersianFormat.toFa(item.percent) + "٪"}'
+                    android:text="@{@string/results_percent_fmt(PersianFormat.toFa(item.percent))}"
                     android:textColor="@color/text_primary"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -125,14 +125,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="روش اجرا:"
+                    android:text="@string/history_label_delivery"
                     android:textColor="@color/text_muted"
                     android:textSize="11.5sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text='@{"drive".equals(item.delivery) ? "رانندگی در مسیر (WebView)" : "برگه آزمون (نیتیو)"}'
+                    android:text='@{"drive".equals(item.delivery) ? @string/history_delivery_drive : @string/history_delivery_sheet}'
                     android:textColor="@color/text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />

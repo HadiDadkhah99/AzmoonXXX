@@ -32,7 +32,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
-                    android:text="کارنامه آزمون"
+                    android:text="@string/results_topbar_title"
                     android:textColor="@color/white"
                     android:textSize="15sp"
                     android:textStyle="bold" />
@@ -139,7 +139,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="نمره"
+                                android:text="@string/results_metric_score"
                                 android:textColor="@color/text_muted"
                                 android:textSize="11sp" />
 
@@ -166,7 +166,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="صحیح"
+                                android:text="@string/results_metric_correct"
                                 android:textColor="@color/text_muted"
                                 android:textSize="11sp" />
 
@@ -193,7 +193,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="غلط"
+                                android:text="@string/results_metric_wrong"
                                 android:textColor="@color/text_muted"
                                 android:textSize="11sp" />
 
@@ -219,7 +219,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="درصد"
+                                android:text="@string/results_metric_percent"
                                 android:textColor="@color/text_muted"
                                 android:textSize="11sp" />
 
@@ -255,7 +255,7 @@
                             android:paddingTop="0dp"
                             android:paddingBottom="0dp"
                             android:stateListAnimator="@null"
-                            android:text="آزمون مجدد"
+                            android:text="@string/results_btn_retry"
                             android:textAllCaps="false"
                             android:textColor="@color/white"
                             android:textSize="12.5sp"
@@ -273,7 +273,7 @@
                             android:paddingTop="0dp"
                             android:paddingBottom="0dp"
                             android:stateListAnimator="@null"
-                            android:text="بازگشت به خانه"
+                            android:text="@string/results_btn_home"
                             android:textAllCaps="false"
                             android:textColor="@color/navy_primary"
                             android:textSize="12.5sp"
@@ -302,7 +302,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="عالی! به تمام سوالات این مرحله پاسخ صحیح دادید."
+                        android:text="@string/results_perfect_banner"
                         android:textColor="@color/status_ok_dark"
                         android:textSize="13sp"
                         android:textStyle="bold" />

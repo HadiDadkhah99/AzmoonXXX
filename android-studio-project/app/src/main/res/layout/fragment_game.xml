@@ -36,7 +36,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="آموزش با بازی در مسیر رانندگی"
+                    android:text="@string/game_intro_title"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -46,7 +46,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:lineSpacingMultiplier="1.25"
-                    android:text="در این بخش بازی تعاملی وب‌ویو از حافظه داخلی برنامه (assets) اجرا می‌شود و نتیجه به کارنامه نیتیو منتقل می‌گردد."
+                    android:text="@string/game_intro_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
 
@@ -68,7 +68,7 @@
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="نمای سه‌بعدی (3D)"
+                        android:text="@string/mode_3d"
                         android:textAllCaps="false"
                         android:textSize="11.5sp"
                         android:textStyle="bold"
@@ -84,7 +84,7 @@
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="نمای دوبعدی (2D)"
+                        android:text="@string/mode_2d"
                         android:textAllCaps="false"
                         android:textSize="11.5sp"
                         android:textStyle="bold"
@@ -122,7 +122,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="11dp"
                         android:paddingBottom="4dp"
-                        android:text="مسیر تابلوها در جاده"
+                        android:text="@string/game_signs_badge"
                         android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
@@ -137,7 +137,7 @@
                     android:paddingStart="14dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="14dp"
-                    android:text="با حرکت خودرو به سمت تابلوهای بازدارنده، اخطاری و انتظامی بروید و معنی هر تابلو را انتخاب کنید."
+                    android:text="@string/game_signs_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
 
@@ -154,7 +154,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="شروع بازی تابلوها"
+                    android:text="@string/game_signs_cta"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12.5sp"
@@ -191,7 +191,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="11dp"
                         android:paddingBottom="4dp"
-                        android:text="چالش حق تقدم در تقاطع"
+                        android:text="@string/game_row_badge"
                         android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
@@ -207,7 +207,7 @@
                     android:paddingStart="14dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="14dp"
-                    android:text="خودروهای دیگر و آمبولانس را در چهارراه‌ها و میادین ببینید و ترتیب عبور صحیح را تشخیص دهید."
+                    android:text="@string/game_row_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
 
@@ -224,7 +224,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="شروع بازی حق تقدم"
+                    android:text="@string/game_row_cta"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12.5sp"
@@ -262,7 +262,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="11dp"
                         android:paddingBottom="4dp"
-                        android:text="چراغ‌ها و عبور ایمن"
+                        android:text="@string/game_lights_badge"
                         android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
@@ -278,7 +278,7 @@
                     android:paddingStart="14dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="14dp"
-                    android:text="قوانین چراغ چشمک‌زن قرمز و زرد، خطوط عابر پیاده و رانندگی در شب را در مسیر شبیه‌سازی تمرین کنید."
+                    android:text="@string/game_lights_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
 
@@ -295,7 +295,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="شروع بازی چراغ‌ها و عابر"
+                    android:text="@string/game_lights_cta"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12.5sp"
@@ -333,7 +333,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="11dp"
                         android:paddingBottom="4dp"
-                        android:text="رانندگی ترکیبی و آزاد"
+                        android:text="@string/game_mixed_badge"
                         android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
@@ -348,7 +348,7 @@
                     android:paddingStart="14dp"
                     android:paddingTop="8dp"
                     android:paddingEnd="14dp"
-                    android:text="مسیر کامل شهری شامل ترکیبی از تمام مباحث فنی، سرعت، سبقت، تابلوها و حق تقدم."
+                    android:text="@string/game_mixed_desc"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp" />
 
@@ -365,7 +365,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="شروع مسیر ترکیبی"
+                    android:text="@string/game_mixed_cta"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="12.5sp"

@@ -54,7 +54,7 @@
                         android:paddingTop="4dp"
                         android:paddingEnd="11dp"
                         android:paddingBottom="4dp"
-                        android:text="آزمون اصلی آیین‌نامه"
+                        android:text="@string/exam_badge_main"
                         android:textColor="@color/white"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
@@ -94,14 +94,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="تعداد سوالات استاندارد:"
+                            android:text="@string/exam_label_question_count"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="۳۰ سوال تصادفی"
+                            android:text="@string/exam_value_question_count"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -123,14 +123,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="حد نصاب قبولی:"
+                            android:text="@string/exam_label_pass_score"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="۲۷ پاسخ صحیح از ۳۰ (حداکثر ۳ غلط)"
+                            android:text="@string/exam_value_pass_score"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -151,14 +151,14 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="زمان آزمون:"
+                            android:text="@string/exam_label_duration"
                             android:textColor="@color/text_muted"
                             android:textSize="12sp" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="۲۰ دقیقه"
+                            android:text="@string/exam_value_duration"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp"
                             android:textStyle="bold" />
@@ -182,7 +182,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="انتخاب نحوه برگزاری آزمون"
+                    android:text="@string/exam_choose_style_title"
                     android:textColor="@color/text_primary"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -205,7 +205,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="برگه آزمون استاندارد (سریع و نیتیو)"
+                        android:text="@string/exam_style_sheet_title"
                         android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -215,7 +215,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:gravity="center"
-                        android:text="تصاویر تابلوها، نمودار تقاطع‌ها و کارنامه فوری نیتیو"
+                        android:text="@string/exam_style_sheet_desc"
                         android:textColor="#D0D8E8"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -238,7 +238,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:text="آزمون در مسیر رانندگی (سه‌بعدی / دوبعدی)"
+                        android:text="@string/exam_style_drive_title"
                         android:textColor="@color/white"
                         android:textSize="12.5sp"
                         android:textStyle="bold" />
@@ -248,7 +248,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:gravity="center"
-                        android:text="رانندگی در شهر با ۳۰ ایستگاه چالش و محاسبه نمره خودکار"
+                        android:text="@string/exam_style_drive_desc"
                         android:textColor="#D0D8E8"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -258,7 +258,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:gravity="center"
-                    android:text="حالت گرافیکی رانندگی"
+                    android:text="@string/exam_render_mode_title"
                     android:textColor="@color/text_secondary"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
@@ -281,7 +281,7 @@
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="نمای سه‌بعدی (3D)"
+                        android:text="@string/mode_3d"
                         android:textAllCaps="false"
                         android:textSize="11.5sp"
                         android:textStyle="bold"
@@ -297,7 +297,7 @@
                         android:paddingTop="0dp"
                         android:paddingBottom="0dp"
                         android:stateListAnimator="@null"
-                        android:text="نمای دوبعدی (2D)"
+                        android:text="@string/mode_2d"
                         android:textAllCaps="false"
                         android:textSize="11.5sp"
                         android:textStyle="bold"
@@ -314,7 +314,7 @@
                     android:paddingTop="0dp"
                     android:paddingBottom="0dp"
                     android:stateListAnimator="@null"
-                    android:text="شروع آزمون ۳۰ سوالی آیین‌نامه"
+                    android:text="@string/exam_start_cta"
                     android:textAllCaps="false"
                     android:textColor="@color/white"
                     android:textSize="13sp"

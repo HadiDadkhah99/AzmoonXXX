@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:lineSpacingMultiplier="1.25"
-            android:text='@{indexLabel + ". " + item.question}'
+            android:text="@{@string/mistake_question_fmt(indexLabel, item.question)}"
             android:textColor="@color/text_primary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text='@{"پاسخ شما: " + item.chosen}'
+            android:text="@{@string/mistake_your_answer_fmt(item.chosen)}"
             android:textColor="@color/status_err"
             android:textSize="11sp" />
 
@@ -40,7 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text='@{"پاسخ صحیح: " + item.correct}'
+            android:text="@{@string/mistake_correct_answer_fmt(item.correct)}"
             android:textColor="@color/status_ok_dark"
             android:textSize="11sp"
             android:textStyle="bold" />

@@ -79,4 +79,87 @@
     <string name="label_you">شما</string>
     <string name="cd_sound_toggle">تغییر وضعیت صدا</string>
     <string name="cd_back">بازگشت</string>
+
+    <!-- Shared Render Modes -->
+    <string name="mode_3d">نمای سه‌بعدی (3D)</string>
+    <string name="mode_2d">نمای دوبعدی (2D)</string>
+
+    <!-- Exam Tab Layout -->
+    <string name="exam_badge_main">آزمون اصلی آیین‌نامه</string>
+    <string name="exam_label_question_count">تعداد سوالات استاندارد:</string>
+    <string name="exam_value_question_count">۳۰ سوال تصادفی</string>
+    <string name="exam_label_pass_score">حد نصاب قبولی:</string>
+    <string name="exam_value_pass_score">۲۷ پاسخ صحیح از ۳۰ (حداکثر ۳ غلط)</string>
+    <string name="exam_label_duration">زمان آزمون:</string>
+    <string name="exam_value_duration">۲۰ دقیقه</string>
+    <string name="exam_choose_style_title">انتخاب نحوه برگزاری آزمون</string>
+    <string name="exam_style_sheet_title">برگه آزمون استاندارد (سریع و نیتیو)</string>
+    <string name="exam_style_sheet_desc">تصاویر تابلوها، نمودار تقاطع‌ها و کارنامه فوری نیتیو</string>
+    <string name="exam_style_drive_title">آزمون در مسیر رانندگی (سه‌بعدی / دوبعدی)</string>
+    <string name="exam_style_drive_desc">رانندگی در شهر با ۳۰ ایستگاه چالش و محاسبه نمره خودکار</string>
+    <string name="exam_render_mode_title">حالت گرافیکی رانندگی</string>
+    <string name="exam_start_cta">شروع آزمون ۳۰ سوالی آیین‌نامه</string>
+
+    <!-- Game Tab & WebView Layouts -->
+    <string name="game_intro_title">آموزش با بازی در مسیر رانندگی</string>
+    <string name="game_intro_desc">در این بخش بازی تعاملی وب‌ویو از حافظه داخلی برنامه (assets) اجرا می‌شود و نتیجه به کارنامه نیتیو منتقل می‌گردد.</string>
+    <string name="game_signs_badge">مسیر تابلوها در جاده</string>
+    <string name="game_signs_desc">با حرکت خودرو به سمت تابلوهای بازدارنده، اخطاری و انتظامی بروید و معنی هر تابلو را انتخاب کنید.</string>
+    <string name="game_signs_cta">شروع بازی تابلوها</string>
+    <string name="game_row_badge">چالش حق تقدم در تقاطع</string>
+    <string name="game_row_desc">خودروهای دیگر و آمبولانس را در چهارراه‌ها و میادین ببینید و ترتیب عبور صحیح را تشخیص دهید.</string>
+    <string name="game_row_cta">شروع بازی حق تقدم</string>
+    <string name="game_lights_badge">چراغ‌ها و عبور ایمن</string>
+    <string name="game_lights_desc">قوانین چراغ چشمک‌زن قرمز و زرد، خطوط عابر پیاده و رانندگی در شب را در مسیر شبیه‌سازی تمرین کنید.</string>
+    <string name="game_lights_cta">شروع بازی چراغ‌ها و عابر</string>
+    <string name="game_mixed_badge">رانندگی ترکیبی و آزاد</string>
+    <string name="game_mixed_desc">مسیر کامل شهری شامل ترکیبی از تمام مباحث فنی، سرعت، سبقت، تابلوها و حق تقدم.</string>
+    <string name="game_mixed_cta">شروع مسیر ترکیبی</string>
+    <string name="game_loading_overlay">در حال بارگذاری محیط بازی…</string>
+
+    <!-- Categories & Signs Guide Layouts -->
+    <string name="cat_subtab_topics">تست‌های موضوعی</string>
+    <string name="cat_subtab_signs">آموزش تابلوها</string>
+    <string name="cat_count_10">۱۰ سوال</string>
+    <string name="cat_count_20">۲۰ سوال</string>
+    <string name="cat_count_30">۳۰ سوال</string>
+    <string name="cat_signs_search_hint">جستجوی نام تابلو (مثلاً: ایست، دور زدن…)</string>
+    <string name="sign_filter_all">همه</string>
+    <string name="sign_filter_prohibitory">انتظامی / بازدارنده</string>
+    <string name="sign_filter_mandatory">دستوری</string>
+    <string name="sign_filter_warning">اخطاری</string>
+    <string name="sign_filter_info">اخباری</string>
+    <string name="sign_filter_guide">راهنما / محلی</string>
+    <string name="sign_filter_supplementary">مکمل</string>
+    <string name="cat_drive_game_btn">بازی رانندگی</string>
+
+    <!-- Profile & History Layouts -->
+    <string name="profile_clear_history">پاکسازی تاریخچه</string>
+    <string name="profile_total_exams_label_fmt">کل آزمون‌ها: %1$s</string>
+    <string name="profile_stats_plus">+</string>
+    <string name="profile_avg_score_label_fmt">میانگین نمره: %1$s</string>
+    <string name="profile_history_heading">تاریخچه آزمون‌ها</string>
+    <string name="profile_history_empty_title">هنوز هیچ آزمونی ثبت نشده است</string>
+    <string name="profile_history_empty_desc">پس از شرکت در آزمون ۳۰ سوالی یا تست‌های موضوعی و بازی، کارنامه و سوابق شما در این بخش ذخیره می‌شود.</string>
+    <string name="history_label_score">نمره آزمون:</string>
+    <string name="history_value_score_fmt">%1$s از %2$s</string>
+    <string name="history_label_percent">درصد پاسخ صحیح:</string>
+    <string name="history_label_delivery">روش اجرا:</string>
+    <string name="history_delivery_drive">رانندگی در مسیر (WebView)</string>
+    <string name="history_delivery_sheet">برگه آزمون (نیتیو)</string>
+
+    <!-- Quiz & Results & Mistakes Layouts -->
+    <string name="quiz_footer_correct_fmt">صحیح: %1$s</string>
+    <string name="quiz_footer_wrong_fmt">غلط: %1$s</string>
+    <string name="results_topbar_title">کارنامه آزمون</string>
+    <string name="results_metric_score">نمره</string>
+    <string name="results_metric_correct">صحیح</string>
+    <string name="results_metric_wrong">غلط</string>
+    <string name="results_metric_percent">درصد</string>
+    <string name="results_btn_retry">آزمون مجدد</string>
+    <string name="results_btn_home">بازگشت به خانه</string>
+    <string name="results_perfect_banner">عالی! به تمام سوالات این مرحله پاسخ صحیح دادید.</string>
+    <string name="mistake_question_fmt">%1$s. %2$s</string>
+    <string name="mistake_your_answer_fmt">پاسخ شما: %1$s</string>
+    <string name="mistake_correct_answer_fmt">پاسخ صحیح: %1$s</string>
 </resources>

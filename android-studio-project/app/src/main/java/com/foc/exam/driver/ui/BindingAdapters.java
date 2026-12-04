@@ -112,10 +112,9 @@ public final class BindingAdapters {
     @BindingAdapter("statusTone")
     public static void bindStatusTone(View view, int status) {
         float density = view.getResources().getDisplayMetrics().density;
-        float rOuter = 14f * density;
-        float rInner = 12f * density;
+        float rBottomLeft = 14f * density;
         GradientDrawable bg = new GradientDrawable();
-        float[] radii = {rOuter, rOuter, 0f, 0f, rInner, rInner, 0f, 0f};
+        float[] radii = {0f, 0f, 0f, 0f, 0f, 0f, rBottomLeft, rBottomLeft};
         bg.setCornerRadii(radii);
         if (status > 0) {
             bg.setColor(Color.parseColor("#0ACF83"));
