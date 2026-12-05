@@ -51,4 +51,5 @@ dependencies {
     implementation 'androidx.transition:transition:1.4.1'
     implementation 'androidx.webkit:webkit:1.10.0'
     implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'com.github.samanzamani:PersianDate:1.7.1'
 }

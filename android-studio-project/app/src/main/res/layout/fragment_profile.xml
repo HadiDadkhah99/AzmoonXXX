@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
         <import type="android.view.View" />
+
         <variable
             name="vm"
             type="com.foc.exam.driver.viewmodel.MainObservableViewModel" />
     </data>
 
     <LinearLayout
+        android:layoutDirection="ltr"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@color/surface_bg"
@@ -61,7 +65,8 @@
                         android:text="@{vm.renderModeLabel}"
                         android:textColor="@color/text_primary"
                         android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="تست" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -90,7 +95,8 @@
                         android:text="@{vm.soundLabel}"
                         android:textColor="@color/text_primary"
                         android:textSize="11sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="تست" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -131,47 +137,51 @@
 
             <!-- کپسول‌های آمار کل -->
             <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_pill_white"
-                android:gravity="center"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@{@string/profile_total_exams_label_fmt(vm.totalExamsText)}"
-                    android:textColor="@color/text_primary"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
+                android:layout_marginTop="16dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp"
-                android:text="@string/profile_stats_plus"
-                android:textColor="#CBD5E1"
-                android:textSize="14sp" />
+                android:orientation="horizontal"
+                android:weightSum="2">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:background="@drawable/bg_pill_white"
-                android:gravity="center"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp">
+                <LinearLayout
+                    android:layout_marginLeft="16dp"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@{@string/profile_avg_score_label_fmt(vm.avgScoreText)}"
-                    android:textColor="@color/text_primary"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{@string/profile_total_exams_label_fmt(vm.totalExamsText)}"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        tools:text="تست" />
+                </LinearLayout>
+
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_pill_white"
+                    android:gravity="center"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@{@string/profile_avg_score_label_fmt(vm.avgScoreText)}"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold"
+                        tools:text="تست" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
@@ -318,22 +328,22 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/profile_history_empty_title"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/profile_history_empty_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:gravity="center"
-                    android:text="@string/profile_history_empty_desc"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="11.5sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:gravity="center"
+                        android:text="@string/profile_history_empty_desc"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11.5sp" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
         </FrameLayout>

@@ -137,7 +137,7 @@
     <string name="profile_clear_history">پاکسازی تاریخچه</string>
     <string name="profile_total_exams_label_fmt">کل آزمون‌ها: %1$s</string>
     <string name="profile_stats_plus">+</string>
-    <string name="profile_avg_score_label_fmt">میانگین نمره: %1$s</string>
+    <string name="profile_avg_score_label_fmt">میانگین: %1$s</string>
     <string name="profile_history_heading">تاریخچه آزمون‌ها</string>
     <string name="profile_history_empty_title">هنوز هیچ آزمونی ثبت نشده است</string>
     <string name="profile_history_empty_desc">پس از شرکت در آزمون ۳۰ سوالی یا تست‌های موضوعی و بازی، کارنامه و سوابق شما در این بخش ذخیره می‌شود.</string>

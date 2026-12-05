@@ -4,6 +4,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+import saman.zamani.persiandate.PersianDate;
+import saman.zamani.persiandate.PersianDateFormat;
+
 public final class PersianFormat {
     private static final char[] PERSIAN_DIGITS = {'۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'};
 
@@ -36,7 +39,14 @@ public final class PersianFormat {
     }
 
     public static String formatDate(long timestamp) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.US);
-        return toFa(sdf.format(new Date(timestamp)));
+
+        try {
+            PersianDate date = new PersianDate(timestamp);
+            PersianDateFormat format = new PersianDateFormat("Y/m/d H:i");
+
+            return format.format(date) + "";
+        } catch (Exception e) {
+            return "-:-";
+        }
     }
 }
