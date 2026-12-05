@@ -13,6 +13,7 @@
     </data>
 
     <LinearLayout
+        android:id="@+id/profileRoot"
         android:layoutDirection="ltr"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -113,8 +114,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="34dp"
                     android:background="@drawable/bg_pill_white"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:onClick="@{() -> vm.clearHistory()}"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
                     android:paddingEnd="16dp">
@@ -293,7 +296,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-
+            android:clipChildren="false"
             android:clipToPadding="false">
 
             <androidx.recyclerview.widget.RecyclerView
