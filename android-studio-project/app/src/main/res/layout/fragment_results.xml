@@ -45,19 +45,25 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
+            android:clipChildren="false"
             android:clipToPadding="false"
             android:fillViewport="true"
-            android:padding="16dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical">
 
                 <!-- کارت نتیجه نهایی -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
                     app:cardBackgroundColor="@color/surface_card"
                     app:cardCornerRadius="14dp"
                     app:cardElevation="1dp">
@@ -291,7 +297,9 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
                     android:layout_marginTop="14dp"
+                    android:layout_marginEnd="16dp"
                     android:layout_marginBottom="6dp"
                     android:text="@{vm.reviewHeading}"
                     android:textColor="@color/navy_primary"
@@ -301,6 +309,8 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
                     android:background="@drawable/bg_verdict_ok"
                     android:padding="16dp"
                     android:visibility="@{vm.noMistakes ? View.VISIBLE : View.GONE}">
@@ -319,8 +329,14 @@
                     android:id="@+id/rvMistakes"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:layoutAnimation="@anim/layout_anim_list"
                     android:nestedScrollingEnabled="false"
+                    android:paddingStart="16dp"
+                    android:paddingTop="2dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp"
                     android:visibility="@{vm.noMistakes ? View.GONE : View.VISIBLE}" />
             </LinearLayout>
         </ScrollView>

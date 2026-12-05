@@ -13,21 +13,25 @@
         android:scrollbars="none"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingStart="16dp"
         android:paddingTop="14dp"
-        android:paddingEnd="16dp"
         android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical">
 
             <!-- کارت معرفی بازی + انتخاب موتور 3D / 2D -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="12dp"
                 app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="14dp"
@@ -104,6 +108,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="10dp"
                 app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="14dp"
@@ -189,6 +195,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="10dp"
                 app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="14dp"
@@ -275,6 +283,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="10dp"
                 app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="14dp"
@@ -362,6 +372,8 @@
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:layout_marginBottom="10dp"
                 app:cardBackgroundColor="@color/surface_card"
                 app:cardCornerRadius="14dp"
