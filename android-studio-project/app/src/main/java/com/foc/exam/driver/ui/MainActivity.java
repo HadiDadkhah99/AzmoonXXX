@@ -17,6 +17,8 @@ import androidx.navigation.NavController;
 import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.transition.AutoTransition;
+import androidx.transition.TransitionManager;
 
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.SubscriptionManager;
@@ -75,27 +77,19 @@ public class MainActivity extends AppCompatActivity {
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
                 int id = destination.getId();
                 if (id == R.id.examFragment) {
-                    viewModel.setShowMainChrome(true);
-                    viewModel.setActiveTabIndex(0);
-                    viewModel.setTopbarTitle(getString(R.string.title_exam));
+                    selectBottomTab(0, getString(R.string.title_exam));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                     viewModel.refreshFromHistory();
                 } else if (id == R.id.gameFragment) {
-                    viewModel.setShowMainChrome(true);
-                    viewModel.setActiveTabIndex(1);
-                    viewModel.setTopbarTitle(getString(R.string.title_game));
+                    selectBottomTab(1, getString(R.string.title_game));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                 } else if (id == R.id.categoriesFragment) {
-                    viewModel.setShowMainChrome(true);
-                    viewModel.setActiveTabIndex(2);
-                    viewModel.setTopbarTitle(getString(R.string.title_categories));
+                    selectBottomTab(2, getString(R.string.title_categories));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                     viewModel.refreshFromHistory();
                     viewModel.refreshSubscriptionState();
                 } else if (id == R.id.profileFragment) {
-                    viewModel.setShowMainChrome(true);
-                    viewModel.setActiveTabIndex(3);
-                    viewModel.setTopbarTitle(getString(R.string.title_profile));
+                    selectBottomTab(3, getString(R.string.title_profile));
                     EdgeToEdgeHelper.setAppearance(this, false, true);
                     viewModel.refreshFromHistory();
                     viewModel.refreshSubscriptionState();
@@ -128,6 +122,17 @@ public class MainActivity extends AppCompatActivity {
                     SubscriptionDialogHelper.showFirstInstallTrialDialog(this, subscriptionManager));
         }
         wasFullAccessActive = subscriptionManager.hasFullAccess();
+    }
+
+    private void selectBottomTab(int tabIndex, String title) {
+        if (viewModel.getActiveTabIndex() != tabIndex && binding != null) {
+            AutoTransition transition = new AutoTransition();
+            transition.setDuration(180);
+            TransitionManager.beginDelayedTransition(binding.bottomNavRow, transition);
+        }
+        viewModel.setShowMainChrome(true);
+        viewModel.setActiveTabIndex(tabIndex);
+        viewModel.setTopbarTitle(title);
     }
 
     private void navigateToTab(View tabView, @IdRes int destinationId) {

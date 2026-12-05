@@ -87,8 +87,9 @@
                 android:background="@color/border_subtle" />
 
             <LinearLayout
+                android:id="@+id/bottomNavRow"
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="58dp"
                 android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:paddingTop="4dp"
@@ -107,8 +108,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:contentDescription="@string/tab_exam"
                         android:src="@drawable/ic_nav_exam"
                         app:navTint="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}" />
@@ -117,11 +118,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:ellipsize="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_exam"
                         android:textColor="@{vm.activeTabIndex == 0 ? @color/tab_active : @color/tab_inactive}"
                         android:textSize="10.5sp"
+                        android:visibility="@{vm.activeTabIndex == 0 ? View.VISIBLE : View.GONE}"
                         app:navBold="@{vm.activeTabIndex == 0}" />
                 </LinearLayout>
 
@@ -137,8 +140,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:contentDescription="@string/tab_game"
                         android:src="@drawable/ic_nav_game"
                         app:navTint="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}" />
@@ -147,11 +150,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:ellipsize="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_game"
                         android:textColor="@{vm.activeTabIndex == 1 ? @color/tab_active : @color/tab_inactive}"
                         android:textSize="10.5sp"
+                        android:visibility="@{vm.activeTabIndex == 1 ? View.VISIBLE : View.GONE}"
                         app:navBold="@{vm.activeTabIndex == 1}" />
                 </LinearLayout>
 
@@ -167,8 +172,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:contentDescription="@string/tab_categories"
                         android:src="@drawable/ic_nav_categories"
                         app:navTint="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}" />
@@ -177,11 +182,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:ellipsize="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_categories"
                         android:textColor="@{vm.activeTabIndex == 2 ? @color/tab_active : @color/tab_inactive}"
                         android:textSize="10.5sp"
+                        android:visibility="@{vm.activeTabIndex == 2 ? View.VISIBLE : View.GONE}"
                         app:navBold="@{vm.activeTabIndex == 2}" />
                 </LinearLayout>
 
@@ -197,8 +204,8 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
                         android:contentDescription="@string/tab_profile"
                         android:src="@drawable/ic_nav_profile"
                         app:navTint="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}" />
@@ -207,11 +214,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
+                        android:ellipsize="end"
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="@string/tab_profile"
                         android:textColor="@{vm.activeTabIndex == 3 ? @color/tab_active : @color/tab_inactive}"
                         android:textSize="10.5sp"
+                        android:visibility="@{vm.activeTabIndex == 3 ? View.VISIBLE : View.GONE}"
                         app:navBold="@{vm.activeTabIndex == 3}" />
                 </LinearLayout>
             </LinearLayout>

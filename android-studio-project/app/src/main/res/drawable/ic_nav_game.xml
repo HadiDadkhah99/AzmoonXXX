@@ -5,6 +5,32 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M6.2,10.2L7.8,5.8C8.22,4.72 9.26,4 10.42,4H13.58C14.74,4 15.78,4.72 16.2,5.8L17.8,10.2L18.2,10.3C19.25,10.65 20,11.64 20,12.8V16.1C20,17.04 19.24,17.8 18.3,17.8H5.7C4.76,17.8 4,17.04 4,16.1V12.8C4,11.64 4.75,10.65 5.8,10.3Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.1,10.2L7.75,5.8C8.18,4.72 9.22,4 10.38,4H13.62C14.78,4 15.82,4.72 16.25,5.8L17.9,10.2"
+        android:strokeWidth="1.85"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.6,10H17.4C18.84,10 20,11.16 20,12.6V16.1C20,17.04 19.24,17.8 18.3,17.8H5.7C4.76,17.8 4,17.04 4,16.1V12.6C4,11.16 5.16,10 6.6,10Z"
+        android:strokeWidth="1.85"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M18.92,6.01C18.72,5.42 18.16,5 17.5,5h-11c-0.66,0 -1.21,0.42 -1.42,1.01L3,12v8c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h12v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-8l-2.08,-5.99zM6.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5S5.67,13 6.5,13s1.5,0.67 1.5,1.5S7.33,16 6.5,16zM17.5,16c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5 1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5zM5,11l1.5,-4.5h11L19,11H5z" />
+        android:pathData="M5.4,17.8H8.6V19.2C8.6,19.92 8.02,20.5 7.3,20.5H6.7C5.98,20.5 5.4,19.92 5.4,19.2V17.8ZM15.4,17.8H18.6V19.2C18.6,19.92 18.02,20.5 17.3,20.5H16.7C15.98,20.5 15.4,19.92 15.4,19.2V17.8Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M7.5,12.75A1.15,1.15 0 1,1 7.49,15.05A1.15,1.15 0 1,1 7.5,12.75ZM16.5,12.75A1.15,1.15 0 1,1 16.49,15.05A1.15,1.15 0 1,1 16.5,12.75Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M10.4,14.5H13.6"
+        android:strokeWidth="1.75"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
 </vector>
