@@ -50,7 +50,7 @@
     <string name="exam_last_passed_fmt">آخرین آزمون: %1$s از %2$s</string>
     <string name="exam_last_failed_fmt">آخرین: %1$s از %2$s</string>
 
-    <string name="render_mode_3d">نمایش: سه‌بعدی</string>
+    <string name="render_mode_3d">نمایش: سه بعدی</string>
     <string name="render_mode_2d">نمایش: دوبعدی</string>
     <string name="sound_on_label">صدا: روشن</string>
     <string name="sound_off_label">صدا: بی‌صدا</string>
@@ -81,8 +81,8 @@
     <string name="cd_back">بازگشت</string>
 
     <!-- Shared Render Modes -->
-    <string name="mode_3d">نمای سه‌بعدی (3D)</string>
-    <string name="mode_2d">نمای دوبعدی (2D)</string>
+    <string name="mode_3d">نمای سه بعدی</string>
+    <string name="mode_2d">نمای دو بعدی</string>
 
     <!-- Exam Tab Layout -->
     <string name="exam_badge_main">آزمون اصلی آیین‌نامه</string>
@@ -95,14 +95,14 @@
     <string name="exam_choose_style_title">انتخاب نحوه برگزاری آزمون</string>
     <string name="exam_style_sheet_title">برگه آزمون استاندارد</string>
     <string name="exam_style_sheet_desc">تصاویر تابلوها، نمودار تقاطع‌ها و کارنامه فوری</string>
-    <string name="exam_style_drive_title">آزمون در مسیر رانندگی (سه‌بعدی / دوبعدی)</string>
+    <string name="exam_style_drive_title">آزمون در مسیر رانندگی (سه بعدی / دوبعدی)</string>
     <string name="exam_style_drive_desc">رانندگی در شهر با ۳۰ ایستگاه چالش و محاسبه نمره</string>
     <string name="exam_render_mode_title">حالت گرافیکی رانندگی</string>
     <string name="exam_start_cta">شروع آزمون ۳۰ سوالی آیین‌نامه</string>
 
     <!-- Game Tab & WebView Layouts -->
     <string name="game_intro_title">آموزش با بازی در مسیر رانندگی</string>
-    <string name="game_intro_desc">در این بخش بازی تعاملی وب‌ویو از حافظه داخلی برنامه (assets) اجرا می‌شود و نتیجه به کارنامه نیتیو منتقل می‌گردد.</string>
+    <string name="game_intro_desc">در این بخش بازی تعاملی اجرا می‌شود و نتیجه به کارنامه منتقل می‌گردد.</string>
     <string name="game_signs_badge">مسیر تابلوها در جاده</string>
     <string name="game_signs_desc">با حرکت خودرو به سمت تابلوهای بازدارنده، اخطاری و انتظامی بروید و معنی هر تابلو را انتخاب کنید.</string>
     <string name="game_signs_cta">شروع بازی تابلوها</string>
@@ -110,7 +110,7 @@
     <string name="game_row_desc">خودروهای دیگر و آمبولانس را در چهارراه‌ها و میادین ببینید و ترتیب عبور صحیح را تشخیص دهید.</string>
     <string name="game_row_cta">شروع بازی حق تقدم</string>
     <string name="game_lights_badge">چراغ‌ها و عبور ایمن</string>
-    <string name="game_lights_desc">قوانین چراغ چشمک‌زن قرمز و زرد، خطوط عابر پیاده و رانندگی در شب را در مسیر شبیه‌سازی تمرین کنید.</string>
+    <string name="game_lights_desc">قوانین چراغ چشمک ‌زن قرمز و زرد، خطوط عابر پیاده و رانندگی در شب را در مسیر شبیه ‌سازی تمرین کنید.</string>
     <string name="game_lights_cta">شروع بازی چراغ‌ها و عابر</string>
     <string name="game_mixed_badge">رانندگی ترکیبی و آزاد</string>
     <string name="game_mixed_desc">مسیر کامل شهری شامل ترکیبی از تمام مباحث فنی، سرعت، سبقت، تابلوها و حق تقدم.</string>
@@ -175,7 +175,7 @@
     <string name="sub_badge_trial">۲۴ ساعت رایگان فعال</string>
     <string name="sub_badge_expired">پایان دوره رایگان</string>
     <string name="sub_card_title_active">اشتراک دائمی شما فعال است</string>
-    <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه‌بعدی و تمامی تابلوها</string>
+    <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه بعدی و تمامی تابلوها</string>
     <string name="sub_card_title_trial">دوره رایگان ۲۴ ساعته نصب اول</string>
     <string name="sub_card_title_expired">مهلت رایگان ۲۴ ساعته به پایان رسید</string>
     <string name="sub_card_desc_expired">برای ادامه استفاده از آزمون‌ها، بازی و نمایش تمام تابلوها اشتراک تهیه کنید.</string>
@@ -192,7 +192,7 @@
 
     <string name="sub_welcome_badge">هدیه نصب اول: ۲۴ ساعت رایگان</string>
     <string name="sub_welcome_title">۲۴ ساعت استفاده کاملاً رایگان</string>
-    <string name="sub_welcome_body">از هم‌اکنون به مدت ۲۴ ساعت تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه‌بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان ۲۴ ساعت، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
+    <string name="sub_welcome_body">از هم‌اکنون به مدت ۲۴ ساعت تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان ۲۴ ساعت، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
 
     <string name="sub_locked_badge">نیاز به اشتراک</string>
     <string name="sub_locked_title">دوره ۲۴ ساعته رایگان به پایان رسید</string>
