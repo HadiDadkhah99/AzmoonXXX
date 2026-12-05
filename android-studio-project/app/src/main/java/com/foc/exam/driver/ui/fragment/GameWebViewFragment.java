@@ -24,6 +24,8 @@ import androidx.webkit.WebViewAssetLoader;
 
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.HistoryRepository;
+import com.foc.exam.driver.data.MistakeRepository;
+import com.foc.exam.driver.data.QuestionRepository;
 import com.foc.exam.driver.databinding.FragmentGameWebviewBinding;
 import com.foc.exam.driver.model.ExamHistoryItem;
 import com.foc.exam.driver.model.GameResultPayload;
@@ -203,6 +205,10 @@ public class GameWebViewFragment extends Fragment {
                 ArrayList<MistakeItem> mistakes = payload.mistakes != null
                         ? new ArrayList<>(payload.mistakes)
                         : new ArrayList<>();
+                new MistakeRepository(requireContext()).recordMistakesByQuestionTexts(
+                        mistakes,
+                        QuestionRepository.getInstance(requireContext())
+                );
 
                 Bundle args = new Bundle();
                 args.putString(ResultsFragment.ARG_TITLE, summary.title);

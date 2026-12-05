@@ -10,6 +10,7 @@ import androidx.databinding.Bindable;
 import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.HistoryRepository;
+import com.foc.exam.driver.data.MistakeRepository;
 import com.foc.exam.driver.data.QuestionRepository;
 import com.foc.exam.driver.model.ExamHistoryItem;
 import com.foc.exam.driver.model.MistakeItem;
@@ -27,6 +28,7 @@ public class QuizObservableViewModel extends BaseObservable {
     private final Context appContext;
     private final QuestionRepository questionRepository;
     private final HistoryRepository historyRepository;
+    private final MistakeRepository mistakeRepository;
     private final QuizListener listener;
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
 
@@ -69,6 +71,7 @@ public class QuizObservableViewModel extends BaseObservable {
         this.appContext = context.getApplicationContext();
         this.questionRepository = QuestionRepository.getInstance(this.appContext);
         this.historyRepository = new HistoryRepository(this.appContext);
+        this.mistakeRepository = new MistakeRepository(this.appContext);
         this.listener = listener;
         this.sessionTitle = appContext.getString(R.string.exam_title_sheet);
     }
@@ -76,12 +79,22 @@ public class QuizObservableViewModel extends BaseObservable {
     public void startQuiz(String mode, String categoryFilter, int count, String title) {
         this.mode = mode != null ? mode : "official";
         this.categoryFilter = categoryFilter != null ? categoryFilter : "all";
-        this.sessionTitle = (title != null && !title.isEmpty())
-                ? title
-                : appContext.getString("official".equals(this.mode)
-                        ? R.string.exam_title_sheet
-                        : R.string.practice_title_default);
-        this.deck = questionRepository.generateExamDeck(this.mode, this.categoryFilter, count);
+        if (title != null && !title.isEmpty()) {
+            this.sessionTitle = title;
+        } else if ("mistakes".equals(this.mode)) {
+            this.sessionTitle = appContext.getString(R.string.mistakes_quiz_title);
+        } else {
+            this.sessionTitle = appContext.getString("official".equals(this.mode)
+                    ? R.string.exam_title_sheet
+                    : R.string.practice_title_default);
+        }
+
+        if ("mistakes".equals(this.mode)) {
+            this.deck = questionRepository.generateMistakesDeck(mistakeRepository.getSavedMistakeIds());
+        } else {
+            this.deck = questionRepository.generateExamDeck(this.mode, this.categoryFilter, count);
+        }
+
         this.mistakes.clear();
         this.currentIndex = 0;
         this.correctCount = 0;
@@ -108,8 +121,14 @@ public class QuizObservableViewModel extends BaseObservable {
 
         if (currentCorrect) {
             correctCount++;
+            if ("mistakes".equals(mode) && q.id != null) {
+                mistakeRepository.removeMistake(q.id);
+            }
         } else {
             wrongCount++;
+            if (q.id != null) {
+                mistakeRepository.recordMistake(q.id);
+            }
             String correctText = q.correctIndex >= 0 && q.correctIndex < q.options.size()
                     ? q.options.get(q.correctIndex)
                     : "";
@@ -146,7 +165,9 @@ public class QuizObservableViewModel extends BaseObservable {
         timerHandler.removeCallbacks(timerTick);
 
         int total = Math.max(1, deck.size());
-        int threshold = "official".equals(mode) ? 27 : (int) Math.ceil(total * 0.9);
+        int threshold = "official".equals(mode)
+                ? 27
+                : ("mistakes".equals(mode) ? total : (int) Math.ceil(total * 0.9));
         boolean passed = correctCount >= threshold;
 
         ExamHistoryItem summary = new ExamHistoryItem();
@@ -159,7 +180,9 @@ public class QuizObservableViewModel extends BaseObservable {
         summary.passed = passed;
         summary.timestamp = System.currentTimeMillis();
 
-        historyRepository.saveResult(summary);
+        if (!"mistakes".equals(mode)) {
+            historyRepository.saveResult(summary);
+        }
         if (listener != null) {
             listener.onQuizFinished(summary, new ArrayList<>(mistakes));
         }
@@ -208,6 +231,9 @@ public class QuizObservableViewModel extends BaseObservable {
 
     @Bindable
     public String getPassHintText() {
+        if ("mistakes".equals(mode)) {
+            return appContext.getString(R.string.mistakes_quiz_hint);
+        }
         int total = Math.max(1, deck.size());
         int threshold = "official".equals(mode) ? 27 : (int) Math.ceil(total * 0.9);
         return appContext.getString(

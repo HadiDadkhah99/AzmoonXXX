@@ -7,7 +7,9 @@ import androidx.databinding.Bindable;
 
 import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.HandbookStorage;
 import com.foc.exam.driver.data.HistoryRepository;
+import com.foc.exam.driver.data.MistakeRepository;
 import com.foc.exam.driver.data.QuestionRepository;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.model.CategoryItem;
@@ -21,6 +23,7 @@ public class MainObservableViewModel extends BaseObservable {
     private final Context appContext;
     private final QuestionRepository questionRepository;
     private final HistoryRepository historyRepository;
+    private final MistakeRepository mistakeRepository;
     private final SubscriptionManager subscriptionManager;
 
     private String topbarTitle;
@@ -45,10 +48,16 @@ public class MainObservableViewModel extends BaseObservable {
     private String subscriptionTitle;
     private String subscriptionSubtitle;
 
+    private boolean handbookDownloaded;
+    private String handbookStatusText;
+    private int mistakeCount;
+    private String mistakesStatusText;
+
     public MainObservableViewModel(Context context) {
         this.appContext = context.getApplicationContext();
         this.questionRepository = QuestionRepository.getInstance(this.appContext);
         this.historyRepository = new HistoryRepository(this.appContext);
+        this.mistakeRepository = new MistakeRepository(this.appContext);
         this.subscriptionManager = SubscriptionManager.getInstance(this.appContext);
         this.topbarTitle = appContext.getString(R.string.title_exam);
         this.examReadinessText = appContext.getString(R.string.exam_ready_default);
@@ -144,6 +153,35 @@ public class MainObservableViewModel extends BaseObservable {
         notifyPropertyChanged(BR.historyEmpty);
         notifyPropertyChanged(BR.examReadinessText);
         notifyPropertyChanged(BR.examReadinessStatus);
+        refreshHandbookAndMistakes();
+    }
+
+    public void refreshHandbookAndMistakes() {
+        boolean downloaded = HandbookStorage.isDownloaded(appContext);
+        String nextBookText = appContext.getString(
+                downloaded ? R.string.exam_book_desc_ready : R.string.exam_book_desc_download
+        );
+        int nextMistakeCount = mistakeRepository.getMistakeCount();
+        String nextMistakesText = nextMistakeCount > 0
+                ? appContext.getString(R.string.exam_mistakes_count_fmt, PersianFormat.toFa(nextMistakeCount))
+                : appContext.getString(R.string.exam_mistakes_empty_desc);
+
+        boolean bookChanged = downloaded != this.handbookDownloaded || !nextBookText.equals(this.handbookStatusText);
+        boolean mistakesChanged = nextMistakeCount != this.mistakeCount || !nextMistakesText.equals(this.mistakesStatusText);
+
+        this.handbookDownloaded = downloaded;
+        this.handbookStatusText = nextBookText;
+        this.mistakeCount = nextMistakeCount;
+        this.mistakesStatusText = nextMistakesText;
+
+        if (bookChanged) {
+            notifyPropertyChanged(BR.handbookDownloaded);
+            notifyPropertyChanged(BR.handbookStatusText);
+        }
+        if (mistakesChanged) {
+            notifyPropertyChanged(BR.mistakeCount);
+            notifyPropertyChanged(BR.mistakesStatusText);
+        }
     }
 
     public List<CategoryItem> buildCategoryItems() {
@@ -375,5 +413,25 @@ public class MainObservableViewModel extends BaseObservable {
     @Bindable
     public String getSubscriptionSubtitle() {
         return subscriptionSubtitle;
+    }
+
+    @Bindable
+    public boolean isHandbookDownloaded() {
+        return handbookDownloaded;
+    }
+
+    @Bindable
+    public String getHandbookStatusText() {
+        return handbookStatusText;
+    }
+
+    @Bindable
+    public int getMistakeCount() {
+        return mistakeCount;
+    }
+
+    @Bindable
+    public String getMistakesStatusText() {
+        return mistakesStatusText;
     }
 }

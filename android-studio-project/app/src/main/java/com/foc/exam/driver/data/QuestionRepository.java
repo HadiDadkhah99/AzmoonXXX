@@ -23,10 +23,22 @@ public class QuestionRepository {
     private static volatile QuestionRepository instance;
     private final Context appContext;
     private final List<Question> allQuestions;
+    private final Map<String, Question> questionsById = new LinkedHashMap<>();
+    private final Map<String, Question> questionsByText = new LinkedHashMap<>();
 
     private QuestionRepository(Context context) {
         this.appContext = context.getApplicationContext();
         this.allQuestions = loadFromAssets(this.appContext);
+        for (Question q : this.allQuestions) {
+            if (q != null) {
+                if (q.id != null) {
+                    questionsById.put(q.id, q);
+                }
+                if (q.question != null) {
+                    questionsByText.put(q.question.trim(), q);
+                }
+            }
+        }
     }
 
     public static QuestionRepository getInstance(Context context) {
@@ -59,6 +71,30 @@ public class QuestionRepository {
         } catch (Exception e) {
             return Collections.emptyList();
         }
+    }
+
+    public Question findById(String id) {
+        if (id == null) return null;
+        return questionsById.get(id);
+    }
+
+    public Question findByQuestionText(String questionText) {
+        if (questionText == null) return null;
+        return questionsByText.get(questionText.trim());
+    }
+
+    public List<Question> generateMistakesDeck(List<String> questionIds) {
+        List<Question> pool = new ArrayList<>();
+        if (questionIds != null) {
+            for (String id : questionIds) {
+                Question q = questionsById.get(id);
+                if (q != null && !pool.contains(q)) {
+                    pool.add(q);
+                }
+            }
+        }
+        Collections.shuffle(pool);
+        return pool;
     }
 
     public int countByCategory(String category) {

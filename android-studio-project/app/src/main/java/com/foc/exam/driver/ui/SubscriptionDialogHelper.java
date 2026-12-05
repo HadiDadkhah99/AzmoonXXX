@@ -178,6 +178,35 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
+    public static void showEmptyMistakesDialog(MainActivity activity) {
+        if (activity == null || activity.isFinishing()) return;
+        dismissActiveDialog();
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(true);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_ok);
+        tvBadge.setText(R.string.mistakes_empty_badge);
+        tvTitle.setText(R.string.mistakes_empty_title);
+        tvBody.setText(R.string.mistakes_empty_body);
+        btnPrimary.setText(R.string.mistakes_empty_ok);
+        btnSecondary.setVisibility(View.GONE);
+
+        btnPrimary.setOnClickListener(v -> dialog.dismiss());
+
+        applyDialogWindowStyle(dialog, activity);
+        trackAndShow(dialog);
+    }
+
     private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {
         Window window = dialog.getWindow();
         if (window != null) {

@@ -78,6 +78,11 @@
             app:popUpToInclusive="true" />
     </fragment>
 
+    <fragment
+        android:id="@+id/pdfReaderFragment"
+        android:name="com.foc.exam.driver.ui.fragment.PdfReaderFragment"
+        android:label="@string/pdf_reader_title" />
+
     <action
         android:id="@+id/action_global_to_quizFragment"
         app:destination="@id/quizFragment"
@@ -89,6 +94,14 @@
     <action
         android:id="@+id/action_global_to_gameWebViewFragment"
         app:destination="@id/gameWebViewFragment"
+        app:enterAnim="@anim/nav_slide_enter"
+        app:exitAnim="@anim/nav_slide_exit"
+        app:popEnterAnim="@anim/nav_slide_pop_enter"
+        app:popExitAnim="@anim/nav_slide_pop_exit" />
+
+    <action
+        android:id="@+id/action_global_to_pdfReaderFragment"
+        app:destination="@id/pdfReaderFragment"
         app:enterAnim="@anim/nav_slide_enter"
         app:exitAnim="@anim/nav_slide_exit"
         app:popEnterAnim="@anim/nav_slide_pop_enter"

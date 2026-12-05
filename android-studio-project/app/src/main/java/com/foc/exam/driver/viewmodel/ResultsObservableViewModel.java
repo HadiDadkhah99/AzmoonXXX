@@ -45,22 +45,39 @@ public class ResultsObservableViewModel extends BaseObservable {
         int safeTotal = Math.max(1, total);
         int wrong = Math.max(0, safeTotal - correct);
         int pct = Math.round((correct * 100f) / safeTotal);
-        int threshold = "official".equals(mode) ? 27 : (int) Math.ceil(safeTotal * 0.9);
 
-        this.headline = appContext.getString(
-                passed ? R.string.results_headline_passed : R.string.results_headline_failed
-        );
-        this.subtitle = passed
-                ? appContext.getString(
-                        R.string.results_subtitle_passed_fmt,
-                        PersianFormat.toFa(correct),
-                        PersianFormat.toFa(safeTotal),
-                        PersianFormat.toFa(threshold)
-                )
-                : appContext.getString(
-                        R.string.results_subtitle_failed_fmt,
-                        PersianFormat.toFa(threshold)
-                );
+        if ("mistakes".equals(mode)) {
+            this.headline = passed
+                    ? appContext.getString(R.string.mistakes_results_headline_cleared)
+                    : appContext.getString(R.string.results_headline_failed);
+            this.subtitle = passed
+                    ? appContext.getString(
+                            R.string.mistakes_results_subtitle_passed_fmt,
+                            PersianFormat.toFa(safeTotal)
+                    )
+                    : appContext.getString(
+                            R.string.mistakes_results_subtitle_failed_fmt,
+                            PersianFormat.toFa(correct),
+                            PersianFormat.toFa(safeTotal),
+                            PersianFormat.toFa(wrong)
+                    );
+        } else {
+            int threshold = "official".equals(mode) ? 27 : (int) Math.ceil(safeTotal * 0.9);
+            this.headline = appContext.getString(
+                    passed ? R.string.results_headline_passed : R.string.results_headline_failed
+            );
+            this.subtitle = passed
+                    ? appContext.getString(
+                            R.string.results_subtitle_passed_fmt,
+                            PersianFormat.toFa(correct),
+                            PersianFormat.toFa(safeTotal),
+                            PersianFormat.toFa(threshold)
+                    )
+                    : appContext.getString(
+                            R.string.results_subtitle_failed_fmt,
+                            PersianFormat.toFa(threshold)
+                    );
+        }
 
         this.scoreText = appContext.getString(
                 R.string.results_score_fmt,

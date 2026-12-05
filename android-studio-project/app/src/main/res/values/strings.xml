@@ -206,4 +206,38 @@
     <string name="security_parallel_title">امکان اجرا در این محیط وجود ندارد</string>
     <string name="security_parallel_body">امکان اجرای برنامه در محیط‌های پارالل، دوگانه (Dual App) یا برنامه‌های کلون‌کننده وجود ندارد.\n\nلطفاً برنامه را از محیط اصلی گوشی خود اجرا کنید.</string>
     <string name="security_parallel_confirm">تایید و خروج</string>
+
+    <!-- Handbook PDF Download & Reader -->
+    <string name="exam_book_title">کتاب آیین‌نامه</string>
+    <string name="exam_book_desc_ready">ذخیره شده • مطالعه کتاب</string>
+    <string name="exam_book_desc_download">دانلود رایگان PDF</string>
+    <string name="pdf_download_badge">کتاب آیین‌نامه رانندگی</string>
+    <string name="pdf_download_title">در حال دانلود کتاب آیین‌نامه…</string>
+    <string name="pdf_download_preparing">در حال اتصال به سرور…</string>
+    <string name="pdf_download_percent_fmt">%1$s٪</string>
+    <string name="pdf_download_size_fmt">%1$s از %2$s مگابایت</string>
+    <string name="pdf_download_size_unknown_fmt">%1$s مگابایت دریافت شده</string>
+    <string name="pdf_download_cancel">انصراف</string>
+    <string name="pdf_download_retry">تلاش مجدد</string>
+    <string name="pdf_download_error_title">خطا در دانلود کتاب</string>
+    <string name="pdf_download_error_body">دریافت فایل PDF با خطا مواجه شد. لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="pdf_reader_title">کتاب آیین‌نامه رانندگی</string>
+    <string name="pdf_reader_page_fmt">صفحه %1$s از %2$s</string>
+    <string name="pdf_reader_error">فایل کتاب قابل نمایش نیست. لطفاً دوباره دانلود کنید.</string>
+    <string name="pdf_reader_redownload">دانلود مجدد کتاب</string>
+
+    <!-- Mistakes Review -->
+    <string name="exam_mistakes_title">مرور اشتباهات</string>
+    <string name="exam_mistakes_count_fmt">%1$s سوال اشتباه</string>
+    <string name="exam_mistakes_empty_desc">بدون اشتباه ثبت‌شده</string>
+    <string name="mistakes_quiz_title">مرور اشتباهات پرتکرار</string>
+    <string name="mistakes_quiz_hint">با پاسخ صحیح، سوال از لیست اشتباهات حذف می‌شود</string>
+    <string name="mistakes_empty_badge">لیست اشتباهات خالی است</string>
+    <string name="mistakes_empty_title">هنوز اشتباهی ثبت نشده است</string>
+    <string name="mistakes_empty_body">پس از پاسخ نادرست در آزمون‌ها یا بخش آموزش با بازی، سوالات اشتباه به‌صورت خودکار (بدون تکرار) در این بخش ذخیره می‌شوند تا بتوانید آن‌ها را مرور و برطرف کنید.</string>
+    <string name="mistakes_empty_ok">متوجه شدم</string>
+    <string name="mistakes_all_cleared_toast">آفرین! تمام اشتباهات شما با موفقیت برطرف شد.</string>
+    <string name="mistakes_results_headline_cleared">عالی! تمام اشتباهات این مرور برطرف شد</string>
+    <string name="mistakes_results_subtitle_passed_fmt">به تمام %1$s سوال این مرور پاسخ صحیح دادید و همگی از لیست اشتباهات حذف شدند.</string>
+    <string name="mistakes_results_subtitle_failed_fmt">%1$s سوال از %2$s سوال پاسخ صحیح داده شد و حذف گردید؛ %3$s مورد باقی‌مانده همچنان در لیست مرور است.</string>
 </resources>

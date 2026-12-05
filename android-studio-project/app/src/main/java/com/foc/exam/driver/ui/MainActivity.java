@@ -313,4 +313,19 @@ public class MainActivity extends AppCompatActivity {
         args.putBoolean(GameWebViewFragment.ARG_MUTED, !viewModel.isSoundEnabled());
         navController.navigate(R.id.action_global_to_gameWebViewFragment, args);
     }
+
+    public void openPdfReader() {
+        if (parallelBlocked || navController == null) return;
+        navController.navigate(R.id.action_global_to_pdfReaderFragment);
+    }
+
+    public void launchMistakesReview() {
+        if (parallelBlocked || navController == null) return;
+        Bundle args = new Bundle();
+        args.putString(QuizFragment.ARG_MODE, "mistakes");
+        args.putString(QuizFragment.ARG_CATEGORY, "all");
+        args.putInt(QuizFragment.ARG_COUNT, 0);
+        args.putString(QuizFragment.ARG_TITLE, getString(R.string.mistakes_quiz_title));
+        navController.navigate(R.id.action_global_to_quizFragment, args);
+    }
 }

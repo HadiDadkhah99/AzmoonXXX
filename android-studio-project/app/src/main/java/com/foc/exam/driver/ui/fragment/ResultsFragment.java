@@ -5,6 +5,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -13,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.MistakeRepository;
 import com.foc.exam.driver.databinding.FragmentResultsBinding;
 import com.foc.exam.driver.model.MistakeItem;
 import com.foc.exam.driver.ui.adapter.MistakesAdapter;
@@ -83,6 +86,11 @@ public class ResultsFragment extends Fragment {
         NavController navController = NavHostFragment.findNavController(this);
 
         binding.btnRetryExam.setOnClickListener(v -> {
+            if ("mistakes".equals(mode) && new MistakeRepository(requireContext()).getMistakeCount() == 0) {
+                Toast.makeText(requireContext(), R.string.mistakes_all_cleared_toast, Toast.LENGTH_SHORT).show();
+                navController.popBackStack();
+                return;
+            }
             Bundle retryArgs = new Bundle();
             if ("drive".equals(delivery)) {
                 retryArgs.putString(GameWebViewFragment.ARG_MODE, mode);

@@ -15,8 +15,11 @@ import androidx.transition.TransitionManager;
 import androidx.transition.TransitionSet;
 
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.MistakeRepository;
 import com.foc.exam.driver.databinding.FragmentExamBinding;
+import com.foc.exam.driver.ui.HandbookDownloadHelper;
 import com.foc.exam.driver.ui.MainActivity;
+import com.foc.exam.driver.ui.SubscriptionDialogHelper;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 public class ExamFragment extends Fragment {
@@ -30,6 +33,7 @@ public class ExamFragment extends Fragment {
         MainActivity activity = (MainActivity) requireActivity();
         vm = activity.getSharedViewModel();
         binding.setVm(vm);
+        vm.refreshHandbookAndMistakes();
 
         binding.btnStyleSheet.setOnClickListener(v -> selectStyleWithAnimation("sheet"));
         binding.btnStyleDrive.setOnClickListener(v -> selectStyleWithAnimation("drive"));
@@ -42,7 +46,32 @@ public class ExamFragment extends Fragment {
             }
         });
 
+        binding.btnHandbookBook.setOnClickListener(v ->
+                HandbookDownloadHelper.openOrDownloadHandbook(
+                        activity,
+                        () -> vm.refreshHandbookAndMistakes(),
+                        activity::openPdfReader
+                )
+        );
+
+        binding.btnMistakesReview.setOnClickListener(v -> {
+            int count = new MistakeRepository(activity).getMistakeCount();
+            if (count <= 0) {
+                SubscriptionDialogHelper.showEmptyMistakesDialog(activity);
+            } else {
+                activity.launchMistakesReview();
+            }
+        });
+
         return binding.getRoot();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (vm != null) {
+            vm.refreshHandbookAndMistakes();
+        }
     }
 
     private void selectStyleWithAnimation(String style) {
