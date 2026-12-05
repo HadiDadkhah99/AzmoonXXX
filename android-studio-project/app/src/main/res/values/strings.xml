@@ -93,10 +93,10 @@
     <string name="exam_label_duration">زمان آزمون:</string>
     <string name="exam_value_duration">۲۰ دقیقه</string>
     <string name="exam_choose_style_title">انتخاب نحوه برگزاری آزمون</string>
-    <string name="exam_style_sheet_title">برگه آزمون استاندارد (سریع و نیتیو)</string>
-    <string name="exam_style_sheet_desc">تصاویر تابلوها، نمودار تقاطع‌ها و کارنامه فوری نیتیو</string>
+    <string name="exam_style_sheet_title">برگه آزمون استاندارد</string>
+    <string name="exam_style_sheet_desc">تصاویر تابلوها، نمودار تقاطع‌ها و کارنامه فوری</string>
     <string name="exam_style_drive_title">آزمون در مسیر رانندگی (سه‌بعدی / دوبعدی)</string>
-    <string name="exam_style_drive_desc">رانندگی در شهر با ۳۰ ایستگاه چالش و محاسبه نمره خودکار</string>
+    <string name="exam_style_drive_desc">رانندگی در شهر با ۳۰ ایستگاه چالش و محاسبه نمره</string>
     <string name="exam_render_mode_title">حالت گرافیکی رانندگی</string>
     <string name="exam_start_cta">شروع آزمون ۳۰ سوالی آیین‌نامه</string>
 
@@ -144,9 +144,9 @@
     <string name="history_label_score">نمره آزمون:</string>
     <string name="history_value_score_fmt">%1$s از %2$s</string>
     <string name="history_label_percent">درصد پاسخ صحیح:</string>
-    <string name="history_label_delivery">روش اجرا:</string>
-    <string name="history_delivery_drive">رانندگی در مسیر (WebView)</string>
-    <string name="history_delivery_sheet">برگه آزمون (نیتیو)</string>
+    <string name="history_label_delivery">روش آزمون:</string>
+    <string name="history_delivery_drive">رانندگی در مسیر</string>
+    <string name="history_delivery_sheet">برگه آزمون</string>
 
     <!-- Quiz & Results & Mistakes Layouts -->
     <string name="quiz_footer_correct_fmt">صحیح: %1$s</string>
