@@ -15,12 +15,35 @@ import androidx.annotation.Nullable;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.SubscriptionManager;
 
+import java.lang.ref.WeakReference;
+
 public final class SubscriptionDialogHelper {
+    private static WeakReference<Dialog> activeDialogRef;
+
     private SubscriptionDialogHelper() {
+    }
+
+    private static void dismissActiveDialog() {
+        if (activeDialogRef != null) {
+            Dialog existing = activeDialogRef.get();
+            if (existing != null && existing.isShowing()) {
+                try {
+                    existing.dismiss();
+                } catch (Exception ignored) {
+                }
+            }
+            activeDialogRef = null;
+        }
+    }
+
+    private static void trackAndShow(Dialog dialog) {
+        activeDialogRef = new WeakReference<>(dialog);
+        dialog.show();
     }
 
     public static void showFirstInstallTrialDialog(MainActivity activity, SubscriptionManager subManager) {
         if (activity == null || activity.isFinishing()) return;
+        dismissActiveDialog();
 
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -47,7 +70,7 @@ public final class SubscriptionDialogHelper {
         });
 
         applyDialogWindowStyle(dialog, activity);
-        dialog.show();
+        trackAndShow(dialog);
     }
 
     public static void showSubscriptionRequiredDialog(
@@ -55,6 +78,7 @@ public final class SubscriptionDialogHelper {
             @Nullable Runnable onPurchaseCompleted
     ) {
         if (activity == null || activity.isFinishing()) return;
+        dismissActiveDialog();
 
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -82,11 +106,12 @@ public final class SubscriptionDialogHelper {
         btnSecondary.setOnClickListener(v -> dialog.dismiss());
 
         applyDialogWindowStyle(dialog, activity);
-        dialog.show();
+        trackAndShow(dialog);
     }
 
     public static void showParallelEnvironmentBlockedDialog(MainActivity activity) {
         if (activity == null || activity.isFinishing()) return;
+        dismissActiveDialog();
 
         Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -114,7 +139,7 @@ public final class SubscriptionDialogHelper {
         });
 
         applyDialogWindowStyle(dialog, activity);
-        dialog.show();
+        trackAndShow(dialog);
     }
 
     private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {

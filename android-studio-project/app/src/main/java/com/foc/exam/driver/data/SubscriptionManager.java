@@ -30,7 +30,7 @@ public class SubscriptionManager {
 
     public static final long TRIAL_DURATION_MS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS) * 1000L;
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L; // ۲ دقیقه تلرانس
-    public static final int FREE_SIGNS_PREVIEW_LIMIT = 6; // تعداد تابلوهای نمایش‌داده‌شده پس از پایان مهلت رایگان
+    public static final int FREE_SIGNS_PREVIEW_LIMIT = 10; // حداکثر تعداد تابلوهای نمایش‌داده‌شده در هر بخش پس از پایان مهلت رایگان
 
     public interface OnSubscriptionResultListener {
         void onPurchaseSuccess();
@@ -152,7 +152,7 @@ public class SubscriptionManager {
     }
 
     public boolean shouldShowFirstInstallDialog() {
-        return !prefs.getBoolean(KEY_WELCOME_SHOWN, false) && !isSubscribed();
+        return !prefs.getBoolean(KEY_WELCOME_SHOWN, false) && isTrialActive();
     }
 
     public void markFirstInstallDialogShown() {

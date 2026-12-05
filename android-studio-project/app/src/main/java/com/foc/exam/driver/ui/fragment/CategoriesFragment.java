@@ -36,7 +36,9 @@ import com.foc.exam.driver.util.PersianFormat;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class CategoriesFragment extends Fragment {
     private static final int COLOR_FILTER_ACTIVE_BG = Color.parseColor("#2B364B");
@@ -61,6 +63,7 @@ public class CategoriesFragment extends Fragment {
                     || propertyId == BR._all) {
                 refreshCategories();
             } else if (propertyId == BR.hasFullAccess || propertyId == BR.subscribed) {
+                refreshCategories();
                 filterSigns(true);
             } else if (propertyId == BR.categoriesSubTab || propertyId == BR.topicsSubTabActive) {
                 AutoTransition transition = new AutoTransition();
@@ -224,12 +227,28 @@ public class CategoriesFragment extends Fragment {
         }
     }
 
+    private List<SignCatalogItem> getAccessibleSigns(boolean fullAccess) {
+        if (fullAccess) {
+            return allSigns;
+        }
+        Map<String, Integer> countByGroup = new HashMap<>();
+        List<SignCatalogItem> limited = new ArrayList<>();
+        for (SignCatalogItem item : allSigns) {
+            String groupKey = (item.group != null && !item.group.isEmpty()) ? item.group : "other";
+            Integer existing = countByGroup.get(groupKey);
+            int currentCount = existing != null ? existing : 0;
+            if (currentCount < SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT) {
+                limited.add(item);
+                countByGroup.put(groupKey, currentCount + 1);
+            }
+        }
+        return limited;
+    }
+
     private void filterSigns(boolean animateCascade) {
         if (signsAdapter == null || getContext() == null) return;
         boolean fullAccess = SubscriptionManager.getInstance(requireContext()).hasFullAccess();
-        List<SignCatalogItem> sourceSigns = fullAccess
-                ? allSigns
-                : allSigns.subList(0, Math.min(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT, allSigns.size()));
+        List<SignCatalogItem> sourceSigns = getAccessibleSigns(fullAccess);
 
         List<SignCatalogItem> filtered = new ArrayList<>();
         for (SignCatalogItem item : sourceSigns) {

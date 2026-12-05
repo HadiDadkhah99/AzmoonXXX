@@ -192,7 +192,7 @@
     <string name="sub_locked_body">مهلت ۲۴ ساعته استفاده رایگان از امکانات برنامه به پایان رسیده است. برای شرکت در آزمون‌ها، بازی رانندگی و مشاهده تمامی تابلوها لطفاً اشتراک تهیه کنید.</string>
 
     <string name="sub_signs_locked_title">نمایش محدود تابلوها (نسخه رایگان)</string>
-    <string name="sub_signs_locked_desc_fmt">پس از پایان مهلت ۲۴ ساعته تنها %1$s تابلوی نمونه نمایش داده می‌شود. برای مشاهده تمامی تابلوها باید اشتراک تهیه کنید.</string>
+    <string name="sub_signs_locked_desc_fmt">پس از پایان مهلت ۲۴ ساعته در هر دسته‌بندی حداکثر %1$s تابلوی نمونه نمایش داده می‌شود. برای مشاهده تمامی تابلوها باید اشتراک تهیه کنید.</string>
 
     <!-- Parallel / Cloner Guard -->
     <string name="security_parallel_badge">محدودیت محیط اجرا</string>

@@ -1,6 +1,8 @@
 package com.foc.exam.driver.ui;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
@@ -12,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.databinding.DataBindingUtil;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -25,11 +28,28 @@ import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 public class MainActivity extends AppCompatActivity {
+    private static final long TRIAL_WATCH_INTERVAL_MS = 1000L;
+
     private ActivityMainBinding binding;
     private MainObservableViewModel viewModel;
     private SubscriptionManager subscriptionManager;
     private NavController navController;
     private boolean parallelBlocked = false;
+    private boolean wasFullAccessActive = false;
+
+    private final Handler trialWatchHandler = new Handler(Looper.getMainLooper());
+    private final Runnable trialWatchRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing() || isDestroyed() || parallelBlocked) {
+                return;
+            }
+            enforceTrialState(true);
+            if (!subscriptionManager.isSubscribed() && subscriptionManager.hasFullAccess()) {
+                trialWatchHandler.postDelayed(this, TRIAL_WATCH_INTERVAL_MS);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -107,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
             binding.mainRoot.post(() ->
                     SubscriptionDialogHelper.showFirstInstallTrialDialog(this, subscriptionManager));
         }
+        wasFullAccessActive = subscriptionManager.hasFullAccess();
     }
 
     private void navigateToTab(View tabView, @IdRes int destinationId) {
@@ -153,8 +174,63 @@ public class MainActivity extends AppCompatActivity {
         }
         if (viewModel != null) {
             viewModel.refreshFromHistory();
+        }
+        enforceTrialState(true);
+        startTrialWatcher();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        stopTrialWatcher();
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopTrialWatcher();
+        super.onDestroy();
+    }
+
+    private void startTrialWatcher() {
+        stopTrialWatcher();
+        if (!parallelBlocked && !subscriptionManager.isSubscribed() && subscriptionManager.hasFullAccess()) {
+            trialWatchHandler.postDelayed(trialWatchRunnable, TRIAL_WATCH_INTERVAL_MS);
+        }
+    }
+
+    private void stopTrialWatcher() {
+        trialWatchHandler.removeCallbacks(trialWatchRunnable);
+    }
+
+    private void enforceTrialState(boolean promptOnJustExpired) {
+        if (viewModel != null) {
             viewModel.refreshSubscriptionState();
         }
+        boolean hasAccessNow = subscriptionManager.hasFullAccess();
+        boolean justExpired = wasFullAccessActive && !hasAccessNow && !subscriptionManager.isSubscribed();
+        wasFullAccessActive = hasAccessNow;
+
+        if (!hasAccessNow) {
+            stopTrialWatcher();
+            boolean poppedGatedScreen = exitGatedScreenIfActive();
+            if ((justExpired && promptOnJustExpired) || poppedGatedScreen) {
+                SubscriptionDialogHelper.showSubscriptionRequiredDialog(this, null);
+            }
+        }
+    }
+
+    private boolean exitGatedScreenIfActive() {
+        if (navController == null) return false;
+        NavDestination current = navController.getCurrentDestination();
+        if (current == null) return false;
+        int id = current.getId();
+        if (id == R.id.quizFragment
+                || id == R.id.gameWebViewFragment
+                || id == R.id.resultsFragment) {
+            navController.popBackStack(id, true);
+            return true;
+        }
+        return false;
     }
 
     public MainObservableViewModel getSharedViewModel() {
@@ -166,6 +242,8 @@ public class MainActivity extends AppCompatActivity {
         subscriptionManager.purchaseSubscription(this, new SubscriptionManager.OnSubscriptionResultListener() {
             @Override
             public void onPurchaseSuccess() {
+                wasFullAccessActive = true;
+                stopTrialWatcher();
                 if (viewModel != null) {
                     viewModel.refreshSubscriptionState();
                 }

@@ -59,30 +59,47 @@ public class MainObservableViewModel extends BaseObservable {
     }
 
     public void refreshSubscriptionState() {
-        this.subscribed = subscriptionManager.isSubscribed();
-        this.trialActive = subscriptionManager.isTrialActive();
-        this.hasFullAccess = subscriptionManager.hasFullAccess();
+        boolean newSubscribed = subscriptionManager.isSubscribed();
+        boolean newTrialActive = subscriptionManager.isTrialActive();
+        boolean newHasFullAccess = subscriptionManager.hasFullAccess();
 
-        if (this.subscribed) {
-            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_active);
-            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_active);
-            this.subscriptionSubtitle = appContext.getString(R.string.sub_card_desc_active);
-        } else if (this.trialActive) {
-            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_trial);
-            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_trial);
-            this.subscriptionSubtitle = subscriptionManager.getFormattedRemainingTrial();
+        String newBadgeText;
+        String newTitle;
+        String newSubtitle;
+        if (newSubscribed) {
+            newBadgeText = appContext.getString(R.string.sub_badge_active);
+            newTitle = appContext.getString(R.string.sub_card_title_active);
+            newSubtitle = appContext.getString(R.string.sub_card_desc_active);
+        } else if (newTrialActive) {
+            newBadgeText = appContext.getString(R.string.sub_badge_trial);
+            newTitle = appContext.getString(R.string.sub_card_title_trial);
+            newSubtitle = subscriptionManager.getFormattedRemainingTrial();
         } else {
-            this.subscriptionBadgeText = appContext.getString(R.string.sub_badge_expired);
-            this.subscriptionTitle = appContext.getString(R.string.sub_card_title_expired);
-            this.subscriptionSubtitle = appContext.getString(R.string.sub_card_desc_expired);
+            newBadgeText = appContext.getString(R.string.sub_badge_expired);
+            newTitle = appContext.getString(R.string.sub_card_title_expired);
+            newSubtitle = appContext.getString(R.string.sub_card_desc_expired);
         }
 
-        notifyPropertyChanged(BR.subscribed);
-        notifyPropertyChanged(BR.trialActive);
-        notifyPropertyChanged(BR.hasFullAccess);
-        notifyPropertyChanged(BR.subscriptionBadgeText);
-        notifyPropertyChanged(BR.subscriptionTitle);
-        notifyPropertyChanged(BR.subscriptionSubtitle);
+        boolean subscribedChanged = this.subscribed != newSubscribed;
+        boolean trialActiveChanged = this.trialActive != newTrialActive;
+        boolean hasFullAccessChanged = this.hasFullAccess != newHasFullAccess;
+        boolean badgeChanged = !newBadgeText.equals(this.subscriptionBadgeText);
+        boolean titleChanged = !newTitle.equals(this.subscriptionTitle);
+        boolean subtitleChanged = !newSubtitle.equals(this.subscriptionSubtitle);
+
+        this.subscribed = newSubscribed;
+        this.trialActive = newTrialActive;
+        this.hasFullAccess = newHasFullAccess;
+        this.subscriptionBadgeText = newBadgeText;
+        this.subscriptionTitle = newTitle;
+        this.subscriptionSubtitle = newSubtitle;
+
+        if (subscribedChanged) notifyPropertyChanged(BR.subscribed);
+        if (trialActiveChanged) notifyPropertyChanged(BR.trialActive);
+        if (hasFullAccessChanged) notifyPropertyChanged(BR.hasFullAccess);
+        if (badgeChanged) notifyPropertyChanged(BR.subscriptionBadgeText);
+        if (titleChanged) notifyPropertyChanged(BR.subscriptionTitle);
+        if (subtitleChanged) notifyPropertyChanged(BR.subscriptionSubtitle);
     }
 
     public void refreshFromHistory() {
@@ -149,6 +166,7 @@ public class MainObservableViewModel extends BaseObservable {
                 R.string.cat_lights_pedestrians_desc
         };
 
+        boolean locked = !subscriptionManager.hasFullAccess();
         for (int i = 0; i < keys.length; i++) {
             String key = keys[i];
             int available = questionRepository.countByCategory(key);
@@ -168,7 +186,8 @@ public class MainObservableViewModel extends BaseObservable {
                     statusBadge,
                     passedBest,
                     best != null,
-                    quickBtn
+                    quickBtn,
+                    locked
             ));
         }
         return items;

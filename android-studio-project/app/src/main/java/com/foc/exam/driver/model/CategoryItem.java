@@ -14,6 +14,7 @@ public class CategoryItem extends BaseObservable {
     private boolean passedBest;
     private boolean hasBest;
     private String quickButtonText;
+    private boolean locked;
 
     public CategoryItem(
             String key,
@@ -23,7 +24,8 @@ public class CategoryItem extends BaseObservable {
             String statusBadgeText,
             boolean passedBest,
             boolean hasBest,
-            String quickButtonText
+            String quickButtonText,
+            boolean locked
     ) {
         this.key = key;
         this.title = title;
@@ -33,6 +35,7 @@ public class CategoryItem extends BaseObservable {
         this.passedBest = passedBest;
         this.hasBest = hasBest;
         this.quickButtonText = quickButtonText;
+        this.locked = locked;
     }
 
     @Bindable
@@ -83,5 +86,10 @@ public class CategoryItem extends BaseObservable {
     public void setQuickButtonText(String quickButtonText) {
         this.quickButtonText = quickButtonText;
         notifyPropertyChanged(BR.quickButtonText);
+    }
+
+    @Bindable
+    public boolean isLocked() {
+        return locked;
     }
 }
