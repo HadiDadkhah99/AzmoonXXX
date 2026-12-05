@@ -175,6 +175,7 @@
     <string name="sub_trial_remaining_hm_fmt">%1$s ساعت و %2$s دقیقه باقی‌مانده از دسترسی رایگان</string>
     <string name="sub_trial_remaining_h_fmt">%1$s ساعت باقی‌مانده از دسترسی رایگان</string>
     <string name="sub_trial_remaining_m_fmt">%1$s دقیقه باقی‌مانده از دسترسی رایگان</string>
+    <string name="sub_trial_remaining_s_fmt">%1$s ثانیه باقی‌مانده از دسترسی رایگان</string>
     <string name="sub_trial_expired_short">مهلت ۲۴ ساعته تمام شده است</string>
     <string name="sub_btn_buy">خرید اشتراک</string>
     <string name="sub_btn_buy_now">خرید اشتراک و باز کردن قفل</string>

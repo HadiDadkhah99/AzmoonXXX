@@ -12,6 +12,9 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0.0"
+
+        // مهلت استفاده رایگان به ثانیه (۸۶۴۰۰ ثانیه = ۲۴ ساعت)
+        buildConfigField "int", "TRIAL_DURATION_SECONDS", "86400"
     }
 
     buildTypes {
@@ -28,6 +31,7 @@ android {
 
     buildFeatures {
         dataBinding true
+        buildConfig true
     }
 
     androidResources {

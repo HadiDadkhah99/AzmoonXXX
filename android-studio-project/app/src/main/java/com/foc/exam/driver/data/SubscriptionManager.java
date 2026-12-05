@@ -6,11 +6,12 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.os.SystemClock;
 
+import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.util.PersianFormat;
 
 /**
- * مدیریت دوره آزمایشی رایگان ۲۴ ساعته و اشتراک برنامه (مقاوم در برابر دستکاری تاریخ گوشی).
+ * مدیریت دوره آزمایشی رایگان و اشتراک برنامه (مقاوم در برابر دستکاری تاریخ گوشی).
  *
  * برای اتصال به درگاه پرداخت واقعی (کافه‌بازار، مایکت، زرین‌پال و ...)،
  * کافیست متد {@link #purchaseSubscription(Activity, OnSubscriptionResultListener)} را
@@ -22,12 +23,12 @@ public class SubscriptionManager {
     private static final String KEY_LAST_WALL_MS = "last_seen_wall_ms";
     private static final String KEY_LAST_REALTIME_MS = "last_seen_realtime_ms";
     private static final String KEY_ACCUMULATED_ELAPSED_MS = "accumulated_elapsed_ms";
-    private static final String KEY_TRIAL_EXPIRED = "trial_expired_locked";
+    private static final String KEY_CLOCK_TAMPERED = "trial_clock_tampered";
     private static final String KEY_SUBSCRIBED = "is_subscribed";
     private static final String KEY_SUBSCRIBED_AT = "subscribed_at_ms";
     private static final String KEY_WELCOME_SHOWN = "welcome_trial_shown";
 
-    public static final long TRIAL_DURATION_MS = 24L * 60L * 60L * 1000L; // ۲۴ ساعت
+    public static final long TRIAL_DURATION_MS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS) * 1000L;
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L; // ۲ دقیقه تلرانس
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 6; // تعداد تابلوهای نمایش‌داده‌شده پس از پایان مهلت رایگان
 
@@ -78,18 +79,17 @@ public class SubscriptionManager {
             long pkgInstall = getPackageFirstInstallTime(nowWall);
             long initialInstall = Math.min(nowWall, pkgInstall);
             long initialElapsed = Math.max(0L, nowWall - initialInstall);
-            boolean alreadyExpired = initialElapsed >= TRIAL_DURATION_MS;
             prefs.edit()
                     .putLong(KEY_FIRST_INSTALL_TIME, initialInstall)
                     .putLong(KEY_LAST_WALL_MS, nowWall)
                     .putLong(KEY_LAST_REALTIME_MS, nowRealtime)
                     .putLong(KEY_ACCUMULATED_ELAPSED_MS, initialElapsed)
-                    .putBoolean(KEY_TRIAL_EXPIRED, alreadyExpired)
+                    .putBoolean(KEY_CLOCK_TAMPERED, false)
                     .apply();
             return;
         }
 
-        if (isSubscribed() || prefs.getBoolean(KEY_TRIAL_EXPIRED, false)) {
+        if (isSubscribed() || prefs.getBoolean(KEY_CLOCK_TAMPERED, false)) {
             return;
         }
 
@@ -101,8 +101,7 @@ public class SubscriptionManager {
         if (nowWall + CLOCK_ROLLBACK_TOLERANCE_MS < lastWall
                 || nowWall + CLOCK_ROLLBACK_TOLERANCE_MS < firstInstall) {
             prefs.edit()
-                    .putBoolean(KEY_TRIAL_EXPIRED, true)
-                    .putLong(KEY_ACCUMULATED_ELAPSED_MS, TRIAL_DURATION_MS)
+                    .putBoolean(KEY_CLOCK_TAMPERED, true)
                     .apply();
             return;
         }
@@ -115,13 +114,11 @@ public class SubscriptionManager {
         long stepDelta = Math.max(wallDelta, realtimeDelta);
         long newAccumulated = Math.max(accumulated + stepDelta, Math.max(0L, nowWall - firstInstall));
         long maxWall = Math.max(lastWall, nowWall);
-        boolean expired = newAccumulated >= TRIAL_DURATION_MS;
 
         prefs.edit()
                 .putLong(KEY_LAST_WALL_MS, maxWall)
                 .putLong(KEY_LAST_REALTIME_MS, nowRealtime)
                 .putLong(KEY_ACCUMULATED_ELAPSED_MS, newAccumulated)
-                .putBoolean(KEY_TRIAL_EXPIRED, expired)
                 .apply();
     }
 
@@ -135,11 +132,11 @@ public class SubscriptionManager {
     }
 
     public long getRemainingTrialMillis() {
-        if (isSubscribed()) {
+        if (isSubscribed() || TRIAL_DURATION_MS <= 0L) {
             return 0L;
         }
         syncTrialClock();
-        if (prefs.getBoolean(KEY_TRIAL_EXPIRED, false)) {
+        if (prefs.getBoolean(KEY_CLOCK_TAMPERED, false)) {
             return 0L;
         }
         long accumulated = prefs.getLong(KEY_ACCUMULATED_ELAPSED_MS, 0L);
@@ -166,6 +163,13 @@ public class SubscriptionManager {
         long remainingMs = getRemainingTrialMillis();
         if (remainingMs <= 0L) {
             return appContext.getString(R.string.sub_trial_expired_short);
+        }
+        if (remainingMs < 60_000L) {
+            long seconds = Math.max(1L, (remainingMs + 999L) / 1000L);
+            return appContext.getString(
+                    R.string.sub_trial_remaining_s_fmt,
+                    PersianFormat.toFa((int) seconds)
+            );
         }
         long totalMinutes = (remainingMs + 59_999L) / 60_000L;
         long hours = totalMinutes / 60L;
