@@ -20,6 +20,7 @@ import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
 import com.foc.exam.driver.ui.fragment.QuizFragment;
+import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
@@ -28,6 +29,7 @@ public class MainActivity extends AppCompatActivity {
     private MainObservableViewModel viewModel;
     private SubscriptionManager subscriptionManager;
     private NavController navController;
+    private boolean parallelBlocked = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +95,14 @@ public class MainActivity extends AppCompatActivity {
         binding.navCategoriesTab.setOnClickListener(v -> navigateToTab(v, R.id.categoriesFragment));
         binding.navProfileTab.setOnClickListener(v -> navigateToTab(v, R.id.profileFragment));
 
+        if (DeviceSecurityHelper.isParallelOrClonedEnvironment(this)) {
+            parallelBlocked = true;
+            binding.mainRoot.setVisibility(View.INVISIBLE);
+            binding.mainRoot.post(() ->
+                    SubscriptionDialogHelper.showParallelEnvironmentBlockedDialog(this));
+            return;
+        }
+
         if (subscriptionManager.shouldShowFirstInstallDialog()) {
             binding.mainRoot.post(() ->
                     SubscriptionDialogHelper.showFirstInstallTrialDialog(this, subscriptionManager));
@@ -133,6 +143,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (parallelBlocked || DeviceSecurityHelper.isParallelOrClonedEnvironment(this)) {
+            if (!parallelBlocked) {
+                parallelBlocked = true;
+                binding.mainRoot.setVisibility(View.INVISIBLE);
+                SubscriptionDialogHelper.showParallelEnvironmentBlockedDialog(this);
+            }
+            return;
+        }
         if (viewModel != null) {
             viewModel.refreshFromHistory();
             viewModel.refreshSubscriptionState();
@@ -144,6 +162,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void purchaseSubscription(@Nullable Runnable onSuccess) {
+        if (parallelBlocked) return;
         subscriptionManager.purchaseSubscription(this, new SubscriptionManager.OnSubscriptionResultListener() {
             @Override
             public void onPurchaseSuccess() {
@@ -166,6 +185,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void launchNativeQuiz(String mode, String category, int count, String title) {
+        if (parallelBlocked) return;
         if (!subscriptionManager.hasFullAccess()) {
             SubscriptionDialogHelper.showSubscriptionRequiredDialog(
                     this,
@@ -183,6 +203,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void launchWebViewGame(String mode, String category, int count, String title) {
+        if (parallelBlocked) return;
         if (!subscriptionManager.hasFullAccess()) {
             SubscriptionDialogHelper.showSubscriptionRequiredDialog(
                     this,

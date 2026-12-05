@@ -192,4 +192,10 @@
 
     <string name="sub_signs_locked_title">نمایش محدود تابلوها (نسخه رایگان)</string>
     <string name="sub_signs_locked_desc_fmt">پس از پایان مهلت ۲۴ ساعته تنها %1$s تابلوی نمونه نمایش داده می‌شود. برای مشاهده تمامی تابلوها باید اشتراک تهیه کنید.</string>
+
+    <!-- Parallel / Cloner Guard -->
+    <string name="security_parallel_badge">محدودیت محیط اجرا</string>
+    <string name="security_parallel_title">امکان اجرا در این محیط وجود ندارد</string>
+    <string name="security_parallel_body">امکان اجرای برنامه در محیط‌های پارالل، دوگانه (Dual App) یا برنامه‌های کلون‌کننده وجود ندارد.\n\nلطفاً برنامه را از محیط اصلی گوشی خود اجرا کنید.</string>
+    <string name="security_parallel_confirm">تایید و خروج</string>
 </resources>

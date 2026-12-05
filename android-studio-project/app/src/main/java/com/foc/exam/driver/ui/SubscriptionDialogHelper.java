@@ -85,6 +85,38 @@ public final class SubscriptionDialogHelper {
         dialog.show();
     }
 
+    public static void showParallelEnvironmentBlockedDialog(MainActivity activity) {
+        if (activity == null || activity.isFinishing()) return;
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(false);
+        dialog.setCanceledOnTouchOutside(false);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
+        tvBadge.setText(R.string.security_parallel_badge);
+        tvTitle.setText(R.string.security_parallel_title);
+        tvBody.setText(R.string.security_parallel_body);
+        btnPrimary.setText(R.string.security_parallel_confirm);
+        btnSecondary.setVisibility(View.GONE);
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            activity.finishAffinity();
+        });
+
+        applyDialogWindowStyle(dialog, activity);
+        dialog.show();
+    }
+
     private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {
         Window window = dialog.getWindow();
         if (window != null) {
