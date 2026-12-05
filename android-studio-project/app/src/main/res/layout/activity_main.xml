@@ -53,6 +53,7 @@
                     android:contentDescription="@string/cd_sound_toggle"
                     android:onClick="@{() -> vm.toggleSound()}"
                     android:src="@{vm.soundEnabled ? @drawable/ic_sound_on : @drawable/ic_sound_off}"
+                    android:visibility="@{vm.activeTabIndex == 3 ? View.GONE : View.VISIBLE}"
                     app:tint="@color/white" />
             </RelativeLayout>
         </FrameLayout>

@@ -125,10 +125,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void selectBottomTab(int tabIndex, String title) {
-        if (viewModel.getActiveTabIndex() != tabIndex && binding != null) {
-            AutoTransition transition = new AutoTransition();
-            transition.setDuration(180);
-            TransitionManager.beginDelayedTransition(binding.bottomNavRow, transition);
+        if (binding != null) {
+            if (viewModel.getActiveTabIndex() != tabIndex) {
+                AutoTransition transition = new AutoTransition();
+                transition.setDuration(180);
+                TransitionManager.beginDelayedTransition(binding.bottomNavRow, transition);
+            }
+            if (tabIndex == 3) {
+                binding.topBarContainer.setBackgroundColor(getColor(R.color.navy_primary));
+                binding.topBarContainer.setElevation(0f);
+            } else {
+                binding.topBarContainer.setBackgroundResource(R.drawable.bg_topbar_navy);
+                binding.topBarContainer.setElevation(4f * getResources().getDisplayMetrics().density);
+            }
         }
         viewModel.setShowMainChrome(true);
         viewModel.setActiveTabIndex(tabIndex);
