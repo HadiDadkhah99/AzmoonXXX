@@ -13,8 +13,7 @@ android {
         versionCode 1
         versionName "1.0.0"
 
-        // مهلت استفاده رایگان به ثانیه (۸۶۴۰۰ ثانیه = ۲۴ ساعت)
-        buildConfigField "int", "TRIAL_DURATION_SECONDS", "86400"
+        buildConfigField "int", "TRIAL_DURATION_SECONDS", "60"
     }
 
     buildTypes {
