@@ -142,6 +142,42 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
+    public static void showClearHistoryConfirmDialog(MainActivity activity, @Nullable Runnable onConfirm) {
+        if (activity == null || activity.isFinishing()) return;
+        dismissActiveDialog();
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(true);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
+        tvBadge.setText(R.string.profile_clear_confirm_badge);
+        tvTitle.setText(R.string.profile_clear_confirm_title);
+        tvBody.setText(R.string.profile_clear_confirm_body);
+        btnPrimary.setText(R.string.profile_clear_confirm_yes);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.profile_clear_confirm_cancel);
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onConfirm != null) {
+                onConfirm.run();
+            }
+        });
+        btnSecondary.setOnClickListener(v -> dialog.dismiss());
+
+        applyDialogWindowStyle(dialog, activity);
+        trackAndShow(dialog);
+    }
+
     private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {
         Window window = dialog.getWindow();
         if (window != null) {

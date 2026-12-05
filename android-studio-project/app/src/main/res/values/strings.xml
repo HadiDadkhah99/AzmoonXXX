@@ -135,6 +135,13 @@
 
     <!-- Profile & History Layouts -->
     <string name="profile_clear_history">پاکسازی تاریخچه</string>
+    <string name="profile_clear_confirm_badge">پاکسازی سوابق</string>
+    <string name="profile_clear_confirm_title">آیا از پاک کردن تاریخچه مطمئن هستید؟</string>
+    <string name="profile_clear_confirm_body">با تایید این گزینه، تمام سوابق آزمون‌ها و آمار کارنامه شما حذف می‌شود و امکان بازگردانی آن وجود ندارد.</string>
+    <string name="profile_clear_confirm_yes">بله، پاک شود</string>
+    <string name="profile_clear_confirm_cancel">انصراف</string>
+    <string name="profile_clear_empty_toast">تاریخچه‌ای برای پاک کردن وجود ندارد.</string>
+    <string name="profile_clear_done_toast">تاریخچه آزمون‌ها با موفقیت پاک شد.</string>
     <string name="profile_total_exams_label_fmt">کل آزمون‌ها: %1$s</string>
     <string name="profile_stats_plus">+</string>
     <string name="profile_avg_score_label_fmt">میانگین: %1$s</string>

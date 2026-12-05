@@ -25,11 +25,13 @@ public final class ScrollAnimHelper {
             long stagger = elapsed < 180 ? Math.min(position, 6) * 35L : 0L;
 
             itemView.setAlpha(0f);
+            itemView.setTranslationX(0f);
             itemView.setTranslationY(36f);
             itemView.setScaleX(0.97f);
             itemView.setScaleY(0.97f);
             itemView.animate()
                     .alpha(1f)
+                    .translationX(0f)
                     .translationY(0f)
                     .scaleX(1f)
                     .scaleY(1f)
@@ -39,6 +41,7 @@ public final class ScrollAnimHelper {
                     .start();
         } else {
             itemView.setAlpha(1f);
+            itemView.setTranslationX(0f);
             itemView.setTranslationY(0f);
             itemView.setScaleX(1f);
             itemView.setScaleY(1f);
@@ -48,6 +51,7 @@ public final class ScrollAnimHelper {
     public void clear(View itemView) {
         itemView.animate().cancel();
         itemView.setAlpha(1f);
+        itemView.setTranslationX(0f);
         itemView.setTranslationY(0f);
         itemView.setScaleX(1f);
         itemView.setScaleY(1f);
