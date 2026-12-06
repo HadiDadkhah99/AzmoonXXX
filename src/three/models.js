@@ -311,6 +311,41 @@ const CAR_SPECS = {
     bumperColor: 'dark',
     alloyType: 'hubcap',
   },
+  nissan_blue: {
+    length: 4.74,
+    width: 1.82,
+    chassisY: 0.64,
+    cabinY: 1.31,
+    cabinZ: -0.68,
+    roofY: 1.66,
+    roofLen: 1.04,
+    roofW: 1.54,
+    wheelR: 0.37,
+    wheelX: 0.88,
+    wheelZ: 1.44,
+    frontZ: -2.38,
+    rearZ: 2.38,
+    // شاسی نیسان زامیاد با کاپوت کلاسیک در جلو و اتاق بار فرورفته در عقب
+    chassisPts: [
+      [-2.34, 0.28],
+      [2.32, 0.28],
+      [2.37, 0.58],
+      [2.28, 0.94],
+      [1.18, 1.0],
+      [-0.08, 1.0],
+      [-0.12, 0.76],
+      [-2.35, 0.76],
+    ],
+    cabinPts: [
+      [-0.64, 0],
+      [0.64, 0],
+      [0.44, 0.62],
+      [-0.56, 0.62],
+    ],
+    cabinDepth: 1.56,
+    bumperColor: 'dark',
+    alloyType: 'hubcap',
+  },
 };
 
 function createWheelMesh(radius, width, alloyType, isSoftwareGl) {
@@ -381,13 +416,14 @@ export function createCarModel({
     else resolvedModel = pickIranCarModel();
   }
   const spec = CAR_SPECS[resolvedModel] || CAR_SPECS.samand;
+  const resolvedPaintColor = resolvedModel === 'nissan_blue' ? 0x1d4ed8 : color;
 
   const bodyMat = new THREE.MeshPhysicalMaterial({
-    color,
-    roughness: 0.22,
-    metalness: 0.35,
+    color: resolvedPaintColor,
+    roughness: resolvedModel === 'nissan_blue' ? 0.26 : 0.22,
+    metalness: resolvedModel === 'nissan_blue' ? 0.28 : 0.35,
     clearcoat: 0.9,
-    clearcoatRoughness: 0.12,
+    clearcoatRoughness: 0.14,
   });
 
   const glassMat = new THREE.MeshPhysicalMaterial({
@@ -472,7 +508,7 @@ export function createCarModel({
 
   // سقف دو رنگ کوییک یا هم‌رنگ بدنه در سایر مدل‌ها
   const _bodyHsl = { h: 0, s: 0, l: 0 };
-  new THREE.Color(color).getHSL(_bodyHsl);
+  new THREE.Color(resolvedPaintColor).getHSL(_bodyHsl);
   const isBrightBody = _bodyHsl.l > 0.48;
   const roofMat =
     resolvedModel === 'quick'
@@ -487,6 +523,74 @@ export function createCarModel({
   const roof = new THREE.Mesh(new THREE.BoxGeometry(spec.roofW + 0.02, 0.065, spec.roofLen), roofMat);
   roof.position.set(0, spec.roofY, spec.cabinZ + (resolvedModel === 'quick' ? 0.08 : 0.04));
   bodyPivot.add(roof);
+
+  // جزئیات اختصاصی نیسان آبی زامیاد: دیواره پشت کابین، اتاق بار روباز، میله‌های گارد و شلگیر
+  if (resolvedModel === 'nissan_blue') {
+    const cabBackWall = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.cabinDepth + 0.08, 0.62, 0.12),
+      bodyMat,
+    );
+    cabBackWall.position.set(0, spec.cabinY, -0.06);
+    bodyPivot.add(cabBackWall);
+
+    const rearCabWin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.12, 0.32, 0.04),
+      glassMat,
+    );
+    rearCabWin.position.set(0, spec.cabinY + 0.08, 0.01);
+    bodyPivot.add(rearCabWin);
+
+    // کف اتاق بار
+    const bedFloor = new THREE.Mesh(
+      new THREE.BoxGeometry(spec.width - 0.16, 0.05, 2.22),
+      sharedMaterials.darkTrim,
+    );
+    bedFloor.position.set(0, 0.77, 1.18);
+    bodyPivot.add(bedFloor);
+
+    // دیواره‌های آبی طرفین و درب عقب اتاق بار
+    [-spec.width / 2 + 0.045, spec.width / 2 - 0.045].forEach((bx) => {
+      const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.44, 2.3), bodyMat);
+      sideWall.position.set(bx, 0.98, 1.19);
+      sideWall.castShadow = !isSoftwareGl;
+      bodyPivot.add(sideWall);
+
+      // نوار محافظ مشکی بالای دیواره بار و ستون‌های گارد نیسان
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 2.26), sharedMaterials.matteBlack);
+      topRail.position.set(bx, 1.38, 1.19);
+      bodyPivot.add(topRail);
+
+      [0.14, 1.18, 2.24].forEach((pz) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.22, 0.055), sharedMaterials.matteBlack);
+        post.position.set(bx, 1.28, pz);
+        bodyPivot.add(post);
+      });
+
+      // شلگیر لاستیکی پشت چرخ‌های عقب
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.03), sharedMaterials.matteBlack);
+      flap.position.set(bx * 0.94, 0.26, 1.94);
+      bodyPivot.add(flap);
+    });
+
+    const tailgate = new THREE.Mesh(new THREE.BoxGeometry(spec.width, 0.44, 0.11), bodyMat);
+    tailgate.position.set(0, 0.98, spec.rearZ - 0.04);
+    tailgate.castShadow = !isSoftwareGl;
+    const tailgateLatch = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.06, 0.04), sharedMaterials.chrome);
+    tailgateLatch.position.set(0, 1.07, spec.rearZ + 0.025);
+    bodyPivot.add(tailgate, tailgateLatch);
+
+    // گارد حفاظ شیشه عقب کابین (مشخصه معروف نیسان آبی)
+    [-0.78, 0.78].forEach((gx) => {
+      const rackPost = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.66, 0.06), sharedMaterials.matteBlack);
+      rackPost.position.set(gx, 1.32, 0.07);
+      bodyPivot.add(rackPost);
+    });
+    [1.26, 1.46, 1.64].forEach((gy) => {
+      const rackBar = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.048, 0.05), sharedMaterials.matteBlack);
+      rackBar.position.set(0, gy, 0.07);
+      bodyPivot.add(rackBar);
+    });
+  }
 
   // جزئیات سقفی اختصاصی (روف‌رک و اسپویلر کوییک، آنتن کوسه‌ای دنا و سمند)
   if (resolvedModel === 'quick') {
@@ -513,17 +617,22 @@ export function createCarModel({
         ? sharedMaterials.matteBlack
         : bodyMat;
   [-spec.width / 2 - 0.03, spec.width / 2 + 0.03].forEach((sx) => {
-    const strip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.04, 0.065, spec.length * 0.48),
-      trimMat,
-    );
-    strip.position.set(sx, spec.chassisY + 0.03, 0.04);
-    bodyPivot.add(strip);
+    if (resolvedModel !== 'nissan_blue') {
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(0.04, 0.065, spec.length * 0.48),
+        trimMat,
+      );
+      strip.position.set(sx, spec.chassisY + 0.03, 0.04);
+      bodyPivot.add(strip);
+    }
 
-    [-0.36, 0.42].forEach((hz) => {
+    const handleZList = resolvedModel === 'nissan_blue' ? [-0.62] : [-0.36, 0.42];
+    handleZList.forEach((hz) => {
       const handle = new THREE.Mesh(
         new THREE.BoxGeometry(0.045, 0.04, 0.15),
-        resolvedModel === 'dena' ? sharedMaterials.chrome : sharedMaterials.matteBlack,
+        resolvedModel === 'dena' || resolvedModel === 'nissan_blue'
+          ? sharedMaterials.chrome
+          : sharedMaterials.matteBlack,
       );
       handle.position.set(sx, spec.chassisY + 0.21, hz);
       bodyPivot.add(handle);
@@ -540,13 +649,22 @@ export function createCarModel({
   bodyPivot.add(frontBumper, rearBumper);
 
   // جلوپنجره متمایز بر اساس مدل خودرو
-  const grilleY = resolvedModel === 'ambulance_van' ? 0.72 : 0.56;
+  const grilleY =
+    resolvedModel === 'ambulance_van' ? 0.72 : resolvedModel === 'nissan_blue' ? 0.71 : 0.56;
   if (resolvedModel === 'dena') {
     const denaGrille = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.26, 0.07), sharedMaterials.matteBlack);
     denaGrille.position.set(0, grilleY - 0.03, spec.frontZ - 0.04);
     const denaRim = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.04, 0.08), sharedMaterials.chrome);
     denaRim.position.set(0, grilleY + 0.09, spec.frontZ - 0.04);
     bodyPivot.add(denaGrille, denaRim);
+  } else if (resolvedModel === 'nissan_blue') {
+    const nissanFrame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.28, 0.06), sharedMaterials.matteBlack);
+    nissanFrame.position.set(0, grilleY, spec.frontZ - 0.025);
+    const nissanChromeBar = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.045, 0.07), sharedMaterials.chrome);
+    nissanChromeBar.position.set(0, grilleY + 0.02, spec.frontZ - 0.03);
+    const nissanBadge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.075), sharedMaterials.chrome);
+    nissanBadge.position.set(0, grilleY + 0.02, spec.frontZ - 0.035);
+    bodyPivot.add(nissanFrame, nissanChromeBar, nissanBadge);
   } else if (resolvedModel === 'peugeot405') {
     const g405 = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.16, 0.06), sharedMaterials.matteBlack);
     g405.position.set(0, grilleY, spec.frontZ - 0.03);
@@ -567,7 +685,7 @@ export function createCarModel({
     bodyPivot.add(gStd, gIn);
   }
 
-  // ۶. چراغ‌های جلو و عقب اختصاصی (چراغ کشیده دنا، باریک ۴۰۵، مستطیلی پراید)
+  // ۶. چراغ‌های جلو و عقب اختصاصی (چراغ کشیده دنا، باریک ۴۰۵، مستطیلی پراید و نیسان)
   const hlMat = new THREE.MeshStandardMaterial({
     color: 0xfffbeb,
     emissive: 0xfef3c7,
@@ -583,9 +701,12 @@ export function createCarModel({
   });
 
   const lampW = resolvedModel === 'dena' ? 0.38 : resolvedModel === 'pride' ? 0.3 : 0.34;
-  const lampH = resolvedModel === 'dena' ? 0.11 : resolvedModel === 'pride' ? 0.16 : 0.13;
+  const lampH =
+    resolvedModel === 'dena' ? 0.11 : resolvedModel === 'pride' || resolvedModel === 'nissan_blue' ? 0.16 : 0.13;
   const lampX = spec.width * 0.33;
-  const lampY = resolvedModel === 'ambulance_van' ? 0.78 : 0.61;
+  const lampY =
+    resolvedModel === 'ambulance_van' ? 0.78 : resolvedModel === 'nissan_blue' ? 0.73 : 0.61;
+  const tailY = resolvedModel === 'nissan_blue' ? 0.62 : lampY + 0.02;
 
   [-lampX, lampX].forEach((x) => {
     const hl = new THREE.Mesh(new THREE.BoxGeometry(lampW, lampH, 0.08), hlMat);
@@ -602,7 +723,7 @@ export function createCarModel({
     }
 
     const tl = new THREE.Mesh(new THREE.BoxGeometry(lampW + 0.04, lampH + 0.02, 0.08), tailMat);
-    tl.position.set(x, lampY + 0.02, spec.rearZ + 0.02);
+    tl.position.set(x, tailY, spec.rearZ + 0.02);
     bodyPivot.add(tl);
   });
 
@@ -656,12 +777,17 @@ export function createCarModel({
   group.add(fogBeamPlane);
 
   // ۸. آینه‌های بغل
-  const mirrorMat = resolvedModel === 'pride' ? sharedMaterials.matteBlack : bodyMat;
+  const mirrorMat =
+    resolvedModel === 'pride' || resolvedModel === 'nissan_blue'
+      ? sharedMaterials.matteBlack
+      : bodyMat;
   const mirrorGeo = new THREE.BoxGeometry(0.18, 0.11, 0.14);
   const mirrorX = spec.width / 2 + 0.1;
+  const mirrorY = resolvedModel === 'nissan_blue' ? spec.cabinY - 0.06 : spec.cabinY - 0.14;
+  const mirrorZ = resolvedModel === 'nissan_blue' ? -1.16 : -0.56;
   [-mirrorX, mirrorX].forEach((x) => {
     const mirror = new THREE.Mesh(mirrorGeo, mirrorMat);
-    mirror.position.set(x, spec.cabinY - 0.14, -0.56);
+    mirror.position.set(x, mirrorY, mirrorZ);
     bodyPivot.add(mirror);
   });
 
@@ -688,16 +814,16 @@ export function createCarModel({
   const lbFront = new THREE.Mesh(cornerBlinkerGeo, leftBlinkerMat);
   lbFront.position.set(-bCornerX, lampY, spec.frontZ);
   const lbRear = new THREE.Mesh(cornerBlinkerGeo, leftBlinkerMat);
-  lbRear.position.set(-bCornerX, lampY + 0.02, spec.rearZ);
+  lbRear.position.set(-bCornerX, tailY, spec.rearZ);
   const lbMirror = new THREE.Mesh(sideBlinkerGeo, leftBlinkerMat);
-  lbMirror.position.set(-mirrorX - 0.06, spec.cabinY - 0.14, -0.56);
+  lbMirror.position.set(-mirrorX - 0.06, mirrorY, mirrorZ);
 
   const rbFront = new THREE.Mesh(cornerBlinkerGeo, rightBlinkerMat);
   rbFront.position.set(bCornerX, lampY, spec.frontZ);
   const rbRear = new THREE.Mesh(cornerBlinkerGeo, rightBlinkerMat);
-  rbRear.position.set(bCornerX, lampY + 0.02, spec.rearZ);
+  rbRear.position.set(bCornerX, tailY, spec.rearZ);
   const rbMirror = new THREE.Mesh(sideBlinkerGeo, rightBlinkerMat);
-  rbMirror.position.set(mirrorX + 0.06, spec.cabinY - 0.14, -0.56);
+  rbMirror.position.set(mirrorX + 0.06, mirrorY, mirrorZ);
 
   bodyPivot.add(lbFront, lbRear, lbMirror, rbFront, rbRear, rbMirror);
 
@@ -845,7 +971,7 @@ export function createCarModel({
     frontSteerPivots,
     emergencyLenses,
     turnSignal,
-    bodyColor: color,
+    bodyColor: resolvedPaintColor,
     carModel: resolvedModel,
     isTaxi,
     isEmergency,

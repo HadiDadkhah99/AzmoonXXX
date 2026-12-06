@@ -1669,8 +1669,14 @@ export class DrivingWorld {
             turnSignal: turnSig,
           });
         }
+        const isNissanTraffic =
+          !isEmerg &&
+          !isTaxi &&
+          !namedColor &&
+          (fallbackColor === 0x2563eb || fallbackColor === 0x0284c7);
         return createCarModel({
-          color: col,
+          color: isNissanTraffic ? 0x1d4ed8 : col,
+          carModel: isNissanTraffic ? 'nissan_blue' : null,
           isTaxi,
           isEmergency: isEmerg,
           emergencyType: isEmerg ? (type === 'fire' ? 'ambulance' : type) : null,
@@ -2207,13 +2213,15 @@ export class DrivingWorld {
         });
       }
 
-      // تنوع ترافیک در تقاطع چراغ‌دار (خودروهای هم‌مسیر یا لاین مقابل با رنگ‌های متنوع)
+      // تنوع ترافیک در تقاطع چراغ‌دار (خودروهای هم‌مسیر یا لاین مقابل با رنگ‌های متنوع و نیسان آبی)
       if (!cfg.oneWay) {
         const tlColors = pickDistinctColors(2);
         const isRedLike = cfg.lightState === 'red' || cfg.lightState === 'flashing_red';
+        const oppIsNissan = Math.random() < 0.28;
         const oppCar = createCarModel({
-          color: tlColors[0],
-          isTaxi: tlColors[0] === 0xf59e0b && Math.random() < 0.5,
+          color: oppIsNissan ? 0x1d4ed8 : tlColors[0],
+          carModel: oppIsNissan ? 'nissan_blue' : null,
+          isTaxi: !oppIsNissan && tlColors[0] === 0xf59e0b && Math.random() < 0.5,
           isSoftwareGl: this.isSoftwareGl,
           headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
         });
@@ -2233,8 +2241,10 @@ export class DrivingWorld {
         });
 
         if (Math.random() < 0.65) {
+          const parkedIsNissan = Math.random() < 0.32;
           const parkedTl = createCarModel({
-            color: tlColors[1],
+            color: parkedIsNissan ? 0x1d4ed8 : tlColors[1],
+            carModel: parkedIsNissan ? 'nissan_blue' : null,
             isSoftwareGl: this.isSoftwareGl,
           });
           parkedTl.position.set(ROAD_WIDTH / 2 - 1.15, 0, scenarioLocalZ - 16.0);
@@ -2364,6 +2374,7 @@ export class DrivingWorld {
         const isStoppedAhead = canOvertakeImmediately && idx % 2 === 0 && !cfg.motorcycle;
         const aheadZ = canOvertakeImmediately ? hwyScenarioZ - 7.0 : hwyScenarioZ + 2.0;
         const aheadY = slopeProfile ? slopeProfile.evalY(aheadZ) : 0;
+        const aheadIsNissan = !cfg.motorcycle && Math.random() < 0.3;
         const aheadCar = cfg.motorcycle
           ? createMotorcycleModel({
               color: 0xdc2626,
@@ -2371,7 +2382,8 @@ export class DrivingWorld {
               headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
             })
           : createCarModel({
-              color: 0x3b82f6,
+              color: aheadIsNissan ? 0x1d4ed8 : 0x3b82f6,
+              carModel: aheadIsNissan ? 'nissan_blue' : null,
               isSoftwareGl: this.isSoftwareGl,
               headlights: cfg.timeOfDay === 'night' ? 'low' : cfg.weather === 'fog' ? 'fog' : 'off',
               turnSignal: isStoppedAhead ? 'hazard' : null,
@@ -2431,8 +2443,10 @@ export class DrivingWorld {
       if (hasOncoming) {
         const onZ = hwyScenarioZ - 46.0;
         const onY = slopeProfile ? slopeProfile.evalY(onZ) : 0;
+        const onIsNissan = Math.random() < 0.28;
         const onCar = createCarModel({
-          color: 0xf1f5f9,
+          color: onIsNissan ? 0x1d4ed8 : 0xf1f5f9,
+          carModel: onIsNissan ? 'nissan_blue' : null,
           isSoftwareGl: this.isSoftwareGl,
           headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
         });
@@ -2584,8 +2598,10 @@ export class DrivingWorld {
 
       const shoulderX = ROAD_WIDTH / 2 - 1.25;
       if (cfg.propType === 'triangle') {
+        const brokenIsNissan = Math.random() < 0.32;
         const brokenCar = createCarModel({
-          color: 0x94a3b8,
+          color: brokenIsNissan ? 0x1d4ed8 : 0x94a3b8,
+          carModel: brokenIsNissan ? 'nissan_blue' : null,
           isSoftwareGl: this.isSoftwareGl,
           turnSignal: 'hazard',
         });
@@ -2610,8 +2626,10 @@ export class DrivingWorld {
         this.obstacleVehicles.push({ mesh: moto, radius: 1.0 });
       } else if (!cfg.hospital) {
         const py = slopeProfile ? slopeProfile.evalY(scenarioLocalZ + 1) : 0;
+        const parkedIsNissan = Math.random() < 0.34;
         const parked = createCarModel({
-          color: 0x10b981,
+          color: parkedIsNissan ? 0x1d4ed8 : 0x10b981,
+          carModel: parkedIsNissan ? 'nissan_blue' : null,
           isSoftwareGl: this.isSoftwareGl,
         });
         parked.position.set(shoulderX, py, scenarioLocalZ + 1);
@@ -4175,8 +4193,9 @@ export class DrivingWorld {
       return;
     }
 
-    const w = 1.9 * scale;
-    const h = 4.3 * scale;
+    const isPickup = userData?.carModel === 'nissan_blue' && !userData?.isEmergency && !userData?.isTaxi;
+    const w = (isPickup ? 1.98 : 1.9) * scale;
+    const h = (isPickup ? 4.74 : 4.3) * scale;
     const hexColor = `#${((userData?.bodyColor ?? 0xe2e8f0) >>> 0).toString(16).padStart(6, '0')}`;
     const steer2d = -(userData?.steerAngle || 0);
 
@@ -4233,33 +4252,63 @@ export class DrivingWorld {
     ctx.strokeStyle = isPlayer ? '#d97706' : '#0f172a';
     ctx.lineWidth = isPlayer ? 2 : 1.5;
     ctx.beginPath();
-    traceRoundedRect(ctx, -w / 2, -h / 2, w, h, 5);
+    traceRoundedRect(ctx, -w / 2, -h / 2, w, h, isPickup ? 4 : 5);
     ctx.fill();
     ctx.stroke();
 
-    // نوار پلیس یا آمبولانس
-    if (userData?.emergencyType === 'police') {
-      ctx.fillStyle = '#0f5132';
-      ctx.fillRect(-w * 0.48, -h * 0.18, w * 0.96, h * 0.36);
-      ctx.fillRect(-w * 0.14, -h * 0.45, w * 0.28, h * 0.22);
-    } else if (userData?.emergencyType === 'ambulance') {
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-w * 0.48, -h * 0.06, w * 0.96, h * 0.12);
-      ctx.fillRect(-w * 0.08, -h * 0.42, w * 0.16, h * 0.18);
-      ctx.fillRect(-w * 0.18, -h * 0.36, w * 0.36, h * 0.07);
+    if (isPickup) {
+      // نمای بالای نیسان آبی: کابین جلو و اتاق بار روباز در عقب
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      traceRoundedRect(ctx, -w * 0.38, -h * 0.29, w * 0.76, h * 0.28, 3);
+      ctx.fill();
+
+      // سقف کابین نیسان آبی
+      ctx.fillStyle = hexColor;
+      ctx.beginPath();
+      traceRoundedRect(ctx, -w * 0.36, -h * 0.21, w * 0.72, h * 0.19, 2);
+      ctx.fill();
+
+      // کفی و شیارهای اتاق بار عقب
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-w * 0.4, h * 0.03, w * 0.8, h * 0.42);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = Math.max(1, 0.04 * scale);
+      for (const ribX of [-0.24, -0.08, 0.08, 0.24]) {
+        ctx.beginPath();
+        ctx.moveTo(w * ribX, h * 0.05);
+        ctx.lineTo(w * ribX, h * 0.43);
+        ctx.stroke();
+      }
+      // میله محافظ پشت کابین و لبه بار
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(1.8, 0.07 * scale);
+      ctx.strokeRect(-w * 0.42, h * 0.01, w * 0.84, h * 0.45);
+    } else {
+      // نوار پلیس یا آمبولانس
+      if (userData?.emergencyType === 'police') {
+        ctx.fillStyle = '#0f5132';
+        ctx.fillRect(-w * 0.48, -h * 0.18, w * 0.96, h * 0.36);
+        ctx.fillRect(-w * 0.14, -h * 0.45, w * 0.28, h * 0.22);
+      } else if (userData?.emergencyType === 'ambulance') {
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-w * 0.48, -h * 0.06, w * 0.96, h * 0.12);
+        ctx.fillRect(-w * 0.08, -h * 0.42, w * 0.16, h * 0.18);
+        ctx.fillRect(-w * 0.18, -h * 0.36, w * 0.36, h * 0.07);
+      }
+
+      // شیشه جلو و عقب
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      traceRoundedRect(ctx, -w * 0.38, -h * 0.28, w * 0.76, h * 0.54, 3);
+      ctx.fill();
+
+      // سقف
+      ctx.fillStyle = hexColor;
+      ctx.beginPath();
+      traceRoundedRect(ctx, -w * 0.34, -h * 0.14, w * 0.68, h * 0.34, 2);
+      ctx.fill();
     }
-
-    // شیشه جلو و عقب
-    ctx.fillStyle = '#0f172a';
-    ctx.beginPath();
-    traceRoundedRect(ctx, -w * 0.38, -h * 0.28, w * 0.76, h * 0.54, 3);
-    ctx.fill();
-
-    // سقف
-    ctx.fillStyle = hexColor;
-    ctx.beginPath();
-    traceRoundedRect(ctx, -w * 0.34, -h * 0.14, w * 0.68, h * 0.34, 2);
-    ctx.fill();
 
     // علامت تاکسی یا چراغ گردان امدادی/پلیس
     if (userData?.isTaxi) {
