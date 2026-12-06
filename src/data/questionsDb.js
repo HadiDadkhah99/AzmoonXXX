@@ -612,7 +612,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-08',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 't_junction', crossCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
+    sceneConfig: { kind: 't_junction', rightCar: true, crossCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
     question: 'در سه‌راهی (تقاطع T شکل) بدون تابلو، شما در انتهای مسیر عمودی هستید و قصد گردش به راست دارید و خودروی قرمز در جاده مستقیم می‌آید. حق تقدم با کیست؟',
     options: [
       'شما چون قصد گردش به راست دارید',
@@ -657,7 +657,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-11',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: true, leftColor: 'blue', leftCarTurn: 'straight', frontCar: false, playerTurn: 'right' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, stopArms: 'bottom', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: true, leftColor: 'blue', leftCarTurn: 'straight', frontCar: false, playerTurn: 'right' },
     question: 'خودرویی که از پارکینگ، کوچه بن‌بست یا فرعی دارای ایست قصد خروج به خیابان اصلی را دارد، نسبت به خودروهای عبوری (قرمز و آبی) و عابران چه وظیفه‌ای دارد؟',
     options: [
       'با بوق زدن سریع خارج شود',
@@ -717,7 +717,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-15',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: false, playerTurn: 'right' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, stopArms: 'bottom', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: false, playerTurn: 'right' },
     question: 'اگر چراغ راهنمایی تقاطع روشن نباشد اما تابلوی ایست یا رعایت حق تقدم نصب باشد، مبنای تصمیم چیست؟',
     options: [
       'قانون سمت راست بدون توجه به تابلو',
@@ -1881,7 +1881,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-20',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 't_junction', crossCar: true, rightType: 'motorcycle', rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'left', motorcycle: true },
+    sceneConfig: { kind: 't_junction', rightCar: true, crossCar: true, rightType: 'motorcycle', rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'left', motorcycle: true },
     question: 'در این سه‌راهی بدون چراغ، شما از شاخه فرعی قصد گردش به چپ و ورود به خیابان ممتد را دارید و موتورسیکلت قرمز از سمت راست در مسیر مستقیم می‌آید. حق تقدم با کیست؟',
     options: [
       'خودروی شما چون بزرگ‌تر است',
@@ -1911,7 +1911,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-22',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: false, crossCar: true, rightColor: 'red', rightCarTurn: 'right', playerTurn: 'straight' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: false, rightCar: true, crossCar: true, rightColor: 'red', rightCarTurn: 'right', playerTurn: 'straight' },
     question: 'شما در خیابان اصلی (عریض) مستقیم حرکت می‌کنید و خودروی قرمز از خیابان فرعی سمت راست قصد ورود به تقاطع را دارد. حق تقدم عبور با کیست؟',
     options: [
       'خودروی قرمز خیابان فرعی چون در سمت راست شماست',
@@ -1926,7 +1926,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-23',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, rightCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, stopArms: 'bottom', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
     question: 'هنگام ورود از یک خیابان فرعی با تابلوی ایست به خیابان اصلی (با وجود خودروی قرمز در خیابان اصلی)، چه زمانی مجاز به حرکت هستید؟',
     options: [
       'بلافاصله بعد از زدن راهنما',
@@ -3382,7 +3382,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-44',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: false, rightCar: true, rightColor: 'red', rightCarTurn: 'right', leftCar: false, playerTurn: 'straight' },
+    sceneConfig: { kind: 't_junction_east', rightCar: true, rightColor: 'red', rightCarTurn: 'right', leftCar: false, playerTurn: 'straight' },
     question: 'در یک سه‌راهی هم‌عرض، شما در مسیر مستقیم و ممتد حرکت می‌کنید و خودروی قرمز از شاخه فرعی سمت راست قصد گردش به راست و ورود به مسیر شما را دارد. حق تقدم با کیست؟',
     options: [
       'با خودروی قرمز شاخه فرعی چون به راست می‌پیچد',

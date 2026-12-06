@@ -4,11 +4,14 @@ const COLOR_MAP = {
   red: '#dc2626',
   blue: '#2563eb',
   green: '#16a34a',
-  yellow: '#f59e0b',
+  yellow: '#facc15',
   white: '#f8fafc',
   silver: '#94a3b8',
   orange: '#f97316',
   purple: '#7c3aed',
+  brown: '#78350f',
+  black: '#111827',
+  cyan: '#06b6d4',
 };
 
 function resolveVehicleColor(colorName, type) {
@@ -17,6 +20,113 @@ function resolveVehicleColor(colorName, type) {
   if (type === 'police') return '#1e3a8a';
   if (type === 'fire') return '#dc2626';
   return COLOR_MAP[colorName] || '#2563eb';
+}
+
+function hasArm(arms, target) {
+  if (!arms || typeof arms !== 'string') return false;
+  return arms
+    .split(',')
+    .map((p) => p.trim())
+    .includes(target);
+}
+
+function drawYieldSign(ctx, sx, sy) {
+  ctx.beginPath();
+  ctx.moveTo(sx - 9, sy - 7);
+  ctx.lineTo(sx + 9, sy - 7);
+  ctx.lineTo(sx, sy + 9);
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+}
+
+function drawStopSign(ctx, sx, sy) {
+  const r = 9.5;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const ang = ((22.5 + i * 45) * Math.PI) / 180;
+    const px = sx + Math.cos(ang) * r;
+    const py = sy + Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#dc2626';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 6.2px Vazirmatn, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('ایست', sx, sy + 0.5);
+}
+
+function drawPrioritySign(ctx, sx, sy) {
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 9);
+  ctx.lineTo(sx + 9, sy);
+  ctx.lineTo(sx, sy + 9);
+  ctx.lineTo(sx - 9, sy);
+  ctx.closePath();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(sx, sy - 5.5);
+  ctx.lineTo(sx + 5.5, sy);
+  ctx.lineTo(sx, sy + 5.5);
+  ctx.lineTo(sx - 5.5, sy);
+  ctx.closePath();
+  ctx.fillStyle = '#facc15';
+  ctx.fill();
+}
+
+function drawArmSigns(ctx, cx, cy, roadV, roadH, cfg) {
+  if (hasArm(cfg.yieldArms, 'ns') || hasArm(cfg.yieldArms, 'bottom')) {
+    drawYieldSign(ctx, cx + roadV / 2 + 13, cy + roadH / 2 + 13);
+  }
+  if (hasArm(cfg.yieldArms, 'ns') || hasArm(cfg.yieldArms, 'top')) {
+    drawYieldSign(ctx, cx - roadV / 2 - 13, cy - roadH / 2 - 13);
+  }
+  if (hasArm(cfg.yieldArms, 'ew') || hasArm(cfg.yieldArms, 'right')) {
+    drawYieldSign(ctx, cx + roadV / 2 + 13, cy - roadH / 2 - 13);
+  }
+  if (hasArm(cfg.yieldArms, 'ew') || hasArm(cfg.yieldArms, 'left')) {
+    drawYieldSign(ctx, cx - roadV / 2 - 13, cy + roadH / 2 + 13);
+  }
+
+  if (hasArm(cfg.stopArms, 'ns') || hasArm(cfg.stopArms, 'bottom')) {
+    drawStopSign(ctx, cx + roadV / 2 + 13, cy + roadH / 2 + 13);
+  }
+  if (hasArm(cfg.stopArms, 'ns') || hasArm(cfg.stopArms, 'top')) {
+    drawStopSign(ctx, cx - roadV / 2 - 13, cy - roadH / 2 - 13);
+  }
+  if (hasArm(cfg.stopArms, 'ew') || hasArm(cfg.stopArms, 'right')) {
+    drawStopSign(ctx, cx + roadV / 2 + 13, cy - roadH / 2 - 13);
+  }
+  if (hasArm(cfg.stopArms, 'ew') || hasArm(cfg.stopArms, 'left')) {
+    drawStopSign(ctx, cx - roadV / 2 - 13, cy + roadH / 2 + 13);
+  }
+
+  if (hasArm(cfg.priorityArms, 'ew') || hasArm(cfg.priorityArms, 'right')) {
+    drawPrioritySign(ctx, cx + roadV / 2 + 13, cy - roadH / 2 - 13);
+  }
+  if (hasArm(cfg.priorityArms, 'ew') || hasArm(cfg.priorityArms, 'left')) {
+    drawPrioritySign(ctx, cx - roadV / 2 - 13, cy + roadH / 2 + 13);
+  }
+  if (hasArm(cfg.priorityArms, 'ns')) {
+    drawPrioritySign(ctx, cx + roadV / 2 + 13, cy + roadH / 2 + 13);
+    drawPrioritySign(ctx, cx - roadV / 2 - 13, cy - roadH / 2 - 13);
+  }
 }
 
 function drawTopDownVehicle(ctx, x, y, angle, opts = {}) {
@@ -32,10 +142,6 @@ function drawTopDownVehicle(ctx, x, y, angle, opts = {}) {
   ctx.translate(x, y);
   ctx.rotate(angle);
 
-  const isMoto = type === 'motorcycle';
-  const w = isMoto ? 10 : 18;
-  const h = isMoto ? 22 : 34;
-
   // حلقه مشخص‌کننده خودروی بازیکن
   if (isPlayer) {
     ctx.beginPath();
@@ -47,99 +153,147 @@ function drawTopDownVehicle(ctx, x, y, angle, opts = {}) {
     ctx.stroke();
   }
 
-  // سایه خودرو
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-  ctx.beginPath();
-  ctx.roundRect(-w / 2 + 2, -h / 2 + 2, w, h, 5);
-  ctx.fill();
-
-  // بدنه اصلی
-  ctx.fillStyle = color;
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.roundRect(-w / 2, -h / 2, w, h, isMoto ? 4 : 5);
-  ctx.fill();
-  ctx.stroke();
-
-  if (!isMoto) {
-    // شیشه جلو و سقف
-    ctx.fillStyle = '#1e293b';
+  if (type === 'motorcycle' || type === 'bicycle') {
+    const isBike = type === 'bicycle';
+    ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.roundRect(-w / 2 + 2.5, -h / 2 + 6, w - 5, 16, 3);
+    ctx.roundRect(-2.2, -15, 4.4, 9, 1.5);
+    ctx.roundRect(-2.2, 6, 4.4, 9, 1.5);
     ctx.fill();
+
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -8);
+    ctx.lineTo(7, -8);
+    ctx.stroke();
 
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.roundRect(-w / 2 + 3.5, -h / 2 + 11, w - 7, 10, 2);
+    ctx.roundRect(-3.8, -9, 7.6, 19, 3);
     ctx.fill();
 
-    // نوار خودروی امدادی / تاکسی
-    if (type === 'ambulance' || type === 'police' || type === 'fire') {
-      ctx.fillStyle = type === 'police' ? '#38bdf8' : '#ef4444';
-      ctx.fillRect(-w / 2 + 3, -2, w - 6, 4);
-    } else if (type === 'taxi') {
+    ctx.beginPath();
+    ctx.arc(0, 0, isBike ? 3.8 : 4.6, 0, Math.PI * 2);
+    ctx.fillStyle = isBike ? '#38bdf8' : '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  } else if (type === 'truck' || type === 'bus' || type === 'fire') {
+    const isBus = type === 'bus';
+    const isFire = type === 'fire';
+    ctx.fillStyle = isFire ? '#dc2626' : color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-10.5, -20, 21, 40, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    if (isFire) {
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(-3.5, -4, 7, 20);
+      ctx.fillStyle = '#3b82f6';
+      ctx.fillRect(-7, -13, 14, 4);
+    } else if (isBus) {
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-w / 2 + 4, -2, w - 8, 3);
+      ctx.fillRect(-8, -17, 16, 5);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-7, -8, 14, 22);
+    } else {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-8.5, -4, 17, 22);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-8.5, -4, 17, 22);
+    }
+  } else {
+    // شکل ساده و تمیز خودرو مطابق دیاگرام اصلی
+    ctx.fillStyle = color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(-9, -17, 18, 34, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    if (type === 'ambulance') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(-5, -1.5, 10, 3);
+      ctx.fillRect(-1.5, -5, 3, 10);
     }
   }
 
-  // چراغ‌های جلو
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(-w / 2 + 2, -h / 2, 4, 2.5);
-  ctx.fillRect(w / 2 - 6, -h / 2, 4, 2.5);
+  // فلش جهت حرکت خودرو (زرد روشن با حاشیه تیره و اندازه واضح)
+  const isHeavyVehicle = type === 'truck' || type === 'bus' || type === 'fire';
+  const startY = isHeavyVehicle ? -22 : -20;
 
-  // فلش جهت حرکت روی خودرو
-  ctx.strokeStyle = '#ffffff';
-  ctx.fillStyle = '#ffffff';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  if (turn === 'left') {
-    ctx.moveTo(0, -h / 2 - 4);
-    ctx.lineTo(0, -h / 2 - 14);
-    ctx.lineTo(-9, -h / 2 - 14);
-  } else if (turn === 'right') {
-    ctx.moveTo(0, -h / 2 - 4);
-    ctx.lineTo(0, -h / 2 - 14);
-    ctx.lineTo(9, -h / 2 - 14);
-  } else {
-    ctx.moveTo(0, -h / 2 - 4);
-    ctx.lineTo(0, -h / 2 - 18);
-  }
+  const traceShaft = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, startY);
+    if (turn === 'left') {
+      ctx.lineTo(0, startY - 6);
+      ctx.quadraticCurveTo(0, startY - 12, -6, startY - 12);
+      ctx.lineTo(-13, startY - 12);
+    } else if (turn === 'right') {
+      ctx.lineTo(0, startY - 6);
+      ctx.quadraticCurveTo(0, startY - 12, 6, startY - 12);
+      ctx.lineTo(13, startY - 12);
+    } else {
+      ctx.lineTo(0, startY - 15);
+    }
+  };
+
+  const traceHead = () => {
+    ctx.beginPath();
+    if (turn === 'left') {
+      ctx.moveTo(-19.5, startY - 12);
+      ctx.lineTo(-11, startY - 17);
+      ctx.lineTo(-11, startY - 7);
+    } else if (turn === 'right') {
+      ctx.moveTo(19.5, startY - 12);
+      ctx.lineTo(11, startY - 17);
+      ctx.lineTo(11, startY - 7);
+    } else {
+      ctx.moveTo(0, startY - 22);
+      ctx.lineTo(-5.2, startY - 13);
+      ctx.lineTo(5.2, startY - 13);
+    }
+    ctx.closePath();
+  };
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 4.2;
+  traceShaft();
+  ctx.stroke();
+  traceHead();
   ctx.stroke();
 
-  // نوک فلش
-  ctx.beginPath();
-  if (turn === 'left') {
-    ctx.moveTo(-12, -h / 2 - 14);
-    ctx.lineTo(-7, -h / 2 - 18);
-    ctx.lineTo(-7, -h / 2 - 10);
-  } else if (turn === 'right') {
-    ctx.moveTo(12, -h / 2 - 14);
-    ctx.lineTo(7, -h / 2 - 18);
-    ctx.lineTo(7, -h / 2 - 10);
-  } else {
-    ctx.moveTo(0, -h / 2 - 22);
-    ctx.lineTo(-4, -h / 2 - 15);
-    ctx.lineTo(4, -h / 2 - 15);
-  }
-  ctx.closePath();
+  ctx.strokeStyle = '#fde047';
+  ctx.fillStyle = '#fde047';
+  ctx.lineWidth = 2.6;
+  traceShaft();
+  ctx.stroke();
+  traceHead();
   ctx.fill();
 
   ctx.restore();
 
   if (label) {
     ctx.save();
-    ctx.font = '700 11px Vazirmatn, sans-serif';
+    ctx.font = '700 10.5px Vazirmatn, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const textW = ctx.measureText(label).width + 10;
-    ctx.fillStyle = isPlayer ? '#1692d6' : 'rgba(15, 23, 42, 0.82)';
+    ctx.fillStyle = '#1692d6';
     ctx.beginPath();
-    ctx.roundRect(x - textW / 2, y + 22, textW, 17, 6);
+    ctx.roundRect(x - 16, y + 21, 32, 15, 5);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(label, x, y + 31);
+    ctx.fillText(label, x, y + 29);
     ctx.restore();
   }
 }
@@ -156,7 +310,8 @@ function drawTrafficLightIndicator(ctx, x, y, lightColor = 'red') {
 
   const colors = ['red', 'yellow', 'green'];
   const hexes = { red: '#ef4444', yellow: '#facc15', green: '#22c55e' };
-  const active = lightColor === 'flashing_red' ? 'red' : lightColor === 'flashing_yellow' ? 'yellow' : lightColor;
+  const active =
+    lightColor === 'flashing_red' ? 'red' : lightColor === 'flashing_yellow' ? 'yellow' : lightColor;
 
   colors.forEach((c, i) => {
     ctx.beginPath();
@@ -165,6 +320,60 @@ function drawTrafficLightIndicator(ctx, x, y, lightColor = 'red') {
     ctx.fill();
   });
   ctx.restore();
+}
+
+function drawTrafficLightArrowDiagram(ctx, cfg) {
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillRect(0, 0, 240, 240);
+
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(58, 24, 76, 192, 14);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#334155';
+  ctx.beginPath();
+  ctx.arc(96, 62, 21, 0, Math.PI * 2);
+  ctx.arc(96, 120, 21, 0, Math.PI * 2);
+  ctx.fill();
+
+  const greenMain = !cfg.lightColor || cfg.lightColor === 'green';
+  ctx.fillStyle = greenMain ? '#22c55e' : '#ef4444';
+  ctx.beginPath();
+  ctx.arc(96, greenMain ? 178 : 62, 21, 0, Math.PI * 2);
+  ctx.fill();
+  if (!greenMain) {
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(96, 178, 21, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.roundRect(144, 152, 54, 52, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = cfg.arrowRight === 'green' ? '#22c55e' : '#ef4444';
+  ctx.beginPath();
+  ctx.arc(171, 178, 20, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(158, 174);
+  ctx.lineTo(172, 174);
+  ctx.lineTo(172, 168);
+  ctx.lineTo(184, 178);
+  ctx.lineTo(172, 188);
+  ctx.lineTo(172, 182);
+  ctx.lineTo(158, 182);
+  ctx.closePath();
+  ctx.fill();
 }
 
 export function renderQuestionDiagram(canvas, q) {
@@ -184,33 +393,26 @@ export function renderQuestionDiagram(canvas, q) {
 
   ctx.clearRect(0, 0, size, size);
 
+  if (q.scenarioType === 'traffic_light' && cfg.arrowRight != null) {
+    drawTrafficLightArrowDiagram(ctx, cfg);
+    return true;
+  }
+
   // پس‌زمینه چمن/محیط اطراف
   ctx.fillStyle = '#4a614d';
   ctx.fillRect(0, 0, size, size);
 
   if (q.scenarioType === 'roundabout') {
     const roadW = 54;
-    // بازوهای ۴گانه
     ctx.fillStyle = '#334155';
     ctx.fillRect(cx - roadW / 2, 0, roadW, size);
     ctx.fillRect(0, cy - roadW / 2, size, roadW);
 
-    // حلقه میدان
     ctx.beginPath();
     ctx.arc(cx, cy, 62, 0, Math.PI * 2);
     ctx.fillStyle = '#334155';
     ctx.fill();
 
-    // خط‌کشی دور میدان
-    ctx.beginPath();
-    ctx.arc(cx, cy, 45, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // جزیره مرکزی میدان
     ctx.beginPath();
     ctx.arc(cx, cy, 24, 0, Math.PI * 2);
     ctx.fillStyle = '#3b7a4a';
@@ -219,72 +421,49 @@ export function renderQuestionDiagram(canvas, q) {
     ctx.strokeStyle = '#cbd5e1';
     ctx.stroke();
 
-    // خطوط محور بازوها
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(cx, 0);
-    ctx.lineTo(cx, cy - 62);
-    ctx.moveTo(cx, cy + 62);
-    ctx.lineTo(cx, size);
-    ctx.moveTo(0, cy);
-    ctx.lineTo(cx - 62, cy);
-    ctx.moveTo(cx + 62, cy);
-    ctx.lineTo(size, cy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // خودروی داخل میدان
     if (cfg.circulatingCar) {
       const r = cfg.circulatingLane === 'inner' ? 35 : 50;
-      drawTopDownVehicle(ctx, cx - r * 0.72, cy - r * 0.65, Math.PI * 0.75, {
+      const ccx = cx - r * 0.72;
+      const ccy = cy - r * 0.65;
+      drawTopDownVehicle(ctx, ccx, ccy, Math.PI * 0.75, {
         color: resolveVehicleColor(cfg.circulatingColor, cfg.circulatingType),
         type: cfg.circulatingType || 'car',
         turn: 'straight',
       });
-    }
-    if (cfg.secondCirculatingCar) {
-      drawTopDownVehicle(ctx, cx + 44, cy - 16, Math.PI * 0.12, {
-        color: resolveVehicleColor(cfg.secondCirculatingColor, 'car'),
-        type: 'car',
-        turn: 'straight',
-      });
-    }
-    if (cfg.waitingArmCar) {
-      const arm = cfg.waitingArm || 'east';
-      if (arm === 'east') {
-        drawTopDownVehicle(ctx, cx + 82, cy - 13, -Math.PI / 2, {
-          color: resolveVehicleColor(cfg.waitingArmColor, cfg.waitingArmType),
-          type: cfg.waitingArmType || 'car',
-          turn: cfg.waitingArmTurn || 'straight',
-        });
-      } else if (arm === 'north') {
-        drawTopDownVehicle(ctx, cx - 13, cy - 82, Math.PI, {
-          color: resolveVehicleColor(cfg.waitingArmColor, cfg.waitingArmType),
-          type: cfg.waitingArmType || 'car',
-          turn: cfg.waitingArmTurn || 'straight',
-        });
-      } else {
-        drawTopDownVehicle(ctx, cx - 82, cy + 13, Math.PI / 2, {
-          color: resolveVehicleColor(cfg.waitingArmColor, cfg.waitingArmType),
-          type: cfg.waitingArmType || 'car',
-          turn: cfg.waitingArmTurn || 'straight',
-        });
+      if (cfg.highlightArm === 'circulating') {
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.arc(ccx, ccy, 25, 0, Math.PI * 2);
+        ctx.stroke();
       }
     }
+    if (cfg.waitingArmCar) {
+      drawTopDownVehicle(ctx, cx + 82, cy - 13, -Math.PI / 2, {
+        color: resolveVehicleColor(cfg.waitingArmColor, cfg.waitingArmType),
+        type: cfg.waitingArmType || 'car',
+        turn: cfg.waitingArmTurn || 'straight',
+      });
+    }
 
+    const bottomCol =
+      cfg.bottomColor || cfg.bottomType
+        ? resolveVehicleColor(cfg.bottomColor, cfg.bottomType)
+        : '#f1f5f9';
+    const showPlayerBadge = !cfg.hidePlayerLabel;
     drawTopDownVehicle(ctx, cx + 13, cy + 84, 0, {
-      color: '#f1f5f9',
-      isPlayer: true,
+      color: bottomCol,
+      type: cfg.bottomType || 'car',
+      isPlayer: showPlayerBadge,
       turn: cfg.exitTurn || 'straight',
-      label: 'شما',
+      label: showPlayerBadge ? 'شما' : '',
     });
     return true;
   }
 
-  // تقاطع یا سه‌راهی یا چراغ راهنمایی
+  // تقاطع، سه‌راهی یا چراغ راهنمایی
   const isTJunction = cfg.kind === 't_junction';
+  const isTJunctionEast = cfg.kind === 't_junction_east';
   const roadV = cfg.kind === 'main_vs_side' && cfg.yieldForPlayer ? 44 : 58;
   const roadH = cfg.kind === 'main_vs_side' && cfg.yieldForPlayer ? 66 : 58;
 
@@ -292,6 +471,9 @@ export function renderQuestionDiagram(canvas, q) {
   if (isTJunction) {
     ctx.fillRect(0, cy - roadH / 2, size, roadH);
     ctx.fillRect(cx - roadV / 2, cy, roadV, size - cy);
+  } else if (isTJunctionEast) {
+    ctx.fillRect(cx - roadV / 2, 0, roadV, size);
+    ctx.fillRect(cx, cy - roadH / 2, size - cx, roadH);
   } else {
     ctx.fillRect(cx - roadV / 2, 0, roadV, size);
     ctx.fillRect(0, cy - roadH / 2, size, roadH);
@@ -299,8 +481,8 @@ export function renderQuestionDiagram(canvas, q) {
 
   // خط وسط خیابان‌ها
   ctx.strokeStyle = cfg.kind === 'main_vs_side' ? '#facc15' : '#e2e8f0';
-  ctx.lineWidth = 1.6;
-  ctx.setLineDash([6, 6]);
+  ctx.lineWidth = 2;
+  ctx.setLineDash([12, 12]);
   ctx.beginPath();
   if (!isTJunction) {
     ctx.moveTo(cx, 0);
@@ -308,50 +490,17 @@ export function renderQuestionDiagram(canvas, q) {
   }
   ctx.moveTo(cx, cy + roadH / 2);
   ctx.lineTo(cx, size);
-  ctx.moveTo(0, cy);
-  ctx.lineTo(cx - roadV / 2, cy);
+  if (!isTJunctionEast) {
+    ctx.moveTo(0, cy);
+    ctx.lineTo(cx - roadV / 2, cy);
+  }
   ctx.moveTo(cx + roadV / 2, cy);
   ctx.lineTo(size, cy);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  // ریل تراموا در صورت وجود
-  if (cfg.tram) {
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, cy - 6);
-    ctx.lineTo(size, cy - 6);
-    ctx.moveTo(0, cy + 6);
-    ctx.lineTo(size, cy + 6);
-    ctx.stroke();
-  }
-
-  // خط عابر پیاده
-  if (cfg.pedestrian || q.scenarioType === 'traffic_light') {
-    ctx.fillStyle = 'rgba(248, 250, 252, 0.78)';
-    for (let px = cx - roadV / 2 + 4; px < cx + roadV / 2 - 4; px += 8) {
-      ctx.fillRect(px, cy + roadH / 2 + 4, 4, 12);
-    }
-  }
-
-  // چراغ راهنمایی
-  if (q.scenarioType === 'traffic_light') {
-    drawTrafficLightIndicator(ctx, cx + roadV / 2 + 16, cy + roadH / 2 + 14, cfg.lightColor || 'red');
-  }
-
-  // عابر پیاده
-  if (cfg.pedestrian) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx - 10, cy + roadH / 2 + 10, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
-  }
+  // علائم کنترل ترافیک بازوها (ایست، رعایت حق تقدم، خیابان اصلی)
+  drawArmSigns(ctx, cx, cy, roadV, roadH, cfg);
 
   // خودروی سمت راست
   if (cfg.rightCar) {
@@ -363,7 +512,7 @@ export function renderQuestionDiagram(canvas, q) {
   }
 
   // خودروی سمت چپ
-  if (cfg.leftCar) {
+  if (cfg.leftCar && !isTJunctionEast) {
     drawTopDownVehicle(ctx, cx - roadV / 2 - 34, cy + 13, Math.PI / 2, {
       color: resolveVehicleColor(cfg.leftColor, cfg.leftType),
       type: cfg.leftType || 'car',
@@ -380,12 +529,18 @@ export function renderQuestionDiagram(canvas, q) {
     });
   }
 
-  // خودروی شما
+  // خودروی پایینی (شما یا خودروی رنگی سوال)
+  const bottomCol =
+    cfg.bottomColor || cfg.bottomType
+      ? resolveVehicleColor(cfg.bottomColor, cfg.bottomType)
+      : '#f1f5f9';
+  const showPlayerBadge = !cfg.hidePlayerLabel;
   drawTopDownVehicle(ctx, cx + 13, cy + roadH / 2 + 38, 0, {
-    color: '#f1f5f9',
-    isPlayer: true,
+    color: bottomCol,
+    type: cfg.bottomType || 'car',
+    isPlayer: showPlayerBadge,
     turn: cfg.playerTurn || 'straight',
-    label: 'شما',
+    label: showPlayerBadge ? 'شما' : '',
   });
 
   return true;

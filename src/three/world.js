@@ -71,7 +71,7 @@ const NAMED_VEHICLE_COLORS = {
   red: 0xdc2626,
   blue: 0x2563eb,
   green: 0x16a34a,
-  yellow: 0xf59e0b,
+  yellow: 0xfacc15,
   white: 0xf1f5f9,
   silver: 0x64748b,
   orange: 0xf97316,

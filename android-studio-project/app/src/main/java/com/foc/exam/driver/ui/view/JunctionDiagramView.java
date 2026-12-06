@@ -402,21 +402,55 @@ public class JunctionDiagramView extends View {
             }
         }
 
-        // جهت حرکت
-        strokePaint.setColor(Color.WHITE);
-        strokePaint.setStrokeWidth(2f);
-        Path arrow = new Path();
-        arrow.moveTo(0, -21f);
+        // جهت حرکت خودرو (فلش زرد واضح با حاشیه تیره تا با خط‌کشی خیابان اشتباه نشود)
+        boolean isHeavyVehicle = "truck".equals(type) || "bus".equals(type) || "fire".equals(type);
+        float arrowStartY = isHeavyVehicle ? -22f : -20f;
+
+        Path shaftPath = new Path();
+        Path headPath = new Path();
+        shaftPath.moveTo(0f, arrowStartY);
         if ("left".equals(turn)) {
-            arrow.lineTo(0, -31f);
-            arrow.lineTo(-9f, -31f);
+            shaftPath.lineTo(0f, arrowStartY - 6f);
+            shaftPath.quadTo(0f, arrowStartY - 12f, -6f, arrowStartY - 12f);
+            shaftPath.lineTo(-13f, arrowStartY - 12f);
+            headPath.moveTo(-19.5f, arrowStartY - 12f);
+            headPath.lineTo(-11f, arrowStartY - 17f);
+            headPath.lineTo(-11f, arrowStartY - 7f);
+            headPath.close();
         } else if ("right".equals(turn)) {
-            arrow.lineTo(0, -31f);
-            arrow.lineTo(9f, -31f);
+            shaftPath.lineTo(0f, arrowStartY - 6f);
+            shaftPath.quadTo(0f, arrowStartY - 12f, 6f, arrowStartY - 12f);
+            shaftPath.lineTo(13f, arrowStartY - 12f);
+            headPath.moveTo(19.5f, arrowStartY - 12f);
+            headPath.lineTo(11f, arrowStartY - 17f);
+            headPath.lineTo(11f, arrowStartY - 7f);
+            headPath.close();
         } else {
-            arrow.lineTo(0, -35f);
+            shaftPath.lineTo(0f, arrowStartY - 15f);
+            headPath.moveTo(0f, arrowStartY - 22f);
+            headPath.lineTo(-5.2f, arrowStartY - 13f);
+            headPath.lineTo(5.2f, arrowStartY - 13f);
+            headPath.close();
         }
-        canvas.drawPath(arrow, strokePaint);
+
+        strokePaint.setStrokeCap(Paint.Cap.ROUND);
+        strokePaint.setStrokeJoin(Paint.Join.ROUND);
+
+        // حاشیه تیره برای کنتراست کامل روی آسفالت و خط‌کشی زرد/سفید جاده
+        strokePaint.setColor(Color.parseColor("#0F172A"));
+        strokePaint.setStrokeWidth(4.2f);
+        canvas.drawPath(shaftPath, strokePaint);
+        canvas.drawPath(headPath, strokePaint);
+
+        // بدنه و نوک فلش زرد روشن
+        strokePaint.setColor(Color.parseColor("#FDE047"));
+        strokePaint.setStrokeWidth(2.6f);
+        canvas.drawPath(shaftPath, strokePaint);
+        fillPaint.setColor(Color.parseColor("#FDE047"));
+        canvas.drawPath(headPath, fillPaint);
+
+        strokePaint.setStrokeCap(Paint.Cap.BUTT);
+        strokePaint.setStrokeJoin(Paint.Join.MITER);
         canvas.restore();
 
         if (label != null) {
@@ -436,7 +470,7 @@ public class JunctionDiagramView extends View {
         if ("fire".equals(type)) return Color.parseColor("#DC2626");
         if ("red".equals(colorName)) return Color.parseColor("#DC2626");
         if ("green".equals(colorName)) return Color.parseColor("#16A34A");
-        if ("yellow".equals(colorName)) return Color.parseColor("#F59E0B");
+        if ("yellow".equals(colorName)) return Color.parseColor("#FACC15");
         if ("orange".equals(colorName)) return Color.parseColor("#F97316");
         if ("purple".equals(colorName)) return Color.parseColor("#7C3AED");
         if ("brown".equals(colorName)) return Color.parseColor("#78350F");
