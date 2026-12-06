@@ -2204,6 +2204,100 @@ export function drawExtraSign(ctx, signKey, h) {
       return true;
     }
 
+    case 'max_height_2_9': {
+      drawRedCircleFrame(ctx);
+      ctx.fillStyle = DARK;
+      ctx.beginPath();
+      ctx.moveTo(226, 84);
+      ctx.lineTo(286, 84);
+      ctx.lineTo(256, 132);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(226, 428);
+      ctx.lineTo(286, 428);
+      ctx.lineTo(256, 380);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = 'bold 104px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('2.9m', 256, 260);
+      return true;
+    }
+
+    case 'blank_warning_triangle': {
+      drawTriangleFrame(ctx, false);
+      return true;
+    }
+    case 'speed_50': {
+      drawRedCircleFrame(ctx);
+      ctx.fillStyle = DARK;
+      ctx.font = 'bold 190px Vazirmatn, Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('۵۰', 256, 270);
+      return true;
+    }
+    case 'max_weight_5_5t': {
+      drawRedCircleFrame(ctx);
+      ctx.fillStyle = DARK;
+      ctx.font = 'bold 124px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5.5t', 256, 266);
+      return true;
+    }
+    case 'max_axle_weight_2_4t': {
+      drawRedCircleFrame(ctx);
+      ctx.fillStyle = DARK;
+      ctx.fillRect(156, 318, 200, 18);
+      ctx.beginPath();
+      ctx.arc(166, 327, 30, 0, Math.PI * 2);
+      ctx.arc(346, 327, 30, 0, Math.PI * 2);
+      ctx.fill();
+      drawArrow(ctx, 256, 226, 256, 300, 16, 34, DARK);
+      ctx.font = 'bold 92px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('2.4t', 256, 164);
+      return true;
+    }
+    case 'warn_end_divider': {
+      drawTriangleFrame(ctx, false);
+      ctx.fillStyle = DARK;
+      // Divider island at bottom center
+      ctx.beginPath();
+      ctx.moveTo(240, 412);
+      ctx.lineTo(240, 356);
+      ctx.quadraticCurveTo(256, 324, 272, 356);
+      ctx.lineTo(272, 412);
+      ctx.closePath();
+      ctx.fill();
+      drawArrow(ctx, 198, 240, 198, 396, 18, 34, DARK);
+      drawArrow(ctx, 314, 396, 314, 240, 18, 34, DARK);
+      return true;
+    }
+    case 'speed_camera': {
+      drawBlueRectFrame(ctx, BLUE);
+      ctx.fillStyle = WHITE;
+      ctx.fillRect(92, 92, 328, 328);
+      ctx.fillStyle = DARK;
+      ctx.beginPath();
+      ctx.roundRect(142, 188, 176, 136, 16);
+      ctx.fill();
+      ctx.fillRect(326, 204, 40, 104);
+      ctx.fillStyle = WHITE;
+      ctx.beginPath();
+      ctx.arc(216, 256, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = DARK;
+      ctx.beginPath();
+      ctx.arc(216, 256, 22, 0, Math.PI * 2);
+      ctx.fill();
+      return true;
+    }
+
     case 'police_stop': {
       drawRedCircleFrame(ctx);
       ctx.fillStyle = RED;

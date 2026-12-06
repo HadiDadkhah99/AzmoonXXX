@@ -18,10 +18,18 @@ public class SceneConfig {
     public String rightColor;
     public String leftColor;
     public String frontColor;
+    public String bottomColor;
+    public String bottomType;
+    public boolean hidePlayerLabel;
     public String playerTurn;
     public String rightCarTurn;
     public String leftCarTurn;
     public String frontCarTurn;
+    public String yieldArms;
+    public String stopArms;
+    public String priorityArms;
+    public String highlightArm;
+    public String arrowRight;
     public boolean circulatingCar;
     public String circulatingColor;
     public String circulatingType;

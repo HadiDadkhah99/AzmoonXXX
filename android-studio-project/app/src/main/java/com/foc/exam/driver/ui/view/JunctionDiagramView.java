@@ -63,6 +63,12 @@ public class JunctionDiagramView extends View {
         float cx = 120f;
         float cy = 120f;
 
+        if ("traffic_light".equals(question.scenarioType) && cfg.arrowRight != null) {
+            drawTrafficLightArrowDiagram(canvas, cfg);
+            canvas.restore();
+            return;
+        }
+
         fillPaint.setColor(Color.parseColor("#4A614D"));
         canvas.drawRect(0, 0, 240, 240, fillPaint);
 
@@ -81,17 +87,34 @@ public class JunctionDiagramView extends View {
 
             if (cfg.circulatingCar) {
                 float r = "inner".equals(cfg.circulatingLane) ? 35f : 50f;
-                drawCar(canvas, cx - r * 0.72f, cy - r * 0.65f, 135f, resolveColor(cfg.circulatingColor, cfg.circulatingType), "straight", false, null);
+                float ccx = cx - r * 0.72f;
+                float ccy = cy - r * 0.65f;
+                drawVehicle(canvas, ccx, ccy, 135f,
+                        resolveColor(cfg.circulatingColor, cfg.circulatingType),
+                        cfg.circulatingType, "straight", false, null);
+                if ("circulating".equals(cfg.highlightArm)) {
+                    strokePaint.setColor(Color.parseColor("#0F172A"));
+                    strokePaint.setStrokeWidth(3.2f);
+                    canvas.drawCircle(ccx, ccy, 25f, strokePaint);
+                }
             }
             if (cfg.waitingArmCar) {
-                drawCar(canvas, cx + 82f, cy - 13f, -90f, resolveColor(cfg.waitingArmColor, cfg.waitingArmType), cfg.waitingArmTurn, false, null);
+                drawVehicle(canvas, cx + 82f, cy - 13f, -90f,
+                        resolveColor(cfg.waitingArmColor, cfg.waitingArmType),
+                        cfg.waitingArmType, cfg.waitingArmTurn, false, null);
             }
-            drawCar(canvas, cx + 13f, cy + 84f, 0f, Color.parseColor("#F1F5F9"), cfg.exitTurn, true, getContext().getString(R.string.label_you));
+            int bottomCol = cfg.bottomColor != null || cfg.bottomType != null
+                    ? resolveColor(cfg.bottomColor, cfg.bottomType)
+                    : Color.parseColor("#F1F5F9");
+            boolean showPlayerBadge = !cfg.hidePlayerLabel;
+            String label = showPlayerBadge ? getContext().getString(R.string.label_you) : null;
+            drawVehicle(canvas, cx + 13f, cy + 84f, 0f, bottomCol, cfg.bottomType, cfg.exitTurn, showPlayerBadge, label);
             canvas.restore();
             return;
         }
 
         boolean isTJunction = "t_junction".equals(cfg.kind);
+        boolean isTJunctionEast = "t_junction_east".equals(cfg.kind);
         float roadV = ("main_vs_side".equals(cfg.kind) && cfg.yieldForPlayer) ? 44f : 58f;
         float roadH = ("main_vs_side".equals(cfg.kind) && cfg.yieldForPlayer) ? 66f : 58f;
 
@@ -99,6 +122,9 @@ public class JunctionDiagramView extends View {
         if (isTJunction) {
             canvas.drawRect(0, cy - roadH / 2f, 240, cy + roadH / 2f, fillPaint);
             canvas.drawRect(cx - roadV / 2f, cy, cx + roadV / 2f, 240, fillPaint);
+        } else if (isTJunctionEast) {
+            canvas.drawRect(cx - roadV / 2f, 0, cx + roadV / 2f, 240, fillPaint);
+            canvas.drawRect(cx, cy - roadH / 2f, 240, cy + roadH / 2f, fillPaint);
         } else {
             canvas.drawRect(cx - roadV / 2f, 0, cx + roadV / 2f, 240, fillPaint);
             canvas.drawRect(0, cy - roadH / 2f, 240, cy + roadH / 2f, fillPaint);
@@ -108,24 +134,195 @@ public class JunctionDiagramView extends View {
         dashPaint.setStrokeWidth(2f);
         if (!isTJunction) canvas.drawLine(cx, 0, cx, cy - roadH / 2f, dashPaint);
         canvas.drawLine(cx, cy + roadH / 2f, cx, 240, dashPaint);
-        canvas.drawLine(0, cy, cx - roadV / 2f, cy, dashPaint);
+        if (!isTJunctionEast) canvas.drawLine(0, cy, cx - roadV / 2f, cy, dashPaint);
         canvas.drawLine(cx + roadV / 2f, cy, 240, cy, dashPaint);
 
+        // علائم کنترل ترافیک بازوها (ایست، رعایت حق تقدم، خیابان اصلی)
+        drawArmSigns(canvas, cx, cy, roadV, roadH, cfg);
+
         if (cfg.rightCar) {
-            drawCar(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f, resolveColor(cfg.rightColor, cfg.rightType), cfg.rightCarTurn, false, null);
+            drawVehicle(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f,
+                    resolveColor(cfg.rightColor, cfg.rightType),
+                    cfg.rightType, cfg.rightCarTurn, false, null);
         }
-        if (cfg.leftCar) {
-            drawCar(canvas, cx - roadV / 2f - 34f, cy + 13f, 90f, resolveColor(cfg.leftColor, cfg.leftType), cfg.leftCarTurn, false, null);
+        if (cfg.leftCar && !isTJunctionEast) {
+            drawVehicle(canvas, cx - roadV / 2f - 34f, cy + 13f, 90f,
+                    resolveColor(cfg.leftColor, cfg.leftType),
+                    cfg.leftType, cfg.leftCarTurn, false, null);
         }
         if (cfg.frontCar && !isTJunction) {
-            drawCar(canvas, cx - 13f, cy - roadH / 2f - 34f, 180f, resolveColor(cfg.frontColor, cfg.frontType), cfg.frontCarTurn, false, null);
+            drawVehicle(canvas, cx - 13f, cy - roadH / 2f - 34f, 180f,
+                    resolveColor(cfg.frontColor, cfg.frontType),
+                    cfg.frontType, cfg.frontCarTurn, false, null);
         }
-        drawCar(canvas, cx + 13f, cy + roadH / 2f + 38f, 0f, Color.parseColor("#F1F5F9"), cfg.playerTurn, true, getContext().getString(R.string.label_you));
+
+        int bottomCol = cfg.bottomColor != null || cfg.bottomType != null
+                ? resolveColor(cfg.bottomColor, cfg.bottomType)
+                : Color.parseColor("#F1F5F9");
+        boolean showPlayerBadge = !cfg.hidePlayerLabel;
+        String label = showPlayerBadge ? getContext().getString(R.string.label_you) : null;
+        drawVehicle(canvas, cx + 13f, cy + roadH / 2f + 38f, 0f, bottomCol, cfg.bottomType, cfg.playerTurn, showPlayerBadge, label);
 
         canvas.restore();
     }
 
-    private void drawCar(Canvas canvas, float x, float y, float deg, int color, String turn, boolean isPlayer, @Nullable String label) {
+    private void drawTrafficLightArrowDiagram(Canvas canvas, SceneConfig cfg) {
+        fillPaint.setColor(Color.parseColor("#E2E8F0"));
+        canvas.drawRect(0, 0, 240, 240, fillPaint);
+
+        // بدنه چراغ سه‌گانه
+        fillPaint.setColor(Color.parseColor("#1E293B"));
+        rect.set(58f, 24f, 134f, 216f);
+        canvas.drawRoundRect(rect, 14f, 14f, fillPaint);
+        strokePaint.setColor(Color.parseColor("#0F172A"));
+        strokePaint.setStrokeWidth(3f);
+        canvas.drawRoundRect(rect, 14f, 14f, strokePaint);
+
+        // سه لنز چراغ (قرمز، زرد، سبز)
+        fillPaint.setColor(Color.parseColor("#334155"));
+        canvas.drawCircle(96f, 62f, 21f, fillPaint);
+        canvas.drawCircle(96f, 120f, 21f, fillPaint);
+
+        boolean greenMain = "green".equals(cfg.lightColor) || cfg.lightColor == null;
+        fillPaint.setColor(greenMain ? Color.parseColor("#22C55E") : Color.parseColor("#EF4444"));
+        float activeY = greenMain ? 178f : 62f;
+        canvas.drawCircle(96f, activeY, 21f, fillPaint);
+        if (!greenMain) {
+            fillPaint.setColor(Color.parseColor("#334155"));
+            canvas.drawCircle(96f, 178f, 21f, fillPaint);
+        }
+
+        // چراغ پیکان جانبی گردش به راست
+        fillPaint.setColor(Color.parseColor("#1E293B"));
+        rect.set(144f, 152f, 198f, 204f);
+        canvas.drawRoundRect(rect, 10f, 10f, fillPaint);
+        canvas.drawRoundRect(rect, 10f, 10f, strokePaint);
+
+        boolean arrowGreen = "green".equals(cfg.arrowRight);
+        fillPaint.setColor(arrowGreen ? Color.parseColor("#22C55E") : Color.parseColor("#EF4444"));
+        canvas.drawCircle(171f, 178f, 20f, fillPaint);
+
+        // پیکان رو به راست سفید
+        fillPaint.setColor(Color.WHITE);
+        Path p = new Path();
+        p.moveTo(158f, 174f);
+        p.lineTo(172f, 174f);
+        p.lineTo(172f, 168f);
+        p.lineTo(184f, 178f);
+        p.lineTo(172f, 188f);
+        p.lineTo(172f, 182f);
+        p.lineTo(158f, 182f);
+        p.close();
+        canvas.drawPath(p, fillPaint);
+    }
+
+    private void drawArmSigns(Canvas canvas, float cx, float cy, float roadV, float roadH, SceneConfig cfg) {
+        if (hasArm(cfg.yieldArms, "ns") || hasArm(cfg.yieldArms, "bottom")) {
+            drawYieldSign(canvas, cx + roadV / 2f + 13f, cy + roadH / 2f + 13f);
+        }
+        if (hasArm(cfg.yieldArms, "ns") || hasArm(cfg.yieldArms, "top")) {
+            drawYieldSign(canvas, cx - roadV / 2f - 13f, cy - roadH / 2f - 13f);
+        }
+        if (hasArm(cfg.yieldArms, "ew") || hasArm(cfg.yieldArms, "right")) {
+            drawYieldSign(canvas, cx + roadV / 2f + 13f, cy - roadH / 2f - 13f);
+        }
+        if (hasArm(cfg.yieldArms, "ew") || hasArm(cfg.yieldArms, "left")) {
+            drawYieldSign(canvas, cx - roadV / 2f - 13f, cy + roadH / 2f + 13f);
+        }
+
+        if (hasArm(cfg.stopArms, "ns") || hasArm(cfg.stopArms, "bottom")) {
+            drawStopSign(canvas, cx + roadV / 2f + 13f, cy + roadH / 2f + 13f);
+        }
+        if (hasArm(cfg.stopArms, "ns") || hasArm(cfg.stopArms, "top")) {
+            drawStopSign(canvas, cx - roadV / 2f - 13f, cy - roadH / 2f - 13f);
+        }
+        if (hasArm(cfg.stopArms, "ew") || hasArm(cfg.stopArms, "right")) {
+            drawStopSign(canvas, cx + roadV / 2f + 13f, cy - roadH / 2f - 13f);
+        }
+        if (hasArm(cfg.stopArms, "ew") || hasArm(cfg.stopArms, "left")) {
+            drawStopSign(canvas, cx - roadV / 2f - 13f, cy + roadH / 2f + 13f);
+        }
+
+        if (hasArm(cfg.priorityArms, "ew") || hasArm(cfg.priorityArms, "right")) {
+            drawPrioritySign(canvas, cx + roadV / 2f + 13f, cy - roadH / 2f - 13f);
+        }
+        if (hasArm(cfg.priorityArms, "ew") || hasArm(cfg.priorityArms, "left")) {
+            drawPrioritySign(canvas, cx - roadV / 2f - 13f, cy + roadH / 2f + 13f);
+        }
+        if (hasArm(cfg.priorityArms, "ns")) {
+            drawPrioritySign(canvas, cx + roadV / 2f + 13f, cy + roadH / 2f + 13f);
+            drawPrioritySign(canvas, cx - roadV / 2f - 13f, cy - roadH / 2f - 13f);
+        }
+    }
+
+    private boolean hasArm(@Nullable String arms, String target) {
+        if (arms == null || arms.isEmpty()) return false;
+        String[] parts = arms.split(",");
+        for (String p : parts) {
+            if (target.equals(p.trim())) return true;
+        }
+        return false;
+    }
+
+    private void drawYieldSign(Canvas canvas, float sx, float sy) {
+        Path tri = new Path();
+        tri.moveTo(sx - 9f, sy - 7f);
+        tri.lineTo(sx + 9f, sy - 7f);
+        tri.lineTo(sx, sy + 9f);
+        tri.close();
+        fillPaint.setColor(Color.WHITE);
+        canvas.drawPath(tri, fillPaint);
+        strokePaint.setColor(Color.parseColor("#DC2626"));
+        strokePaint.setStrokeWidth(2.6f);
+        canvas.drawPath(tri, strokePaint);
+    }
+
+    private void drawStopSign(Canvas canvas, float sx, float sy) {
+        Path oct = new Path();
+        float r = 9.5f;
+        for (int i = 0; i < 8; i++) {
+            double ang = Math.toRadians(22.5 + i * 45.0);
+            float px = sx + (float) (Math.cos(ang) * r);
+            float py = sy + (float) (Math.sin(ang) * r);
+            if (i == 0) oct.moveTo(px, py);
+            else oct.lineTo(px, py);
+        }
+        oct.close();
+        fillPaint.setColor(Color.parseColor("#DC2626"));
+        canvas.drawPath(oct, fillPaint);
+        strokePaint.setColor(Color.WHITE);
+        strokePaint.setStrokeWidth(1.5f);
+        canvas.drawPath(oct, strokePaint);
+        textPaint.setColor(Color.WHITE);
+        textPaint.setTextSize(6.2f);
+        canvas.drawText("ایست", sx, sy + 2.2f, textPaint);
+    }
+
+    private void drawPrioritySign(Canvas canvas, float sx, float sy) {
+        Path dia = new Path();
+        dia.moveTo(sx, sy - 9f);
+        dia.lineTo(sx + 9f, sy);
+        dia.lineTo(sx, sy + 9f);
+        dia.lineTo(sx - 9f, sy);
+        dia.close();
+        fillPaint.setColor(Color.WHITE);
+        canvas.drawPath(dia, fillPaint);
+        strokePaint.setColor(Color.parseColor("#0F172A"));
+        strokePaint.setStrokeWidth(1.4f);
+        canvas.drawPath(dia, strokePaint);
+
+        Path inner = new Path();
+        inner.moveTo(sx, sy - 5.5f);
+        inner.lineTo(sx + 5.5f, sy);
+        inner.lineTo(sx, sy + 5.5f);
+        inner.lineTo(sx - 5.5f, sy);
+        inner.close();
+        fillPaint.setColor(Color.parseColor("#FACC15"));
+        canvas.drawPath(inner, fillPaint);
+    }
+
+    private void drawVehicle(Canvas canvas, float x, float y, float deg, int color, @Nullable String type,
+                             String turn, boolean isPlayer, @Nullable String label) {
         canvas.save();
         canvas.translate(x, y);
         canvas.rotate(deg);
@@ -138,12 +335,72 @@ public class JunctionDiagramView extends View {
             canvas.drawCircle(0, 0, 24f, strokePaint);
         }
 
-        rect.set(-9f, -17f, 9f, 17f);
-        fillPaint.setColor(color);
-        canvas.drawRoundRect(rect, 5f, 5f, fillPaint);
-        strokePaint.setColor(Color.parseColor("#0F172A"));
-        strokePaint.setStrokeWidth(1.4f);
-        canvas.drawRoundRect(rect, 5f, 5f, strokePaint);
+        if ("motorcycle".equals(type) || "bicycle".equals(type)) {
+            boolean isBike = "bicycle".equals(type);
+            // چرخ‌های دوچرخه یا موتورسیکلت
+            fillPaint.setColor(Color.parseColor("#0F172A"));
+            rect.set(-2.2f, -15f, 2.2f, -6f);
+            canvas.drawRoundRect(rect, 1.5f, 1.5f, fillPaint);
+            rect.set(-2.2f, 6f, 2.2f, 15f);
+            canvas.drawRoundRect(rect, 1.5f, 1.5f, fillPaint);
+
+            // فرمان
+            strokePaint.setColor(Color.parseColor("#CBD5E1"));
+            strokePaint.setStrokeWidth(2.2f);
+            canvas.drawLine(-7f, -8f, 7f, -8f, strokePaint);
+
+            // بدنه و راکب
+            rect.set(-3.8f, -9f, 3.8f, 10f);
+            fillPaint.setColor(color);
+            canvas.drawRoundRect(rect, 3f, 3f, fillPaint);
+            fillPaint.setColor(isBike ? Color.parseColor("#38BDF8") : Color.parseColor("#F8FAFC"));
+            canvas.drawCircle(0, 0f, isBike ? 3.8f : 4.6f, fillPaint);
+            strokePaint.setColor(Color.parseColor("#0F172A"));
+            strokePaint.setStrokeWidth(1.2f);
+            canvas.drawCircle(0, 0f, isBike ? 3.8f : 4.6f, strokePaint);
+        } else if ("truck".equals(type) || "bus".equals(type) || "fire".equals(type)) {
+            boolean isBus = "bus".equals(type);
+            boolean isFire = "fire".equals(type);
+            rect.set(-10.5f, -20f, 10.5f, 20f);
+            fillPaint.setColor(isFire ? Color.parseColor("#DC2626") : color);
+            canvas.drawRoundRect(rect, 4f, 4f, fillPaint);
+            strokePaint.setColor(Color.parseColor("#0F172A"));
+            strokePaint.setStrokeWidth(1.4f);
+            canvas.drawRoundRect(rect, 4f, 4f, strokePaint);
+
+            if (isFire) {
+                // نردبان آتش‌نشانی و چراغ گردان
+                fillPaint.setColor(Color.parseColor("#E2E8F0"));
+                canvas.drawRect(-3.5f, -4f, 3.5f, 16f, fillPaint);
+                fillPaint.setColor(Color.parseColor("#3B82F6"));
+                canvas.drawRect(-7f, -13f, 7f, -9f, fillPaint);
+            } else if (isBus) {
+                fillPaint.setColor(Color.parseColor("#0F172A"));
+                canvas.drawRect(-8f, -17f, 8f, -12f, fillPaint);
+                fillPaint.setColor(Color.parseColor("#CBD5E1"));
+                canvas.drawRect(-7f, -8f, 7f, 14f, fillPaint);
+            } else {
+                // اتاق بار کامیون
+                fillPaint.setColor(Color.parseColor("#F8FAFC"));
+                canvas.drawRect(-8.5f, -4f, 8.5f, 18f, fillPaint);
+                strokePaint.setColor(Color.parseColor("#475569"));
+                strokePaint.setStrokeWidth(1f);
+                canvas.drawRect(-8.5f, -4f, 8.5f, 18f, strokePaint);
+            }
+        } else {
+            rect.set(-9f, -17f, 9f, 17f);
+            fillPaint.setColor(color);
+            canvas.drawRoundRect(rect, 5f, 5f, fillPaint);
+            strokePaint.setColor(Color.parseColor("#0F172A"));
+            strokePaint.setStrokeWidth(1.4f);
+            canvas.drawRoundRect(rect, 5f, 5f, strokePaint);
+
+            if ("ambulance".equals(type)) {
+                fillPaint.setColor(Color.parseColor("#DC2626"));
+                canvas.drawRect(-5f, -1.5f, 5f, 1.5f, fillPaint);
+                canvas.drawRect(-1.5f, -5f, 1.5f, 5f, fillPaint);
+            }
+        }
 
         // جهت حرکت
         strokePaint.setColor(Color.WHITE);
@@ -181,6 +438,12 @@ public class JunctionDiagramView extends View {
         if ("green".equals(colorName)) return Color.parseColor("#16A34A");
         if ("yellow".equals(colorName)) return Color.parseColor("#F59E0B");
         if ("orange".equals(colorName)) return Color.parseColor("#F97316");
+        if ("purple".equals(colorName)) return Color.parseColor("#7C3AED");
+        if ("brown".equals(colorName)) return Color.parseColor("#78350F");
+        if ("black".equals(colorName)) return Color.parseColor("#111827");
+        if ("silver".equals(colorName)) return Color.parseColor("#94A3B8");
+        if ("white".equals(colorName)) return Color.parseColor("#F8FAFC");
+        if ("cyan".equals(colorName)) return Color.parseColor("#06B6D4");
         return Color.parseColor("#2563EB");
     }
 }

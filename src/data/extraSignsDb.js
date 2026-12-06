@@ -61,6 +61,13 @@ export const EXISTING_SIGN_META = {
   gas_station: { signTitle: 'جایگاه سوخت', signGroup: 'info' },
   highway_start: { signTitle: 'ابتدای آزادراه', signGroup: 'info' },
   pedestrian_crossing_info: { signTitle: 'گذرگاه عابر پیاده (اخباری)', signGroup: 'info' },
+  max_height_2_9: { signTitle: 'محدودیت ارتفاع ۲/۹ متر', signGroup: 'prohibitory' },
+  blank_warning_triangle: { signTitle: 'تابلوی اخطاری (جهت هشدار)', signGroup: 'warning' },
+  speed_50: { signTitle: 'حداکثر سرعت ۵۰ کیلومتر', signGroup: 'prohibitory' },
+  max_weight_5_5t: { signTitle: 'محدودیت وزن ۵/۵ تن', signGroup: 'prohibitory' },
+  max_axle_weight_2_4t: { signTitle: 'محدودیت وزن محوری ۲/۴ تن', signGroup: 'prohibitory' },
+  warn_end_divider: { signTitle: 'پایان جداکننده', signGroup: 'warning' },
+  speed_camera: { signTitle: 'نظارت با دوربین پلیس', signGroup: 'info' },
 };
 
 function makeSignQ(id, signKey, shape, signGroup, signTitle, question, options, correctIndex, explanation, extraCfg = {}) {

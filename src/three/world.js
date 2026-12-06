@@ -76,6 +76,9 @@ const NAMED_VEHICLE_COLORS = {
   silver: 0x64748b,
   orange: 0xf97316,
   purple: 0x7c3aed,
+  brown: 0x78350f,
+  black: 0x111827,
+  cyan: 0x06b6d4,
 };
 
 function resolveNamedColor(name, fallbackHex) {
@@ -1286,6 +1289,7 @@ export class DrivingWorld {
       };
     } else if (q.scenarioType === 'intersection') {
       const isTJunction = cfg.kind === 't_junction';
+      const isTJunctionEast = cfg.kind === 't_junction_east';
       const isMainVsSide = cfg.kind === 'main_vs_side';
       const playerIsMain = isMainVsSide && !cfg.yieldForPlayer;
       const crossIsMain = isMainVsSide && !!cfg.yieldForPlayer;
@@ -1297,6 +1301,9 @@ export class DrivingWorld {
             : Math.random() < 0.5
               ? 'left'
               : 'right';
+        exitTurn = this._chooseTurn(h, tReq);
+      } else if (isTJunctionEast) {
+        const tReq = cfg.playerTurn === 'left' ? 'straight' : cfg.playerTurn || 'straight';
         exitTurn = this._chooseTurn(h, tReq);
       } else {
         exitTurn = cfg.tram ? 'straight' : this._chooseTurn(h, cfg.playerTurn);
@@ -1348,18 +1355,21 @@ export class DrivingWorld {
           metalness: 0.02,
         });
         const wingGeo = new THREE.PlaneGeometry(wingRoadW, 28);
-        const leftWing = new THREE.Mesh(wingGeo, wingMat);
-        leftWing.rotation.x = -Math.PI / 2;
-        leftWing.rotation.z = Math.PI / 2;
-        leftWing.position.set(-halfBox - 14, 0.0, scenarioLocalZ);
-        leftWing.receiveShadow = !this.isSoftwareGl;
+        if (!isTJunctionEast) {
+          const leftWing = new THREE.Mesh(wingGeo, wingMat);
+          leftWing.rotation.x = -Math.PI / 2;
+          leftWing.rotation.z = Math.PI / 2;
+          leftWing.position.set(-halfBox - 14, 0.0, scenarioLocalZ);
+          leftWing.receiveShadow = !this.isSoftwareGl;
+          segGroup.add(leftWing);
+        }
 
         const rightWing = new THREE.Mesh(wingGeo, wingMat);
         rightWing.rotation.x = -Math.PI / 2;
         rightWing.rotation.z = -Math.PI / 2;
         rightWing.position.set(halfBox + 14, 0.0, scenarioLocalZ);
         rightWing.receiveShadow = !this.isSoftwareGl;
-        segGroup.add(leftWing, rightWing);
+        segGroup.add(rightWing);
 
         // جدول کنار بال‌های عرضی
         const wCurbMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.88 });
@@ -1449,8 +1459,8 @@ export class DrivingWorld {
 
       this.static2dRefs.push({ type: 'square', obj: segGroup, lx: 0, lz: scenarioLocalZ, size: halfBox * 2 });
       if (!cfg.tram && !cfg.railway) {
-        this.static2dRefs.push(
-          {
+        if (!isTJunctionEast) {
+          this.static2dRefs.push({
             type: 'road',
             obj: segGroup,
             lx: -halfBox - 14,
@@ -1461,20 +1471,20 @@ export class DrivingWorld {
             lineType: wingLine,
             lanes: wingLanes,
             roadStyle: 'urban',
-          },
-          {
-            type: 'road',
-            obj: segGroup,
-            lx: halfBox + 14,
-            lz: scenarioLocalZ,
-            width: wingRoadW,
-            length: 28,
-            rotY: -Math.PI / 2,
-            lineType: wingLine,
-            lanes: wingLanes,
-            roadStyle: 'urban',
-          },
-        );
+          });
+        }
+        this.static2dRefs.push({
+          type: 'road',
+          obj: segGroup,
+          lx: halfBox + 14,
+          lz: scenarioLocalZ,
+          width: wingRoadW,
+          length: 28,
+          rotY: -Math.PI / 2,
+          lineType: wingLine,
+          lanes: wingLanes,
+          roadStyle: 'urban',
+        });
       }
       this.static2dRefs.push({
         type: 'stopLine',
@@ -1484,28 +1494,50 @@ export class DrivingWorld {
         width: playerRoadW * 0.42,
       });
 
-      if (crossIsMain) {
+      const addArmSign = (armKey, signKey, signShape) => {
+        const signObj = createSignPostModel(signKey, signShape, this.isSoftwareGl);
+        if (armKey === 'bottom') {
+          signObj.position.set(playerRoadW / 2 + 1.1, 0, scenarioLocalZ + halfBox + 0.8);
+        } else if (armKey === 'top') {
+          signObj.position.set(-playerRoadW / 2 - 1.1, 0, scenarioLocalZ - halfBox - 0.8);
+          signObj.rotation.y = Math.PI;
+        } else if (armKey === 'right') {
+          signObj.position.set(halfBox + 0.8, 0, scenarioLocalZ - wingRoadW / 2 - 1.1);
+          signObj.rotation.y = -Math.PI / 2;
+        } else if (armKey === 'left') {
+          signObj.position.set(-halfBox - 0.8, 0, scenarioLocalZ + wingRoadW / 2 + 1.1);
+          signObj.rotation.y = Math.PI / 2;
+        }
+        segGroup.add(signObj);
+        this.static2dRefs.push({ type: 'sign', obj: signObj, signKey, shape: signShape });
+      };
+
+      const expandArmList = (val) => {
+        if (!val) return [];
+        const out = [];
+        for (const p of String(val).split(',')) {
+          const t = p.trim();
+          if (t === 'ns') out.push('bottom', 'top');
+          else if (t === 'ew') out.push('left', 'right');
+          else if (t) out.push(t);
+        }
+        return out;
+      };
+
+      const yieldList = expandArmList(cfg.yieldArms);
+      const stopList = expandArmList(cfg.stopArms);
+      const priorityList = expandArmList(cfg.priorityArms);
+
+      if (yieldList.length || stopList.length || priorityList.length) {
+        yieldList.forEach((a) => addArmSign(a, 'yield', 'inverted_triangle'));
+        stopList.forEach((a) => addArmSign(a, 'stop', 'octagon'));
+        priorityList.forEach((a) => addArmSign(a, 'priority_road', 'diamond'));
+      } else if (crossIsMain) {
         const signKey = cfg.stopSign ? 'stop' : 'yield';
         const signShape = cfg.stopSign ? 'octagon' : 'inverted_triangle';
-        const ySign = createSignPostModel(signKey, signShape, this.isSoftwareGl);
-        ySign.position.set(playerRoadW / 2 + 1.1, 0, scenarioLocalZ + halfBox + 0.8);
-        segGroup.add(ySign);
-        this.static2dRefs.push({
-          type: 'sign',
-          obj: ySign,
-          signKey,
-          shape: signShape,
-        });
+        addArmSign('bottom', signKey, signShape);
       } else if (playerIsMain) {
-        const pSign = createSignPostModel('priority_road', 'diamond', this.isSoftwareGl);
-        pSign.position.set(playerRoadW / 2 + 1.1, 0, scenarioLocalZ + halfBox + 0.8);
-        segGroup.add(pSign);
-        this.static2dRefs.push({
-          type: 'sign',
-          obj: pSign,
-          signKey: 'priority_road',
-          shape: 'diamond',
-        });
+        addArmSign('bottom', 'priority_road', 'diamond');
       }
 
       if (cfg.trafficLightState) {
@@ -1554,20 +1586,16 @@ export class DrivingWorld {
       const nextColor = () => randColors[randColorIdx++ % randColors.length];
 
       const hasRight = !cfg.tram && !!(cfg.rightCar || cfg.crossCar);
-      const hasLeft = !cfg.tram && !!cfg.leftCar;
+      const hasLeft = !cfg.tram && !isTJunctionEast && !!cfg.leftCar;
       const hasFront = !cfg.tram && !isTJunction && !!cfg.frontCar;
 
       const rightTurn = cfg.rightCarTurn || 'straight';
       const leftTurn = cfg.leftCarTurn || 'straight';
       const frontTurn = cfg.frontCarTurn || 'straight';
 
+      const isEmergType = (t) => t === 'police' || t === 'ambulance' || t === 'fire';
       const hasExplicitEmergency =
-        cfg.rightType === 'police' ||
-        cfg.rightType === 'ambulance' ||
-        cfg.leftType === 'police' ||
-        cfg.leftType === 'ambulance' ||
-        cfg.frontType === 'police' ||
-        cfg.frontType === 'ambulance';
+        isEmergType(cfg.rightType) || isEmergType(cfg.leftType) || isEmergType(cfg.frontType);
 
       const rightType =
         cfg.rightType ||
@@ -1591,7 +1619,7 @@ export class DrivingWorld {
         {
           id: 'player',
           isMain: isTJunction ? false : isMainVsSide ? !cfg.yieldForPlayer : true,
-          isEmergency: false,
+          isEmergency: isEmergType(cfg.bottomType),
           turn: exitTurn,
         },
       ];
@@ -1599,7 +1627,7 @@ export class DrivingWorld {
         participants.push({
           id: 'right',
           isMain: isTJunction ? true : isMainVsSide ? !!cfg.yieldForPlayer : true,
-          isEmergency: rightType === 'police' || rightType === 'ambulance',
+          isEmergency: isEmergType(rightType),
           turn: rightTurn,
         });
       }
@@ -1607,7 +1635,7 @@ export class DrivingWorld {
         participants.push({
           id: 'left',
           isMain: isTJunction ? true : isMainVsSide ? !!cfg.yieldForPlayer : true,
-          isEmergency: leftType === 'police' || leftType === 'ambulance',
+          isEmergency: isEmergType(leftType),
           turn: leftTurn,
         });
       }
@@ -1615,7 +1643,7 @@ export class DrivingWorld {
         participants.push({
           id: 'front',
           isMain: isMainVsSide ? !cfg.yieldForPlayer : true,
-          isEmergency: frontType === 'police' || frontType === 'ambulance',
+          isEmergency: isEmergType(frontType),
           turn: frontTurn,
         });
       }
@@ -1625,14 +1653,16 @@ export class DrivingWorld {
       let hasPriorityTraffic = false;
 
       const createSpecVehicle = (type, namedColor, turnSig, fallbackColor) => {
-        const isEmerg = type === 'police' || type === 'ambulance';
+        const isEmerg = isEmergType(type);
         const isTaxi = type === 'taxi';
-        const col = isEmerg
+        const col = type === 'police' || type === 'ambulance'
           ? 0xf8fafc
-          : isTaxi
-            ? 0xf59e0b
-            : resolveNamedColor(namedColor, fallbackColor);
-        if (type === 'motorcycle') {
+          : type === 'fire'
+            ? 0xdc2626
+            : isTaxi
+              ? 0xf59e0b
+              : resolveNamedColor(namedColor, fallbackColor);
+        if (type === 'motorcycle' || type === 'bicycle') {
           return createMotorcycleModel({
             color: col,
             isSoftwareGl: this.isSoftwareGl,
@@ -1643,7 +1673,7 @@ export class DrivingWorld {
           color: col,
           isTaxi,
           isEmergency: isEmerg,
-          emergencyType: isEmerg ? type : null,
+          emergencyType: isEmerg ? (type === 'fire' ? 'ambulance' : type) : null,
           isSoftwareGl: this.isSoftwareGl,
           turnSignal: turnSig,
         });
@@ -4949,6 +4979,61 @@ export class DrivingWorld {
     const camZ = fw.z;
     const camYaw = meta.h;
 
+    const cfg = q.sceneConfig || {};
+    if (isTrafficLight && cfg.arrowRight) {
+      ctx.save();
+      ctx.clearRect(0, 0, size, size);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, 0, size, size);
+      const s = size / 240;
+      ctx.scale(s, s);
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      traceRoundedRect(ctx, 58, 24, 76, 192, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      const greenMain = !cfg.lightColor || cfg.lightColor === 'green';
+      const bulbs = [
+        { y: 62, col: !greenMain ? '#ef4444' : '#334155' },
+        { y: 120, col: '#334155' },
+        { y: 178, col: greenMain ? '#22c55e' : '#334155' },
+      ];
+      for (const b of bulbs) {
+        ctx.fillStyle = b.col;
+        ctx.beginPath();
+        ctx.arc(96, b.y, 21, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      traceRoundedRect(ctx, 144, 152, 54, 52, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = cfg.arrowRight === 'green' ? '#22c55e' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(171, 178, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(158, 174);
+      ctx.lineTo(172, 174);
+      ctx.lineTo(172, 168);
+      ctx.lineTo(184, 178);
+      ctx.lineTo(172, 188);
+      ctx.lineTo(172, 182);
+      ctx.lineTo(158, 182);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
     ctx.save();
     ctx.clearRect(0, 0, size, size);
     ctx.fillStyle = '#3b4a3e';
@@ -4974,16 +5059,41 @@ export class DrivingWorld {
       ) {
         const pose = this._extractWorldPose(prop.mesh);
         this._draw2dCar(ctx, pose.x, pose.z, pose.yaw, prop.mesh.userData, elapsed, camX, camZ, camYaw, scale, cx, cy);
+        if (cfg.highlightArm === 'circulating' && prop.type === 'orbit' && !prop.isSecondary) {
+          const dx = pose.x - camX;
+          const dz = pose.z - camZ;
+          const cosC = Math.cos(camYaw);
+          const sinC = Math.sin(camYaw);
+          const sx = cx + (dx * cosC - dz * sinC) * scale;
+          const sy = cy - (-dx * sinC - dz * cosC) * scale;
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.2 * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        }
       }
     }
 
-    // خودروی بازیکن با حلقه طلایی مشخص
+    const playerPreviewData = { ...this.playerCar.userData };
+    if (cfg.bottomColor) {
+      playerPreviewData.bodyColor = resolveNamedColor(cfg.bottomColor, playerPreviewData.bodyColor);
+    }
+    if (cfg.bottomType === 'ambulance' || cfg.bottomType === 'fire') {
+      playerPreviewData.isEmergency = true;
+      playerPreviewData.emergencyType = 'ambulance';
+      if (cfg.bottomType === 'fire') playerPreviewData.bodyColor = 0xdc2626;
+    } else if (cfg.bottomType === 'motorcycle' || cfg.bottomType === 'bicycle') {
+      playerPreviewData.isMotorcycle = true;
+    }
+
+    // خودروی بازیکن (در صورت نیاز با حلقه طلایی مشخص)
     this._draw2dCar(
       ctx,
       this.playerCar.position.x,
       this.playerCar.position.z,
       this.playerCar.rotation.y,
-      this.playerCar.userData,
+      playerPreviewData,
       elapsed,
       camX,
       camZ,
@@ -4991,7 +5101,7 @@ export class DrivingWorld {
       scale,
       cx,
       cy,
-      true,
+      !cfg.hidePlayerLabel,
     );
 
     ctx.restore();

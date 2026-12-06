@@ -4,6 +4,7 @@
 import { EXISTING_SIGN_META, EXTRA_SIGNS_QUESTIONS } from './extraSignsDb.js';
 import { EXPANDED_PART_1 } from './expandedQuestionsPart1.js';
 import { EXPANDED_PART_2 } from './expandedQuestionsPart2.js';
+import { EXPANDED_PART_3 } from './expandedQuestionsPart3.js';
 
 export const CATEGORY_LABELS = {
   signs: 'تابلوها و علائم راهنمایی',
@@ -4738,6 +4739,7 @@ export const QUESTIONS_DB = [
   ...EXTRA_SIGNS_QUESTIONS,
   ...EXPANDED_PART_1,
   ...EXPANDED_PART_2,
+  ...EXPANDED_PART_3,
 ].map((q) => {
   if (q.scenarioType === 'sign' && q.sceneConfig?.signKey) {
     const meta = EXISTING_SIGN_META[q.sceneConfig.signKey];
