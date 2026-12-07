@@ -140,20 +140,41 @@ public class JunctionDiagramView extends View {
         // علائم کنترل ترافیک بازوها (ایست، رعایت حق تقدم، خیابان اصلی)
         drawArmSigns(canvas, cx, cy, roadV, roadH, cfg);
 
+        String safeRightTurn = cfg.rightCarTurn != null ? cfg.rightCarTurn : "straight";
+        if (isTJunction && "right".equals(safeRightTurn)) {
+            safeRightTurn = "left";
+        } else if (isTJunctionEast && "straight".equals(safeRightTurn)) {
+            safeRightTurn = "right";
+        }
+        String safeLeftTurn = cfg.leftCarTurn != null ? cfg.leftCarTurn : "straight";
+        if (isTJunction && "left".equals(safeLeftTurn)) {
+            safeLeftTurn = "right";
+        }
+        String safeFrontTurn = cfg.frontCarTurn != null ? cfg.frontCarTurn : "straight";
+        if (isTJunctionEast && "right".equals(safeFrontTurn)) {
+            safeFrontTurn = "left";
+        }
+        String safePlayerTurn = cfg.playerTurn != null ? cfg.playerTurn : "straight";
+        if (isTJunction && "straight".equals(safePlayerTurn)) {
+            safePlayerTurn = "right";
+        } else if (isTJunctionEast && "left".equals(safePlayerTurn)) {
+            safePlayerTurn = "straight";
+        }
+
         if (cfg.rightCar) {
             drawVehicle(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f,
                     resolveColor(cfg.rightColor, cfg.rightType),
-                    cfg.rightType, cfg.rightCarTurn, false, null);
+                    cfg.rightType, safeRightTurn, false, null);
         }
         if (cfg.leftCar && !isTJunctionEast) {
             drawVehicle(canvas, cx - roadV / 2f - 34f, cy + 13f, 90f,
                     resolveColor(cfg.leftColor, cfg.leftType),
-                    cfg.leftType, cfg.leftCarTurn, false, null);
+                    cfg.leftType, safeLeftTurn, false, null);
         }
         if (cfg.frontCar && !isTJunction) {
             drawVehicle(canvas, cx - 13f, cy - roadH / 2f - 34f, 180f,
                     resolveColor(cfg.frontColor, cfg.frontType),
-                    cfg.frontType, cfg.frontCarTurn, false, null);
+                    cfg.frontType, safeFrontTurn, false, null);
         }
 
         int bottomCol = cfg.bottomColor != null || cfg.bottomType != null
@@ -161,7 +182,7 @@ public class JunctionDiagramView extends View {
                 : Color.parseColor("#F1F5F9");
         boolean showPlayerBadge = !cfg.hidePlayerLabel;
         String label = showPlayerBadge ? getContext().getString(R.string.label_you) : null;
-        drawVehicle(canvas, cx + 13f, cy + roadH / 2f + 38f, 0f, bottomCol, cfg.bottomType, cfg.playerTurn, showPlayerBadge, label);
+        drawVehicle(canvas, cx + 13f, cy + roadH / 2f + 38f, 0f, bottomCol, cfg.bottomType, safePlayerTurn, showPlayerBadge, label);
 
         canvas.restore();
     }

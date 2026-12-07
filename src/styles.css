@@ -1325,16 +1325,16 @@ button:disabled {
   gap: 5px;
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--accent-blue);
+  color: #b45309;
 }
 
 .jp-dot-player {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--accent-blue);
+  background-color: #f59e0b;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 0 0 1px var(--accent-blue);
+  box-shadow: 0 0 0 1px #d97706;
 }
 
 #junction-preview-canvas {

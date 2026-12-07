@@ -845,7 +845,6 @@
     "sceneConfig": {
       "kind": "t_junction",
       "rightCar": true,
-      "crossCar": true,
       "rightColor": "red",
       "rightCarTurn": "straight",
       "playerTurn": "right"
@@ -2450,7 +2449,6 @@
     "sceneConfig": {
       "kind": "t_junction",
       "rightCar": true,
-      "crossCar": true,
       "rightType": "motorcycle",
       "rightColor": "red",
       "rightCarTurn": "straight",
@@ -13092,7 +13090,7 @@
       "leftCar": true,
       "leftColor": "red",
       "leftCarTurn": "straight",
-      "playerTurn": "straight"
+      "playerTurn": "right"
     },
     "question": "در سه‌راهی شکل T، خودروی سبز از راست (در خیابان ممتد) قصد گردش به چپ و ورود به شاخه عمودی را دارد و خودروی قرمز از چپ (در خیابان ممتد) مستقیم به سمت راست می‌آید. بین قرمز و سبز کدام اول می‌رود؟",
     "options": [
@@ -13450,22 +13448,22 @@
     "category": "right_of_way",
     "scenarioType": "intersection",
     "sceneConfig": {
-      "kind": "t_junction",
-      "rightCar": false,
-      "leftCar": true,
-      "leftColor": "green",
-      "leftCarTurn": "left",
+      "kind": "t_junction_east",
+      "rightCar": true,
+      "rightColor": "green",
+      "rightCarTurn": "left",
+      "leftCar": false,
       "playerTurn": "straight"
     },
-    "question": "شما در خیابان ممتدِ بالای سه‌راهی (به سمت چپ صفحه) مستقیم حرکت می‌کنید و خودروی سبز از شاخه فرعی پایین سه‌راهی می‌آید. اگر سبز به راست برود یا چپ، حق تقدم با کیست؟",
+    "question": "شما در خیابان ممتدِ سه‌راهی مستقیم حرکت می‌کنید و خودروی سبز از شاخه فرعی سمت راست سه‌راهی می‌آید. اگر سبز به راست برود یا چپ، حق تقدم با کیست؟",
     "options": [
       "با خودرویی که سرعت کمتری دارد",
       "هر دو باید بایستند",
-      "با شماست که در مسیر مستقیم و ممتد بالای سه‌راهی قرار دارید",
-      "با خودروی سبز که از شاخه پایین می‌آید"
+      "با شماست که در مسیر مستقیم و ممتد سه‌راهی قرار دارید",
+      "با خودروی سبز که از شاخه فرعی می‌آید"
     ],
     "correctIndex": 2,
-    "explanation": "در سه‌راهی بدون تابلو، خودروهای مسیر مستقیم و ممتد بر خودروهای شاخه منتهی به سه‌راهی حق تقدم دارند."
+    "explanation": "در سه‌راهی بدون تابلو، خودروهای مسیر مستقیم و ممتد بر خودروهای شاخه منتهی به سه‌راهی (فرعی) حق تقدم دارند."
   },
   {
     "id": "row-127",
@@ -13834,11 +13832,11 @@
       "kind": "t_junction",
       "rightCar": true,
       "rightColor": "blue",
-      "rightCarTurn": "right",
+      "rightCarTurn": "left",
       "leftCar": false,
       "playerTurn": "left"
     },
-    "question": "در سه‌راهی هم‌عرض، خودروی آبی از سمت راست (در خیابان ممتد) به راست می‌پیچد (به داخل شاخه عمودی شما) و شما از شاخه عمودی به چپ می‌پیچید. اولویت با کیست؟",
+    "question": "در سه‌راهی هم‌عرض، خودروی آبی از سمت راست (در خیابان ممتد) به چپ می‌پیچد (به داخل شاخه عمودی شما) و شما از شاخه عمودی به چپ می‌پیچید. اولویت با کیست؟",
     "options": [
       "خودروی آبی باید پشت سه‌راهی متوقف شود",
       "با خودروی آبی (هم در مسیر ممتد قرار دارد و هم در سمت راست شماست)",
@@ -22083,7 +22081,7 @@
       "kind": "t_junction",
       "yieldArms": "bottom",
       "bottomType": "ambulance",
-      "playerTurn": "straight",
+      "playerTurn": "right",
       "leftCar": true,
       "leftColor": "red",
       "leftCarTurn": "right",
@@ -30175,7 +30173,7 @@
       "frontCarTurn": "left",
       "rightCar": true,
       "rightColor": "green",
-      "rightCarTurn": "straight",
+      "rightCarTurn": "right",
       "hidePlayerLabel": true
     },
     "question": "در تقاطع بالا حق تقدم را مشخص کنید.",
@@ -32526,7 +32524,7 @@
       "rightCarTurn": "straight",
       "leftCar": true,
       "leftColor": "yellow",
-      "leftCarTurn": "left",
+      "leftCarTurn": "right",
       "hidePlayerLabel": true
     },
     "question": "در تقاطع بالا حق تقدم را مشخص کنید.",
@@ -33061,7 +33059,7 @@
       "leftCar": true,
       "leftType": "bicycle",
       "leftColor": "blue",
-      "leftCarTurn": "left",
+      "leftCarTurn": "right",
       "rightCar": true,
       "rightType": "motorcycle",
       "rightColor": "red",

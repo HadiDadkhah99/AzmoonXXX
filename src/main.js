@@ -918,18 +918,9 @@ function openDriveQuestion(idx) {
             ? 'نمای بالا از تقاطع ریل'
             : 'نمای بالا از تقاطع';
     els.jpLegend?.classList.toggle('hidden', !!q.sceneConfig?.hidePlayerLabel);
-    const useStaticDiagram =
-      q.scenarioType === 'intersection' ||
-      q.scenarioType === 'roundabout' ||
-      (q.scenarioType === 'traffic_light' && q.sceneConfig?.arrowRight != null);
     els.junctionPreviewCard.classList.remove('hidden');
-    if (useStaticDiagram) {
-      els.junctionPreviewCanvas.dataset.mode = 'diagram';
-      renderQuestionDiagram(els.junctionPreviewCanvas, q);
-    } else {
-      els.junctionPreviewCanvas.dataset.mode = 'live';
-      world.renderJunctionPreview(els.junctionPreviewCanvas, 0);
-    }
+    els.junctionPreviewCanvas.dataset.mode = 'live';
+    world.renderJunctionPreview(els.junctionPreviewCanvas, 0);
   } else {
     els.junctionPreviewCard.classList.add('hidden');
   }

@@ -502,12 +502,27 @@ export function renderQuestionDiagram(canvas, q) {
   // علائم کنترل ترافیک بازوها (ایست، رعایت حق تقدم، خیابان اصلی)
   drawArmSigns(ctx, cx, cy, roadV, roadH, cfg);
 
+  const safeRightTurn =
+    isTJunction && cfg.rightCarTurn === 'right'
+      ? 'left'
+      : isTJunctionEast && (!cfg.rightCarTurn || cfg.rightCarTurn === 'straight')
+        ? 'right'
+        : cfg.rightCarTurn || 'straight';
+  const safeLeftTurn = isTJunction && cfg.leftCarTurn === 'left' ? 'right' : cfg.leftCarTurn || 'straight';
+  const safeFrontTurn = isTJunctionEast && cfg.frontCarTurn === 'right' ? 'left' : cfg.frontCarTurn || 'straight';
+  const safePlayerTurn =
+    isTJunction && (!cfg.playerTurn || cfg.playerTurn === 'straight')
+      ? 'right'
+      : isTJunctionEast && cfg.playerTurn === 'left'
+        ? 'straight'
+        : cfg.playerTurn || 'straight';
+
   // خودروی سمت راست
   if (cfg.rightCar) {
     drawTopDownVehicle(ctx, cx + roadV / 2 + 34, cy - 13, -Math.PI / 2, {
       color: resolveVehicleColor(cfg.rightColor, cfg.rightType),
       type: cfg.rightType || 'car',
-      turn: cfg.rightCarTurn || 'straight',
+      turn: safeRightTurn,
     });
   }
 
@@ -516,7 +531,7 @@ export function renderQuestionDiagram(canvas, q) {
     drawTopDownVehicle(ctx, cx - roadV / 2 - 34, cy + 13, Math.PI / 2, {
       color: resolveVehicleColor(cfg.leftColor, cfg.leftType),
       type: cfg.leftType || 'car',
-      turn: cfg.leftCarTurn || 'straight',
+      turn: safeLeftTurn,
     });
   }
 
@@ -525,7 +540,7 @@ export function renderQuestionDiagram(canvas, q) {
     drawTopDownVehicle(ctx, cx - 13, cy - roadH / 2 - 34, Math.PI, {
       color: resolveVehicleColor(cfg.frontColor, cfg.frontType),
       type: cfg.frontType || 'car',
-      turn: cfg.frontCarTurn || 'straight',
+      turn: safeFrontTurn,
     });
   }
 
@@ -539,7 +554,7 @@ export function renderQuestionDiagram(canvas, q) {
     color: bottomCol,
     type: cfg.bottomType || 'car',
     isPlayer: showPlayerBadge,
-    turn: cfg.playerTurn || 'straight',
+    turn: safePlayerTurn,
     label: showPlayerBadge ? 'شما' : '',
   });
 

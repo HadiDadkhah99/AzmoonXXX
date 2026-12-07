@@ -612,7 +612,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-08',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 't_junction', rightCar: true, crossCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
+    sceneConfig: { kind: 't_junction', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'right' },
     question: 'در سه‌راهی (تقاطع T شکل) بدون تابلو، شما در انتهای مسیر عمودی هستید و قصد گردش به راست دارید و خودروی قرمز در جاده مستقیم می‌آید. حق تقدم با کیست؟',
     options: [
       'شما چون قصد گردش به راست دارید',
@@ -1881,7 +1881,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-20',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 't_junction', rightCar: true, crossCar: true, rightType: 'motorcycle', rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'left', motorcycle: true },
+    sceneConfig: { kind: 't_junction', rightCar: true, rightType: 'motorcycle', rightColor: 'red', rightCarTurn: 'straight', playerTurn: 'left', motorcycle: true },
     question: 'در این سه‌راهی بدون چراغ، شما از شاخه فرعی قصد گردش به چپ و ورود به خیابان ممتد را دارید و موتورسیکلت قرمز از سمت راست در مسیر مستقیم می‌آید. حق تقدم با کیست؟',
     options: [
       'خودروی شما چون بزرگ‌تر است',

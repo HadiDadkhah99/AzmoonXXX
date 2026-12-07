@@ -1589,9 +1589,17 @@ export class DrivingWorld {
       const hasLeft = !cfg.tram && !isTJunctionEast && !!cfg.leftCar;
       const hasFront = !cfg.tram && !isTJunction && !!cfg.frontCar;
 
-      const rightTurn = cfg.rightCarTurn || 'straight';
-      const leftTurn = cfg.leftCarTurn || 'straight';
-      const frontTurn = cfg.frontCarTurn || 'straight';
+      const rightTurnRaw = cfg.rightCarTurn || 'straight';
+      const leftTurnRaw = cfg.leftCarTurn || 'straight';
+      const frontTurnRaw = cfg.frontCarTurn || 'straight';
+      const rightTurn =
+        isTJunction && rightTurnRaw === 'right'
+          ? 'left'
+          : isTJunctionEast && rightTurnRaw === 'straight'
+            ? 'right'
+            : rightTurnRaw;
+      const leftTurn = isTJunction && leftTurnRaw === 'left' ? 'right' : leftTurnRaw;
+      const frontTurn = isTJunctionEast && frontTurnRaw === 'right' ? 'left' : frontTurnRaw;
 
       const isEmergType = (t) => t === 'police' || t === 'ambulance' || t === 'fire';
       const hasExplicitEmergency =
