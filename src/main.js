@@ -166,6 +166,7 @@ const els = {
   btnMute: document.getElementById('btn-mute'),
   junctionPreviewCard: document.getElementById('junction-preview-card'),
   jpTitle: document.getElementById('jp-title'),
+  jpLegend: document.getElementById('jp-legend'),
   junctionPreviewCanvas: document.getElementById('junction-preview-canvas'),
   drivingBar: document.getElementById('driving-bar'),
   drivingStatusText: document.getElementById('driving-status-text'),
@@ -301,7 +302,10 @@ const world = new DrivingWorld(els.canvasContainer, {
     sfx.playBrake();
   },
   onFrameUpdate: (elapsed) => {
-    if (!els.junctionPreviewCard.classList.contains('hidden')) {
+    if (
+      !els.junctionPreviewCard.classList.contains('hidden') &&
+      els.junctionPreviewCanvas.dataset.mode === 'live'
+    ) {
       world.renderJunctionPreview(els.junctionPreviewCanvas, elapsed);
     }
   },
@@ -660,7 +664,7 @@ function startSession({ mode = 'official', categoryFilter = 'all', count = 10, d
   state.lastConfig = { mode, categoryFilter, count, delivery, title };
   state.mode = mode;
   state.categoryFilter = categoryFilter;
-  state.deck = generateExamDeck(mode, categoryFilter, count);
+  state.deck = generateExamDeck(mode, categoryFilter, count, delivery);
   state.currentIndex = 0;
   state.correctCount = 0;
   state.wrongCount = 0;
@@ -913,8 +917,19 @@ function openDriveQuestion(idx) {
           : q.sceneConfig?.tram
             ? 'نمای بالا از تقاطع ریل'
             : 'نمای بالا از تقاطع';
+    els.jpLegend?.classList.toggle('hidden', !!q.sceneConfig?.hidePlayerLabel);
+    const useStaticDiagram =
+      q.scenarioType === 'intersection' ||
+      q.scenarioType === 'roundabout' ||
+      (q.scenarioType === 'traffic_light' && q.sceneConfig?.arrowRight != null);
     els.junctionPreviewCard.classList.remove('hidden');
-    world.renderJunctionPreview(els.junctionPreviewCanvas, 0);
+    if (useStaticDiagram) {
+      els.junctionPreviewCanvas.dataset.mode = 'diagram';
+      renderQuestionDiagram(els.junctionPreviewCanvas, q);
+    } else {
+      els.junctionPreviewCanvas.dataset.mode = 'live';
+      world.renderJunctionPreview(els.junctionPreviewCanvas, 0);
+    }
   } else {
     els.junctionPreviewCard.classList.add('hidden');
   }
@@ -951,6 +966,9 @@ function handleDriveAnswer(selectedIdx) {
 
   const q = state.deck[state.currentIndex];
   const isCorrect = selectedIdx === q.correctIndex;
+  if (!els.junctionPreviewCard.classList.contains('hidden')) {
+    els.junctionPreviewCanvas.dataset.mode = 'live';
+  }
 
   if (isCorrect) {
     state.correctCount += 1;

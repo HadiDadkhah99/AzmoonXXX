@@ -4772,12 +4772,17 @@ function shuffleArray(arr) {
  * - حالت official: ۳۰ سوال استاندارد (ترکیب متوازن از تابلوها، حق تقدم، چراغ، سرعت، سبقت و فنی)
  * - حالت practice: ۱۰ سوال سریع از موضوع انتخابی یا همه موضوعات
  */
-export function generateExamDeck(mode = 'official', categoryFilter = 'all', count = 10) {
+export function generateExamDeck(mode = 'official', categoryFilter = 'all', count = 10, delivery = 'sheet') {
+  const sourcePool =
+    delivery === 'drive'
+      ? QUESTIONS_DB.filter((q) => !q.sceneConfig?.hidePlayerLabel)
+      : QUESTIONS_DB;
+
   if (mode === 'practice') {
     const pool =
       categoryFilter === 'all'
-        ? QUESTIONS_DB
-        : QUESTIONS_DB.filter((q) => q.category === categoryFilter);
+        ? sourcePool
+        : sourcePool.filter((q) => q.category === categoryFilter);
     const limit = Math.max(1, Math.min(count || 10, pool.length));
     return shuffleArray(pool).slice(0, limit);
   }
@@ -4794,7 +4799,7 @@ export function generateExamDeck(mode = 'official', categoryFilter = 'all', coun
 
   let selected = [];
   for (const [cat, quotaCount] of Object.entries(quotas)) {
-    const catPool = shuffleArray(QUESTIONS_DB.filter((q) => q.category === cat));
+    const catPool = shuffleArray(sourcePool.filter((q) => q.category === cat));
     selected.push(...catPool.slice(0, quotaCount));
   }
 

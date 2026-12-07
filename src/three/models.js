@@ -346,6 +346,69 @@ const CAR_SPECS = {
     bumperColor: 'dark',
     alloyType: 'hubcap',
   },
+  truck: {
+    length: 5.9,
+    width: 2.08,
+    chassisY: 0.78,
+    cabinY: 1.62,
+    cabinZ: -1.75,
+    roofY: 2.15,
+    roofLen: 1.25,
+    roofW: 1.88,
+    wheelR: 0.45,
+    wheelX: 0.96,
+    wheelZ: 1.85,
+    frontZ: -2.96,
+    rearZ: 2.96,
+    chassisPts: [
+      [-2.92, 0.34],
+      [2.92, 0.34],
+      [2.96, 0.92],
+      [2.88, 1.22],
+      [1.08, 1.22],
+      [1.02, 0.88],
+      [-2.92, 0.88],
+    ],
+    cabinPts: [
+      [-0.65, 0],
+      [0.68, 0],
+      [0.54, 0.88],
+      [-0.62, 0.88],
+    ],
+    cabinDepth: 1.86,
+    bumperColor: 'dark',
+    alloyType: 'hubcap',
+  },
+  bus: {
+    length: 6.7,
+    width: 2.12,
+    chassisY: 0.72,
+    cabinY: 1.72,
+    cabinZ: 0.0,
+    roofY: 2.38,
+    roofLen: 6.3,
+    roofW: 1.94,
+    wheelR: 0.46,
+    wheelX: 0.98,
+    wheelZ: 2.1,
+    frontZ: -3.36,
+    rearZ: 3.36,
+    chassisPts: [
+      [-3.32, 0.3],
+      [3.32, 0.3],
+      [3.36, 1.18],
+      [-3.32, 1.18],
+    ],
+    cabinPts: [
+      [-3.18, 0],
+      [3.24, 0],
+      [3.12, 1.15],
+      [-3.14, 1.15],
+    ],
+    cabinDepth: 1.98,
+    bumperColor: 'dark',
+    alloyType: 'hubcap',
+  },
 };
 
 function createWheelMesh(radius, width, alloyType, isSoftwareGl) {
@@ -589,6 +652,28 @@ export function createCarModel({
       const rackBar = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.048, 0.05), sharedMaterials.matteBlack);
       rackBar.position.set(0, gy, 0.07);
       bodyPivot.add(rackBar);
+    });
+  } else if (resolvedModel === 'truck') {
+    const cargoMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf1f5f9,
+      roughness: 0.35,
+      metalness: 0.12,
+    });
+    const cargoBox = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.42, 3.72), cargoMat);
+    cargoBox.position.set(0, 1.64, 1.02);
+    cargoBox.castShadow = !isSoftwareGl;
+    cargoBox.receiveShadow = !isSoftwareGl;
+    const cabBackWall = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.92, 0.14), bodyMat);
+    cabBackWall.position.set(0, 1.62, -1.06);
+    bodyPivot.add(cargoBox, cabBackWall);
+  } else if (resolvedModel === 'bus') {
+    [-spec.width / 2 - 0.01, spec.width / 2 + 0.01].forEach((sx) => {
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 0.22, 6.2),
+        sharedMaterials.chrome,
+      );
+      stripe.position.set(sx, 1.12, 0);
+      bodyPivot.add(stripe);
     });
   }
 

@@ -1669,14 +1669,17 @@ export class DrivingWorld {
             turnSignal: turnSig,
           });
         }
+        const isHeavy = type === 'truck' || type === 'bus';
         const isNissanTraffic =
           !isEmerg &&
           !isTaxi &&
+          !isHeavy &&
           !namedColor &&
           (fallbackColor === 0x2563eb || fallbackColor === 0x0284c7);
         return createCarModel({
           color: isNissanTraffic ? 0x1d4ed8 : col,
-          carModel: isNissanTraffic ? 'nissan_blue' : null,
+          carModel:
+            type === 'truck' ? 'truck' : type === 'bus' ? 'bus' : isNissanTraffic ? 'nissan_blue' : null,
           isTaxi,
           isEmergency: isEmerg,
           emergencyType: isEmerg ? (type === 'fire' ? 'ambulance' : type) : null,
@@ -1933,6 +1936,7 @@ export class DrivingWorld {
         }
         return createCarModel({
           color: col,
+          carModel: type === 'truck' ? 'truck' : type === 'bus' ? 'bus' : null,
           isTaxi,
           isSoftwareGl: this.isSoftwareGl,
           turnSignal,
@@ -4194,8 +4198,10 @@ export class DrivingWorld {
     }
 
     const isPickup = userData?.carModel === 'nissan_blue' && !userData?.isEmergency && !userData?.isTaxi;
-    const w = (isPickup ? 1.98 : 1.9) * scale;
-    const h = (isPickup ? 4.74 : 4.3) * scale;
+    const isTruck = userData?.carModel === 'truck';
+    const isBus = userData?.carModel === 'bus';
+    const w = (isBus ? 2.15 : isTruck ? 2.1 : isPickup ? 1.98 : 1.9) * scale;
+    const h = (isBus ? 6.7 : isTruck ? 5.9 : isPickup ? 4.74 : 4.3) * scale;
     const hexColor = `#${((userData?.bodyColor ?? 0xe2e8f0) >>> 0).toString(16).padStart(6, '0')}`;
     const steer2d = -(userData?.steerAngle || 0);
 
@@ -4284,6 +4290,21 @@ export class DrivingWorld {
       ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = Math.max(1.8, 0.07 * scale);
       ctx.strokeRect(-w * 0.42, h * 0.01, w * 0.84, h * 0.45);
+    } else if (isTruck) {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      traceRoundedRect(ctx, -w * 0.4, -h * 0.43, w * 0.8, h * 0.2, 3);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-w * 0.45, -h * 0.12, w * 0.9, h * 0.58);
+      ctx.strokeRect(-w * 0.45, -h * 0.12, w * 0.9, h * 0.58);
+    } else if (isBus) {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-w * 0.42, -h * 0.45, w * 0.84, h * 0.1);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(-w * 0.36, -h * 0.28, w * 0.72, h * 0.68);
     } else {
       // نوار پلیس یا آمبولانس
       if (userData?.emergencyType === 'police') {
