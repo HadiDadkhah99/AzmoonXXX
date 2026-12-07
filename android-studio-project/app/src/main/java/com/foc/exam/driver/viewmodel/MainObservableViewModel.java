@@ -211,6 +211,15 @@ public class MainObservableViewModel extends BaseObservable {
                 R.string.cat_lights_pedestrians_desc
         };
 
+        int[] iconRes = {
+                R.drawable.ic_cat_signs,
+                R.drawable.ic_cat_right_of_way,
+                R.drawable.ic_cat_technical_safety,
+                R.drawable.ic_cat_speed_highway,
+                R.drawable.ic_cat_overtaking_parking,
+                R.drawable.ic_cat_lights_pedestrians
+        };
+
         boolean locked = !subscriptionManager.hasFullAccess();
         for (int i = 0; i < keys.length; i++) {
             String key = keys[i];
@@ -232,7 +241,8 @@ public class MainObservableViewModel extends BaseObservable {
                     passedBest,
                     best != null,
                     quickBtn,
-                    locked
+                    locked,
+                    iconRes[i]
             ));
         }
         return items;

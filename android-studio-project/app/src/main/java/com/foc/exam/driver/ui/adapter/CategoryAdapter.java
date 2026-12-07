@@ -49,6 +49,9 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.VH> {
         CategoryItem item = items.get(position);
         holder.binding.setItem(item);
         holder.binding.executePendingBindings();
+        if (item.getIconResId() != 0) {
+            holder.binding.ivCategoryIcon.setImageResource(item.getIconResId());
+        }
         holder.binding.btnQuickTest.setOnClickListener(v -> {
             if (listener != null) listener.onQuickTest(item);
         });

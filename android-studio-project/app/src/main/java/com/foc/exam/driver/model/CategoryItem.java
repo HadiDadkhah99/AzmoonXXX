@@ -1,5 +1,6 @@
 package com.foc.exam.driver.model;
 
+import androidx.annotation.DrawableRes;
 import androidx.databinding.BaseObservable;
 import androidx.databinding.Bindable;
 
@@ -15,6 +16,8 @@ public class CategoryItem extends BaseObservable {
     private boolean hasBest;
     private String quickButtonText;
     private boolean locked;
+    @DrawableRes
+    private int iconResId;
 
     public CategoryItem(
             String key,
@@ -25,7 +28,8 @@ public class CategoryItem extends BaseObservable {
             boolean passedBest,
             boolean hasBest,
             String quickButtonText,
-            boolean locked
+            boolean locked,
+            @DrawableRes int iconResId
     ) {
         this.key = key;
         this.title = title;
@@ -36,6 +40,7 @@ public class CategoryItem extends BaseObservable {
         this.hasBest = hasBest;
         this.quickButtonText = quickButtonText;
         this.locked = locked;
+        this.iconResId = iconResId;
     }
 
     @Bindable
@@ -91,5 +96,11 @@ public class CategoryItem extends BaseObservable {
     @Bindable
     public boolean isLocked() {
         return locked;
+    }
+
+    @Bindable
+    @DrawableRes
+    public int getIconResId() {
+        return iconResId;
     }
 }
