@@ -85,14 +85,23 @@ function resolveNamedColor(name, fallbackHex) {
   return NAMED_VEHICLE_COLORS[name] ?? fallbackHex;
 }
 
-function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerExitTurn, pullOverNeeded) {
+function getIntersectionExitArm(arm, turn) {
+  if (arm === 'right') {
+    return turn === 'right' ? 'north' : turn === 'left' ? 'south' : 'west';
+  }
+  if (arm === 'left') {
+    return turn === 'right' ? 'south' : turn === 'left' ? 'north' : 'east';
+  }
+  return turn === 'right' ? 'west' : turn === 'left' ? 'east' : 'south';
+}
+
+function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerExitTurn, pullOverNeeded, parkSlot = 0) {
   const pts = [];
   const shoulderOff = ROAD_WIDTH / 2 - 0.85;
   const arcSteps = 12;
 
-  let exitArm = 'west';
+  const exitArm = getIntersectionExitArm(arm, turn);
   if (arm === 'right') {
-    exitArm = turn === 'right' ? 'north' : turn === 'left' ? 'south' : 'west';
     if (turn === 'straight') {
       pts.push({ x: -halfBox - 1.5, z: scenarioLocalZ - LANE_RIGHT_X, turnSignal: null });
     } else if (turn === 'right') {
@@ -115,7 +124,6 @@ function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerEx
       pts.push({ x: -LANE_RIGHT_X, z: scenarioLocalZ + halfBox + 1.5, turnSignal: null });
     }
   } else if (arm === 'left') {
-    exitArm = turn === 'right' ? 'south' : turn === 'left' ? 'north' : 'east';
     if (turn === 'straight') {
       pts.push({ x: halfBox + 1.5, z: scenarioLocalZ + LANE_RIGHT_X, turnSignal: null });
     } else if (turn === 'right') {
@@ -138,7 +146,6 @@ function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerEx
       pts.push({ x: LANE_RIGHT_X, z: scenarioLocalZ - halfBox - 1.5, turnSignal: null });
     }
   } else if (arm === 'front') {
-    exitArm = turn === 'right' ? 'west' : turn === 'left' ? 'east' : 'south';
     if (turn === 'straight') {
       pts.push({ x: -LANE_RIGHT_X, z: scenarioLocalZ + halfBox + 1.5, turnSignal: null });
     } else if (turn === 'right') {
@@ -166,11 +173,13 @@ function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerEx
     playerExitTurn === 'right' ? 'east' : playerExitTurn === 'left' ? 'west' : 'north';
   const sameExitAsPlayer = pullOverNeeded && exitArm === playerTargetArm;
 
-  // حرکت کاملاً رو به جلو و منحنی نرم به سمت حاشیه راست جاده (بدون بازگشت به عقب)
-  const dStart = sameExitAsPlayer ? halfBox + 2.8 : halfBox + 6.0;
-  const dEnd = sameExitAsPlayer ? halfBox + 16.5 : halfBox + 19.5;
-  const dPark = sameExitAsPlayer ? halfBox + 20.5 : halfBox + 23.0;
-  const pullSteps = sameExitAsPlayer ? 6 : 5;
+  // صف‌بندی پارک در حاشیه خروجی: اولین خودرو جلوتر و خودروهای بعدی پشت سر هم با فاصله ایمن می‌ایستند
+  const slotOffsets = [24.8, 17.0, 9.4];
+  const parkOffset = slotOffsets[Math.min(parkSlot, slotOffsets.length - 1)];
+  const dPark = halfBox + parkOffset;
+  const dEnd = Math.max(halfBox + 4.4, dPark - 3.2);
+  const dStart = Math.min(dEnd - 2.2, Math.max(halfBox + 2.2, dEnd - (sameExitAsPlayer ? 12.5 : 11.5)));
+  const pullSteps = Math.max(4, parkSlot === 0 ? 6 : 5);
 
   for (let s = 1; s <= pullSteps; s++) {
     const t = s / pullSteps;
@@ -201,26 +210,32 @@ function buildIntersectionActorPath(arm, turn, scenarioLocalZ, halfBox, playerEx
   return pts;
 }
 
-function buildRoundaboutEntryPath(arm, turn, rbZ, plazaR, armLen) {
+function getRoundaboutEntryExitArm(arm, turn) {
+  if (arm === 'west') {
+    return turn === 'right' ? 'south' : turn === 'left' ? 'north' : 'east';
+  }
+  if (arm === 'north') {
+    return turn === 'right' ? 'west' : turn === 'left' ? 'east' : 'south';
+  }
+  return turn === 'right' ? 'north' : turn === 'left' ? 'south' : 'west';
+}
+
+function buildRoundaboutEntryPath(arm, turn, rbZ, plazaR, armLen, parkDist = armLen + 11.5) {
   const pts = [];
   const r = 12.25;
   const shoulderOff = ROAD_WIDTH / 2 - 0.98;
-  const parkDist = armLen + 11.5;
 
   let startTheta = Math.PI - 0.22;
-  let exitArm = 'east';
+  const exitArm = getRoundaboutEntryExitArm(arm, turn);
   if (arm === 'west') {
     pts.push({ x: -plazaR - 2.0, z: rbZ + LANE_RIGHT_X, turnSignal: turn === 'right' ? 'right' : 'left' });
     startTheta = Math.PI - 0.22;
-    exitArm = turn === 'right' ? 'south' : turn === 'left' ? 'north' : 'east';
   } else if (arm === 'north') {
     pts.push({ x: -LANE_RIGHT_X, z: rbZ - plazaR - 2.0, turnSignal: turn === 'right' ? 'right' : 'left' });
     startTheta = -Math.PI / 2 - 0.22;
-    exitArm = turn === 'right' ? 'west' : turn === 'left' ? 'east' : 'south';
   } else {
     pts.push({ x: plazaR + 2.0, z: rbZ - LANE_RIGHT_X, turnSignal: turn === 'right' ? 'right' : 'left' });
     startTheta = -0.22;
-    exitArm = turn === 'right' ? 'north' : turn === 'left' ? 'south' : 'west';
   }
 
   const sweep = turn === 'right' ? Math.PI * 0.36 : turn === 'left' ? Math.PI * 1.36 : Math.PI * 0.86;
@@ -235,17 +250,18 @@ function buildRoundaboutEntryPath(arm, turn, rbZ, plazaR, armLen) {
     });
   }
 
+  const midDist = Math.min(parkDist - 2.4, plazaR + 4.0);
   if (exitArm === 'south') {
-    pts.push({ x: -LANE_RIGHT_X, z: rbZ + plazaR + 2.5, turnSignal: 'right' });
+    pts.push({ x: -LANE_RIGHT_X, z: rbZ + midDist, turnSignal: 'right' });
     pts.push({ x: -shoulderOff, z: rbZ + parkDist, turnSignal: 'right', park: true });
   } else if (exitArm === 'east') {
-    pts.push({ x: plazaR + 2.5, z: rbZ + LANE_RIGHT_X, turnSignal: 'right' });
+    pts.push({ x: midDist, z: rbZ + LANE_RIGHT_X, turnSignal: 'right' });
     pts.push({ x: parkDist, z: rbZ + shoulderOff, turnSignal: 'right', park: true });
   } else if (exitArm === 'north') {
-    pts.push({ x: LANE_RIGHT_X, z: rbZ - plazaR - 2.5, turnSignal: 'right' });
+    pts.push({ x: LANE_RIGHT_X, z: rbZ - midDist, turnSignal: 'right' });
     pts.push({ x: shoulderOff, z: rbZ - parkDist, turnSignal: 'right', park: true });
   } else {
-    pts.push({ x: -plazaR - 2.5, z: rbZ - LANE_RIGHT_X, turnSignal: 'right' });
+    pts.push({ x: -midDist, z: rbZ - LANE_RIGHT_X, turnSignal: 'right' });
     pts.push({ x: -parkDist, z: rbZ - shoulderOff, turnSignal: 'right', park: true });
   }
 
@@ -1641,10 +1657,19 @@ export class DrivingWorld {
         cfg.frontType ||
         (cfg.motorcycle && hasFront ? 'motorcycle' : 'car');
 
+      const isArmMain = (armKey, defaultMain) => {
+        if (priorityList.includes(armKey)) return true;
+        if (yieldList.includes(armKey) || stopList.includes(armKey)) return false;
+        return defaultMain;
+      };
+
       const participants = [
         {
           id: 'player',
-          isMain: isTJunction ? false : isMainVsSide ? !cfg.yieldForPlayer : true,
+          isMain: isArmMain(
+            'bottom',
+            isTJunction ? false : isTJunctionEast ? true : isMainVsSide ? !cfg.yieldForPlayer : true,
+          ),
           isEmergency: isEmergType(cfg.bottomType),
           turn: exitTurn,
         },
@@ -1652,7 +1677,10 @@ export class DrivingWorld {
       if (hasRight) {
         participants.push({
           id: 'right',
-          isMain: isTJunction ? true : isMainVsSide ? !!cfg.yieldForPlayer : true,
+          isMain: isArmMain(
+            'right',
+            isTJunction ? true : isTJunctionEast ? false : isMainVsSide ? !!cfg.yieldForPlayer : true,
+          ),
           isEmergency: isEmergType(rightType),
           turn: rightTurn,
         });
@@ -1660,7 +1688,7 @@ export class DrivingWorld {
       if (hasLeft) {
         participants.push({
           id: 'left',
-          isMain: isTJunction ? true : isMainVsSide ? !!cfg.yieldForPlayer : true,
+          isMain: isArmMain('left', isTJunction ? true : isMainVsSide ? !!cfg.yieldForPlayer : true),
           isEmergency: isEmergType(leftType),
           turn: leftTurn,
         });
@@ -1668,7 +1696,7 @@ export class DrivingWorld {
       if (hasFront) {
         participants.push({
           id: 'front',
-          isMain: isMainVsSide ? !cfg.yieldForPlayer : true,
+          isMain: isArmMain('top', isTJunctionEast ? true : isMainVsSide ? !cfg.yieldForPlayer : true),
           isEmergency: isEmergType(frontType),
           turn: frontTurn,
         });
@@ -1677,6 +1705,20 @@ export class DrivingWorld {
       const waves = computeIntersectionWaves(participants);
       const playerWave = cfg.tram ? 1 : (waves.get('player') ?? 0);
       let hasPriorityTraffic = false;
+
+      // تعیین جایگاه پارک ترتیبی در هر خروجی بر اساس موج عبور تا دو خودرو روی هم پارک نشوند
+      const npcExitItems = [];
+      if (hasRight) npcExitItems.push({ arm: 'right', w: waves.get('right') ?? 0, exitArm: getIntersectionExitArm('right', rightTurn) });
+      if (hasLeft) npcExitItems.push({ arm: 'left', w: waves.get('left') ?? 0, exitArm: getIntersectionExitArm('left', leftTurn) });
+      if (hasFront) npcExitItems.push({ arm: 'front', w: waves.get('front') ?? 0, exitArm: getIntersectionExitArm('front', frontTurn) });
+      npcExitItems.sort((a, b) => a.w - b.w);
+      const exitSlotCounts = {};
+      const parkSlotByArm = {};
+      for (const item of npcExitItems) {
+        const slot = exitSlotCounts[item.exitArm] || 0;
+        exitSlotCounts[item.exitArm] = slot + 1;
+        parkSlotByArm[item.arm] = slot;
+      }
 
       const createSpecVehicle = (type, namedColor, turnSig, fallbackColor) => {
         const isEmerg = isEmergType(type);
@@ -1754,6 +1796,7 @@ export class DrivingWorld {
           halfBox,
           exitTurn,
           beforePlayer,
+          parkSlotByArm.right ?? 0,
         );
         this.trafficActors.push({
           mesh: rCar,
@@ -1793,6 +1836,7 @@ export class DrivingWorld {
           halfBox,
           exitTurn,
           beforePlayer,
+          parkSlotByArm.left ?? 0,
         );
         this.trafficActors.push({
           mesh: lCar,
@@ -1832,6 +1876,7 @@ export class DrivingWorld {
           halfBox,
           exitTurn,
           beforePlayer,
+          parkSlotByArm.front ?? 0,
         );
         this.trafficActors.push({
           mesh: fCar,
@@ -2027,8 +2072,18 @@ export class DrivingWorld {
         });
       };
 
+      const rbExitSlots = {};
+      const rbParkDists = [37.0, 29.2, 21.8];
+      const allocRbParkDist = (arm) => {
+        const s = rbExitSlots[arm] || 0;
+        rbExitSlots[arm] = s + 1;
+        return rbParkDists[Math.min(s, rbParkDists.length - 1)];
+      };
+
       const hasCirc = !!cfg.circulatingCar;
       if (hasCirc) {
+        const circExit = cfg.circulatingExitArm || 'north';
+        const circDist = allocRbParkDist(circExit);
         addOrbitVehicle({
           colorName: cfg.circulatingColor,
           fallbackColor: rbColors[0],
@@ -2036,8 +2091,8 @@ export class DrivingWorld {
           startAngle: 2.95,
           waitAngle: 2.22,
           orbitRadius: cfg.circulatingLane === 'outer' ? 12.25 : 7.85,
-          exitArm: cfg.circulatingExitArm || 'north',
-          exitParkOffset: 14.5,
+          exitArm: circExit,
+          exitParkOffset: circDist - plazaR,
           isSecondary: false,
         });
       }
@@ -2046,6 +2101,7 @@ export class DrivingWorld {
         const secArm =
           cfg.secondCirculatingExitArm ||
           (exitTurn !== 'left' ? 'west' : exitTurn !== 'right' ? 'east' : 'north');
+        const secDist = allocRbParkDist(secArm);
         addOrbitVehicle({
           colorName: cfg.secondCirculatingColor,
           fallbackColor: rbColors[1],
@@ -2054,7 +2110,7 @@ export class DrivingWorld {
           waitAngle: secArm === 'west' ? -0.78 : secArm === 'east' ? 3.68 : 3.78,
           orbitRadius: secArm === 'north' ? 7.85 : 12.25,
           exitArm: secArm,
-          exitParkOffset: secArm === 'north' ? 21.5 : 14.5,
+          exitParkOffset: secDist - plazaR,
           isSecondary: true,
         });
       }
@@ -2062,6 +2118,8 @@ export class DrivingWorld {
       if (cfg.waitingArmCar) {
         const wArm = cfg.waitingArm || 'west';
         const wTurn = cfg.waitingArmTurn || 'straight';
+        const wExitArm = getRoundaboutEntryExitArm(wArm, wTurn);
+        const wParkDist = allocRbParkDist(wExitArm);
         const wVeh = makeRbVehicle(
           cfg.waitingArmType || 'car',
           cfg.waitingArmColor,
@@ -2080,7 +2138,7 @@ export class DrivingWorld {
         }
         wVeh.userData?.setBraking?.(true);
         segGroup.add(wVeh);
-        const curvePts = buildRoundaboutEntryPath(wArm, wTurn, rbZ, plazaR, armLen);
+        const curvePts = buildRoundaboutEntryPath(wArm, wTurn, rbZ, plazaR, armLen, wParkDist);
         this.animatedProps.push({
           type: 'roundaboutEntry',
           mesh: wVeh,
