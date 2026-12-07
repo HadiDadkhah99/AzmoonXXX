@@ -13920,6 +13920,7 @@
       "circulatingCar": true,
       "circulatingColor": "red",
       "circulatingLane": "outer",
+      "circulatingExitArm": "south",
       "waitingArmCar": true,
       "waitingArm": "east",
       "waitingArmColor": "yellow",

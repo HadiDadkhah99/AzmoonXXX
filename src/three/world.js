@@ -868,18 +868,14 @@ export class DrivingWorld {
   }
 
   _chooseTurn(curHeading, requestedTurn) {
+    if (requestedTurn === 'left' || requestedTurn === 'right' || requestedTurn === 'straight') {
+      return requestedTurn;
+    }
     const eps = 0.1;
-    if (Math.abs(curHeading) < eps) {
-      if (requestedTurn === 'left' || requestedTurn === 'right' || requestedTurn === 'straight') {
-        return requestedTurn;
-      }
-      const choices = ['straight', 'left', 'right'];
-      return choices[Math.floor(Math.random() * choices.length)];
-    }
-    if (curHeading > eps) {
-      return requestedTurn === 'straight' ? 'straight' : 'right';
-    }
-    return requestedTurn === 'straight' ? 'straight' : 'left';
+    if (curHeading > eps) return 'right';
+    if (curHeading < -eps) return 'left';
+    const choices = ['straight', 'left', 'right'];
+    return choices[Math.floor(Math.random() * choices.length)];
   }
 
   loadExamRoute(questionsDeck) {
@@ -1907,23 +1903,26 @@ export class DrivingWorld {
         { type: 'sign', obj: rbSign, signKey: 'roundabout_sign', shape: 'circle' },
       );
 
-      // جاده‌های خروجی از انتهای بازوهای میدان
+      // باز کردن هر سه خروجی میدان (اول/راست، دوم/مستقیم، سوم/چپ) تا هیچ خروجی بن‌بست نباشد
       const exitLen = 23.0;
       this._addRoadSlice(segGroup, rbZ - armLen, exitLen, 'dashed', 2, 'urban');
+
+      const rExit = new THREE.Group();
+      rExit.position.set(armLen, 0, rbZ);
+      rExit.rotation.y = -Math.PI / 2;
+      this._addRoadSlice(rExit, 0, exitLen, 'dashed', 2, 'urban');
+      segGroup.add(rExit);
+
+      const lExit = new THREE.Group();
+      lExit.position.set(-armLen, 0, rbZ);
+      lExit.rotation.y = Math.PI / 2;
+      this._addRoadSlice(lExit, 0, exitLen, 'dashed', 2, 'urban');
+      segGroup.add(lExit);
+
       if (exitTurn === 'right') {
-        const rExit = new THREE.Group();
-        rExit.position.set(armLen, 0, rbZ);
-        rExit.rotation.y = -Math.PI / 2;
-        this._addRoadSlice(rExit, 0, exitLen, 'dashed', 2, 'urban');
-        segGroup.add(rExit);
         nextHeading = h - Math.PI / 2;
         nextCursorLocal = { lx: armLen + exitLen, lz: rbZ };
       } else if (exitTurn === 'left') {
-        const lExit = new THREE.Group();
-        lExit.position.set(-armLen, 0, rbZ);
-        lExit.rotation.y = Math.PI / 2;
-        this._addRoadSlice(lExit, 0, exitLen, 'dashed', 2, 'urban');
-        segGroup.add(lExit);
         nextHeading = h + Math.PI / 2;
         nextCursorLocal = { lx: -armLen - exitLen, lz: rbZ };
       } else {
@@ -1963,7 +1962,8 @@ export class DrivingWorld {
         exitParkOffset = 14.5,
         isSecondary = false,
       }) => {
-        const veh = makeRbVehicle(vehicleType, colorName, fallbackColor, 'left');
+        const initialSig = exitArm === 'south' ? 'right' : 'left';
+        const veh = makeRbVehicle(vehicleType, colorName, fallbackColor, initialSig);
         veh.position.set(
           Math.cos(startAngle) * orbitRadius,
           0,
@@ -2061,10 +2061,11 @@ export class DrivingWorld {
         });
       }
 
+      const entrySignal = exitTurn === 'right' ? 'right' : exitTurn === 'left' ? 'left' : null;
       pushWp(LANE_RIGHT_X, -20);
       const triggerWpIdx = pushWp(LANE_RIGHT_X, rbZ + armLen + 0.5, {
         questionTriggerIdx: idx,
-        turnSignal: exitTurn === 'right' ? 'right' : 'left',
+        turnSignal: entrySignal,
       });
 
       const smoothstep = (t) => {
@@ -2074,16 +2075,16 @@ export class DrivingWorld {
 
       // مسیر نرم و اصولی داخل لاین‌های میدان (بدون راه رفتن روی خط‌چین جداکننده!)
       pushWp(LANE_RIGHT_X, rbZ + 14.8, {
-        turnSignal: exitTurn === 'right' ? 'right' : 'left',
+        turnSignal: entrySignal,
         speedScale: 0.68,
       });
 
-      const innerLaneR = 7.85; // مرکز لاین داخلی
-      const outerLaneR = 12.25; // مرکز لاین بیرونی
+      const innerLaneR = 7.85; // مرکز لاین داخلی (نزدیک به جزیره مرکزی)
+      const outerLaneR = 12.25; // مرکز لاین بیرونی (منتهی‌الیه راست)
       const startTheta = 1.37;
 
       if (exitTurn === 'right') {
-        // گردش به راست: تماماً در مرکز لاین بیرونی (۱۲.۲۵ متر)
+        // خروجی اول (گردش به راست): تماماً در خط بیرونی (۱۲.۲۵ متر)
         const endTheta = 0.20;
         const steps = 14;
         for (let s = 1; s <= steps; s++) {
@@ -2097,17 +2098,14 @@ export class DrivingWorld {
         pushWp(15.2, rbZ + LANE_RIGHT_X, { turnSignal: 'right', speedScale: 0.72 });
         pushWp(armLen + exitLen, rbZ + LANE_RIGHT_X, { turnSignal: null });
       } else if (exitTurn === 'straight') {
-        // عبور مستقیم: ورود به مرکز لاین داخلی (۷.۸۵)، گردش هموار و سپس خروج به لاین بیرونی
+        // خروجی دوم (عبور مستقیم): حرکت در خط بیرونی میدان و روشن کردن راهنمای راست پیش از خروج
         const endTheta = -1.37;
         const steps = 22;
         for (let s = 1; s <= steps; s++) {
           const t = s / steps;
           const theta = startTheta + (endTheta - startTheta) * t;
-          let r = innerLaneR;
-          if (t < 0.28) r = THREE.MathUtils.lerp(12.0, innerLaneR, smoothstep(t / 0.28));
-          else if (t > 0.72) r = THREE.MathUtils.lerp(innerLaneR, 12.0, smoothstep((t - 0.72) / 0.28));
-          const sig = t > 0.68 ? 'right' : 'left';
-          pushWp(Math.cos(theta) * r, rbZ + Math.sin(theta) * r, {
+          const sig = t > 0.62 ? 'right' : null;
+          pushWp(Math.cos(theta) * outerLaneR, rbZ + Math.sin(theta) * outerLaneR, {
             turnSignal: sig,
             speedScale: 0.62,
           });
@@ -2115,7 +2113,7 @@ export class DrivingWorld {
         pushWp(LANE_RIGHT_X, rbZ - 15.2, { turnSignal: 'right', speedScale: 0.72 });
         pushWp(LANE_RIGHT_X, rbZ - armLen - exitLen, { turnSignal: null });
       } else {
-        // گردش به چپ: ورود به مرکز لاین داخلی (۷.۸۵) و گردش کامل، سپس خروج با راهنمای راست
+        // خروجی سوم (گردش به چپ / دور زدن): ورود به خط داخلی (۷.۸۵)، تغییر خط ایمن و خروج با راهنمای راست
         const endTheta = -Math.PI + 0.20;
         const steps = 30;
         for (let s = 1; s <= steps; s++) {

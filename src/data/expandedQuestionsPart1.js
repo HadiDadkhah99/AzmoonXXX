@@ -1114,7 +1114,7 @@ export const EXPANDED_PART_1 = [
     0,
     'مسیر مستقیم شما و گردش به راست خودروی روبرو کاملاً مجزا و بدون تقاطع با یکدیگرند.'),
   qItem('row-147', 'right_of_way', 'roundabout',
-    { circulatingCar: true, circulatingColor: 'red', circulatingLane: 'outer', waitingArmCar: true, waitingArm: 'east', waitingArmColor: 'yellow', waitingArmType: 'taxi', waitingArmTurn: 'right', exitTurn: 'right' },
+    { circulatingCar: true, circulatingColor: 'red', circulatingLane: 'outer', circulatingExitArm: 'south', waitingArmCar: true, waitingArm: 'east', waitingArmColor: 'yellow', waitingArmType: 'taxi', waitingArmTurn: 'right', exitTurn: 'right' },
     'در میدان شلوغ، خودروی قرمز داخل میدان دارد از خروجی قبل از شما خارج می‌شود و راهنمای راستش روشن است و سرعتش را کم کرده است. چه زمانی وارد میدان می‌شوید؟',
     ['وقتی کاملاً مطمئن شدید چرخ‌های خودروی قرمز به سمت خروجی چرخیده و از مسیر شما خارج می‌شود', 'پیش از آنکه جهت چرخش آن را ببینید', 'بلافاصله به محض دیدن چراغ راهنما حتی اگر سرعتش خیلی زیاد است', 'وقتی بوق بزند'],
     0,

@@ -4767,6 +4767,77 @@ function shuffleArray(arr) {
   return copy;
 }
 
+function getQuestionHeadingDelta(q) {
+  if (!q) return 0;
+  const cfg = q.sceneConfig || {};
+  if (q.scenarioType === 'roundabout') {
+    if (cfg.exitTurn === 'left') return 1;
+    if (cfg.exitTurn === 'right') return -1;
+    return 0;
+  }
+  if (q.scenarioType === 'intersection') {
+    if (cfg.tram) return 0;
+    if (cfg.kind === 't_junction') {
+      return cfg.playerTurn === 'left' ? 1 : -1;
+    }
+    if (cfg.kind === 't_junction_east') {
+      return cfg.playerTurn === 'right' ? -1 : 0;
+    }
+    if (cfg.playerTurn === 'left') return 1;
+    if (cfg.playerTurn === 'right') return -1;
+    return 0;
+  }
+  return 0;
+}
+
+function balanceDrivingDeckTurns(selectedDeck, replacementPool) {
+  const deck = [...selectedDeck];
+  const usedIds = new Set(deck.map((q) => q.id));
+
+  // متعادل‌سازی مجموع چرخش‌های چپ و راست (تفاوت حداکثر ۱) تا جاده هرگز به عقب برنگردد
+  let net = deck.reduce((acc, q) => acc + getQuestionHeadingDelta(q), 0);
+  if (Math.abs(net) > 1 && replacementPool?.length) {
+    const shuffledPool = shuffleArray(replacementPool);
+    for (let safety = 0; safety < 20 && Math.abs(net) > 1; safety++) {
+      const targetSign = net > 1 ? 1 : -1;
+      const swapOutIdx = deck.findIndex((q) => getQuestionHeadingDelta(q) === targetSign);
+      if (swapOutIdx === -1) break;
+      const outItem = deck[swapOutIdx];
+      const replacement =
+        shuffledPool.find(
+          (cand) =>
+            !usedIds.has(cand.id) &&
+            cand.category === outItem.category &&
+            getQuestionHeadingDelta(cand) === -targetSign,
+        ) ||
+        shuffledPool.find(
+          (cand) =>
+            !usedIds.has(cand.id) &&
+            cand.category === outItem.category &&
+            getQuestionHeadingDelta(cand) === 0,
+        );
+      if (!replacement) break;
+      usedIds.delete(outItem.id);
+      usedIds.add(replacement.id);
+      deck[swapOutIdx] = replacement;
+      net += getQuestionHeadingDelta(replacement) - targetSign;
+    }
+  }
+
+  // چینش ترتیب سوالات پیچ‌دار به صورتی که انحراف مسیر همیشه بین ۹۰- تا ۹۰+ درجه بماند
+  const remaining = [...deck];
+  const ordered = [];
+  let bal = 0;
+  while (remaining.length > 0) {
+    let pickIdx = remaining.findIndex((q) => Math.abs(bal + getQuestionHeadingDelta(q)) <= 1);
+    if (pickIdx === -1) pickIdx = 0;
+    const chosen = remaining.splice(pickIdx, 1)[0];
+    bal += getQuestionHeadingDelta(chosen);
+    ordered.push(chosen);
+  }
+  return ordered;
+}
+
 /**
  * تولید یک بسته آزمون تصادفی متعادل
  * - حالت official: ۳۰ سوال استاندارد (ترکیب متوازن از تابلوها، حق تقدم، چراغ، سرعت، سبقت و فنی)
@@ -4784,7 +4855,8 @@ export function generateExamDeck(mode = 'official', categoryFilter = 'all', coun
         ? sourcePool
         : sourcePool.filter((q) => q.category === categoryFilter);
     const limit = Math.max(1, Math.min(count || 10, pool.length));
-    return shuffleArray(pool).slice(0, limit);
+    const picked = shuffleArray(pool).slice(0, limit);
+    return delivery === 'drive' ? balanceDrivingDeckTurns(picked, pool) : picked;
   }
 
   // توزیع ۳۰ سوالی آیین‌نامه (در حالت رانندگی در مسیر: ۹ سوال تقاطع، سه‌راهی و میدان برای پویایی مسیر)
@@ -4858,7 +4930,8 @@ export function generateExamDeck(mode = 'official', categoryFilter = 'all', coun
     }
   }
 
-  return shuffleArray(selected);
+  const shuffled = shuffleArray(selected);
+  return delivery === 'drive' ? balanceDrivingDeckTurns(shuffled, sourcePool) : shuffled;
 }
 
 /**
