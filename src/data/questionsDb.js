@@ -4787,20 +4787,75 @@ export function generateExamDeck(mode = 'official', categoryFilter = 'all', coun
     return shuffleArray(pool).slice(0, limit);
   }
 
-  // توزیع استاندارد ۳۰ سوالی آیین‌نامه (مشابه آزمون اصلی ایران)
-  const quotas = {
-    signs: 10,
-    right_of_way: 6,
-    lights_pedestrians: 4,
-    speed_highway: 4,
-    overtaking_parking: 3,
-    technical_safety: 3,
-  };
+  // توزیع ۳۰ سوالی آیین‌نامه (در حالت رانندگی در مسیر: ۹ سوال تقاطع، سه‌راهی و میدان برای پویایی مسیر)
+  const quotas =
+    delivery === 'drive'
+      ? {
+          signs: 8,
+          right_of_way: 9,
+          lights_pedestrians: 4,
+          speed_highway: 3,
+          overtaking_parking: 3,
+          technical_safety: 3,
+        }
+      : {
+          signs: 10,
+          right_of_way: 6,
+          lights_pedestrians: 4,
+          speed_highway: 4,
+          overtaking_parking: 3,
+          technical_safety: 3,
+        };
 
   let selected = [];
   for (const [cat, quotaCount] of Object.entries(quotas)) {
-    const catPool = shuffleArray(sourcePool.filter((q) => q.category === cat));
-    selected.push(...catPool.slice(0, quotaCount));
+    const rawCatPool = sourcePool.filter((q) => q.category === cat);
+    if (delivery === 'drive' && cat === 'right_of_way') {
+      const roundabouts = shuffleArray(rawCatPool.filter((q) => q.scenarioType === 'roundabout'));
+      const tJunctions = shuffleArray(
+        rawCatPool.filter(
+          (q) =>
+            q.scenarioType === 'intersection' &&
+            (q.sceneConfig?.kind === 't_junction' || q.sceneConfig?.kind === 't_junction_east'),
+        ),
+      );
+      const otherIntersections = shuffleArray(
+        rawCatPool.filter(
+          (q) =>
+            q.scenarioType === 'intersection' &&
+            q.sceneConfig?.kind !== 't_junction' &&
+            q.sceneConfig?.kind !== 't_junction_east',
+        ),
+      );
+
+      const pickedIds = new Set();
+      const pickedRow = [];
+      const addFrom = (arr, maxCount) => {
+        for (const item of arr) {
+          if (pickedRow.length >= quotaCount) break;
+          if (maxCount <= 0) break;
+          if (!pickedIds.has(item.id)) {
+            pickedIds.add(item.id);
+            pickedRow.push(item);
+            maxCount -= 1;
+          }
+        }
+      };
+
+      addFrom(roundabouts, 2);
+      addFrom(tJunctions, 2);
+      addFrom(
+        shuffleArray([...roundabouts, ...tJunctions, ...otherIntersections]),
+        quotaCount - pickedRow.length,
+      );
+      if (pickedRow.length < quotaCount) {
+        addFrom(shuffleArray(rawCatPool), quotaCount - pickedRow.length);
+      }
+      selected.push(...pickedRow);
+    } else {
+      const catPool = shuffleArray(rawCatPool);
+      selected.push(...catPool.slice(0, quotaCount));
+    }
   }
 
   return shuffleArray(selected);
