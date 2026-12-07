@@ -175,7 +175,12 @@
     <string name="sub_badge_trial">۲۴ ساعت رایگان فعال</string>
     <string name="sub_badge_expired">پایان دوره رایگان</string>
     <string name="sub_card_title_active">اشتراک دائمی شما فعال است</string>
+    <string name="sub_card_title_weekly_active">اشتراک هفتگی شما فعال است</string>
+    <string name="sub_card_title_monthly_active">اشتراک ماهانه شما فعال است</string>
     <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه بعدی و تمامی تابلوها</string>
+    <string name="sub_remaining_days_fmt">%1$s روز باقی‌مانده از اعتبار اشتراک</string>
+    <string name="sub_remaining_hours_fmt">%1$s ساعت باقی‌مانده از اعتبار اشتراک</string>
+    <string name="sub_remaining_minutes_fmt">%1$s دقیقه باقی‌مانده از اعتبار اشتراک</string>
     <string name="sub_card_title_trial">دوره رایگان ۲۴ ساعته نصب اول</string>
     <string name="sub_card_title_expired">مهلت رایگان ۲۴ ساعته به پایان رسید</string>
     <string name="sub_card_desc_expired">برای ادامه استفاده از آزمون‌ها، بازی و نمایش تمام تابلوها اشتراک تهیه کنید.</string>
@@ -189,6 +194,22 @@
     <string name="sub_btn_later">بعداً</string>
     <string name="sub_btn_start_trial">متوجه شدم، شروع رایگان</string>
     <string name="sub_activated_toast">اشتراک ویژه با موفقیت فعال شد!</string>
+    <string name="sub_activated_plan_toast_fmt">%1$s با موفقیت فعال شد!</string>
+
+    <string name="sub_sheet_badge">انتخاب طرح اشتراک</string>
+    <string name="sub_sheet_title">خرید اشتراک ویژه آیین‌ران</string>
+    <string name="sub_sheet_subtitle">با انتخاب یکی از بسته‌های زیر، دسترسی شما به تمام آزمون‌ها، بازی رانندگی و تابلوها بلافاصله فعال می‌شود.</string>
+    <string name="sub_plan_weekly_title">اشتراک هفتگی</string>
+    <string name="sub_plan_weekly_desc">۷ روز دسترسی کامل به تمام امکانات برنامه</string>
+    <string name="sub_plan_weekly_price">۳۵٬۰۰۰ تومان</string>
+    <string name="sub_plan_monthly_title">اشتراک ماهانه</string>
+    <string name="sub_plan_monthly_desc">۳۰ روز دسترسی کامل و بدون محدودیت</string>
+    <string name="sub_plan_monthly_price">۹۹٬۰۰۰ تومان</string>
+    <string name="sub_plan_lifetime_title">اشتراک دائمی</string>
+    <string name="sub_plan_lifetime_desc">دسترسی همیشگی و بدون نیاز به تمدید</string>
+    <string name="sub_plan_lifetime_price">۲۰۰٬۰۰۰ تومان</string>
+    <string name="sub_plan_recommended_badge">به‌صرفه‌ترین</string>
+    <string name="sub_sheet_cancel">انصراف</string>
 
     <string name="sub_welcome_badge">هدیه نصب اول: ۲۴ ساعت رایگان</string>
     <string name="sub_welcome_title">۲۴ ساعت استفاده کاملاً رایگان</string>

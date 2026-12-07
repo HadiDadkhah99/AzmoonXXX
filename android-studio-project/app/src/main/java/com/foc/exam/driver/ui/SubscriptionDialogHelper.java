@@ -8,17 +8,21 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.data.SubscriptionManager;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.lang.ref.WeakReference;
 
 public final class SubscriptionDialogHelper {
     private static WeakReference<Dialog> activeDialogRef;
+    private static WeakReference<BottomSheetDialog> activePlansSheetRef;
 
     private SubscriptionDialogHelper() {
     }
@@ -36,9 +40,70 @@ public final class SubscriptionDialogHelper {
         }
     }
 
+    private static void dismissActivePlansSheet() {
+        if (activePlansSheetRef != null) {
+            BottomSheetDialog existing = activePlansSheetRef.get();
+            if (existing != null && existing.isShowing()) {
+                try {
+                    existing.dismiss();
+                } catch (Exception ignored) {
+                }
+            }
+            activePlansSheetRef = null;
+        }
+    }
+
     private static void trackAndShow(Dialog dialog) {
         activeDialogRef = new WeakReference<>(dialog);
         dialog.show();
+    }
+
+    public static void showSubscriptionPlansBottomSheet(
+            MainActivity activity,
+            @Nullable Runnable onPurchaseCompleted
+    ) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        dismissActiveDialog();
+        dismissActivePlansSheet();
+
+        BottomSheetDialog sheetDialog = new BottomSheetDialog(activity);
+        View sheetView = LayoutInflater.from(activity)
+                .inflate(R.layout.bottom_sheet_subscription_plans, null, false);
+        sheetDialog.setContentView(sheetView);
+        sheetDialog.setCancelable(true);
+        sheetDialog.setCanceledOnTouchOutside(true);
+
+        sheetDialog.setOnShowListener(d -> {
+            FrameLayout bottomSheet = sheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                bottomSheet.setBackgroundColor(Color.TRANSPARENT);
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setSkipCollapsed(true);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+            }
+        });
+
+        View cardWeekly = sheetView.findViewById(R.id.cardPlanWeekly);
+        View cardMonthly = sheetView.findViewById(R.id.cardPlanMonthly);
+        View cardLifetime = sheetView.findViewById(R.id.cardPlanLifetime);
+        Button btnClose = sheetView.findViewById(R.id.btnClosePlansSheet);
+
+        cardWeekly.setOnClickListener(v -> {
+            sheetDialog.dismiss();
+            activity.activateSubscription(SubscriptionManager.SubscriptionType.WEEKLY, onPurchaseCompleted);
+        });
+        cardMonthly.setOnClickListener(v -> {
+            sheetDialog.dismiss();
+            activity.activateSubscription(SubscriptionManager.SubscriptionType.MONTHLY, onPurchaseCompleted);
+        });
+        cardLifetime.setOnClickListener(v -> {
+            sheetDialog.dismiss();
+            activity.activateSubscription(SubscriptionManager.SubscriptionType.LIFETIME, onPurchaseCompleted);
+        });
+        btnClose.setOnClickListener(v -> sheetDialog.dismiss());
+
+        activePlansSheetRef = new WeakReference<>(sheetDialog);
+        sheetDialog.show();
     }
 
     public static void showFirstInstallTrialDialog(MainActivity activity, SubscriptionManager subManager) {
@@ -101,7 +166,7 @@ public final class SubscriptionDialogHelper {
 
         btnPrimary.setOnClickListener(v -> {
             dialog.dismiss();
-            activity.purchaseSubscription(onPurchaseCompleted);
+            activity.openSubscriptionPlansOnProfile();
         });
         btnSecondary.setOnClickListener(v -> dialog.dismiss());
 

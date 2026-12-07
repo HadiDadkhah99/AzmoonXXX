@@ -251,9 +251,42 @@ public class MainActivity extends AppCompatActivity {
         return viewModel;
     }
 
-    public void purchaseSubscription(@Nullable Runnable onSuccess) {
+    public void openSubscriptionPlansOnProfile() {
+        if (parallelBlocked || isFinishing() || isDestroyed()) return;
+        if (navController == null) {
+            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+            return;
+        }
+        NavDestination current = navController.getCurrentDestination();
+        boolean alreadyOnProfile = current != null && current.getId() == R.id.profileFragment;
+        if (alreadyOnProfile) {
+            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+            return;
+        }
+        navigateToTab(binding.navProfileTab, R.id.profileFragment);
+        binding.mainRoot.postDelayed(() -> {
+            if (!isFinishing() && !isDestroyed() && !parallelBlocked) {
+                SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+            }
+        }, 240L);
+    }
+
+    public void activateSubscription(SubscriptionManager.SubscriptionType subscriptionType) {
+        activateSubscription(subscriptionType, null);
+    }
+
+    public void activateSubscription(String subscriptionTypeKey) {
+        activateSubscription(SubscriptionManager.SubscriptionType.fromKey(subscriptionTypeKey), null);
+    }
+
+    public void activateSubscription(
+            SubscriptionManager.SubscriptionType subscriptionType,
+            @Nullable Runnable onSuccess
+    ) {
         if (parallelBlocked) return;
-        subscriptionManager.purchaseSubscription(this, new SubscriptionManager.OnSubscriptionResultListener() {
+        SubscriptionManager.SubscriptionType resolvedType =
+                subscriptionType != null ? subscriptionType : SubscriptionManager.SubscriptionType.LIFETIME;
+        subscriptionManager.purchaseSubscription(this, resolvedType, new SubscriptionManager.OnSubscriptionResultListener() {
             @Override
             public void onPurchaseSuccess() {
                 wasFullAccessActive = true;
@@ -261,7 +294,12 @@ public class MainActivity extends AppCompatActivity {
                 if (viewModel != null) {
                     viewModel.refreshSubscriptionState();
                 }
-                Toast.makeText(MainActivity.this, R.string.sub_activated_toast, Toast.LENGTH_SHORT).show();
+                String planTitle = subscriptionManager.getPlanTitle(resolvedType);
+                Toast.makeText(
+                        MainActivity.this,
+                        getString(R.string.sub_activated_plan_toast_fmt, planTitle),
+                        Toast.LENGTH_SHORT
+                ).show();
                 if (onSuccess != null) {
                     onSuccess.run();
                 }
@@ -274,6 +312,10 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    public void purchaseSubscription(@Nullable Runnable onSuccess) {
+        openSubscriptionPlansOnProfile();
     }
 
     public void launchNativeQuiz(String mode, String category, int count, String title) {

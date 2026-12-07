@@ -54,7 +54,7 @@ public class ProfileFragment extends Fragment {
         binding.rvHistory.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvHistory.setAdapter(historyAdapter);
 
-        binding.btnBuySubscription.setOnClickListener(v -> activity.purchaseSubscription(null));
+        binding.btnBuySubscription.setOnClickListener(v -> activity.openSubscriptionPlansOnProfile());
         binding.btnClearHistory.setOnClickListener(v -> onClearHistoryClicked(activity));
 
         vm.addOnPropertyChangedCallback(vmCallback);

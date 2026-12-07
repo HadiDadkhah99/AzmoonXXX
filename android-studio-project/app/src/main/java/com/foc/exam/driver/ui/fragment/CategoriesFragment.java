@@ -138,7 +138,7 @@ public class CategoriesFragment extends Fragment {
                 R.string.sub_signs_locked_desc_fmt,
                 PersianFormat.toFa(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT)
         ));
-        binding.btnUnlockSigns.setOnClickListener(v -> activity.purchaseSubscription(null));
+        binding.btnUnlockSigns.setOnClickListener(v -> activity.openSubscriptionPlansOnProfile());
 
         vm.addOnPropertyChangedCallback(vmCallback);
         vm.refreshSubscriptionState();
