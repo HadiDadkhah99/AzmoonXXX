@@ -79,6 +79,10 @@ public class JunctionDiagramView extends View {
             canvas.drawRect(0, cy - roadW / 2f, 240, cy + roadW / 2f, fillPaint);
             canvas.drawCircle(cx, cy, 62f, fillPaint);
 
+            dashPaint.setColor(Color.parseColor("#E2E8F0"));
+            dashPaint.setStrokeWidth(1.5f);
+            canvas.drawCircle(cx, cy, 42f, dashPaint);
+
             fillPaint.setColor(Color.parseColor("#3B7A4A"));
             canvas.drawCircle(cx, cy, 24f, fillPaint);
             strokePaint.setColor(Color.parseColor("#CBD5E1"));
@@ -86,7 +90,7 @@ public class JunctionDiagramView extends View {
             canvas.drawCircle(cx, cy, 24f, strokePaint);
 
             if (cfg.circulatingCar) {
-                float r = "inner".equals(cfg.circulatingLane) ? 35f : 50f;
+                float r = "inner".equals(cfg.circulatingLane) ? 34f : 50f;
                 float ccx = cx - r * 0.72f;
                 float ccy = cy - r * 0.65f;
                 drawVehicle(canvas, ccx, ccy, 135f,
@@ -98,8 +102,27 @@ public class JunctionDiagramView extends View {
                     canvas.drawCircle(ccx, ccy, 25f, strokePaint);
                 }
             }
+            if (cfg.secondCirculatingCar) {
+                float r2 = "inner".equals(cfg.circulatingLane) ? 50f : 35f;
+                drawVehicle(canvas, cx + r2 * 0.72f, cy - r2 * 0.65f, -45f,
+                        resolveColor(cfg.secondCirculatingColor, cfg.secondCirculatingType),
+                        cfg.secondCirculatingType, "straight", false, null);
+            }
             if (cfg.waitingArmCar) {
-                drawVehicle(canvas, cx + 82f, cy - 13f, -90f,
+                String arm = cfg.waitingArm != null ? cfg.waitingArm : "east";
+                float wx = cx + 82f;
+                float wy = cy - 13f;
+                float wa = -90f;
+                if ("north".equals(arm)) {
+                    wx = cx - 13f;
+                    wy = cy - 84f;
+                    wa = 180f;
+                } else if ("west".equals(arm)) {
+                    wx = cx - 82f;
+                    wy = cy + 13f;
+                    wa = 90f;
+                }
+                drawVehicle(canvas, wx, wy, wa,
                         resolveColor(cfg.waitingArmColor, cfg.waitingArmType),
                         cfg.waitingArmType, cfg.waitingArmTurn, false, null);
             }
@@ -140,6 +163,51 @@ public class JunctionDiagramView extends View {
         // علائم کنترل ترافیک بازوها (ایست، رعایت حق تقدم، خیابان اصلی)
         drawArmSigns(canvas, cx, cy, roadV, roadH, cfg);
 
+        boolean isTrafficLight = "traffic_light".equals(question.scenarioType);
+        String tlState = cfg.lightState != null ? cfg.lightState : cfg.trafficLightState;
+        if (isTrafficLight && cfg.railway) {
+            fillPaint.setColor(Color.parseColor("#78350F"));
+            for (float rx = 10f; rx < 240f; rx += 14f) {
+                canvas.drawRect(rx, cy - 12f, rx + 5f, cy + 12f, fillPaint);
+            }
+            strokePaint.setColor(Color.parseColor("#CBD5E1"));
+            strokePaint.setStrokeWidth(2.5f);
+            canvas.drawLine(0f, cy - 8f, 240f, cy - 8f, strokePaint);
+            canvas.drawLine(0f, cy + 8f, 240f, cy + 8f, strokePaint);
+        }
+
+        if (cfg.hasCrosswalk || cfg.pedestrian || cfg.pedestrians) {
+            fillPaint.setColor(Color.parseColor("#F8FAFC"));
+            for (float sx = cx - roadV / 2f + 4f; sx <= cx + roadV / 2f - 8f; sx += 9f) {
+                canvas.drawRect(sx, cy + roadH / 2f + 2f, sx + 5f, cy + roadH / 2f + 13f, fillPaint);
+            }
+        }
+
+        if (isTrafficLight || tlState != null) {
+            drawTrafficLightIndicator(canvas, cx + roadV / 2f + 15f, cy + roadH / 2f + 12f,
+                    tlState != null ? tlState : "red");
+        }
+
+        if (cfg.pedestrian || cfg.pedestrians) {
+            drawPedestrianBadge(canvas, cx - 10f, cy + roadH / 2f + 7f);
+            if (cfg.pedestrians) {
+                drawPedestrianBadge(canvas, cx + 8f, cy + roadH / 2f + 8f);
+            }
+        }
+
+        if (cfg.policeOfficer) {
+            float ox = cx + roadV / 2f - 4f;
+            float oy = cy + roadH / 2f - 4f;
+            fillPaint.setColor(Color.parseColor("#1E3A8A"));
+            rect.set(ox - 7f, oy - 3.5f, ox + 7f, oy + 3.5f);
+            canvas.drawRoundRect(rect, 3.5f, 3.5f, fillPaint);
+            fillPaint.setColor(Color.parseColor("#F8FAFC"));
+            canvas.drawCircle(ox, oy, 4.2f, fillPaint);
+            strokePaint.setColor(Color.parseColor("#0F172A"));
+            strokePaint.setStrokeWidth(1.1f);
+            canvas.drawCircle(ox, oy, 4.2f, strokePaint);
+        }
+
         String safeRightTurn = cfg.rightCarTurn != null ? cfg.rightCarTurn : "straight";
         if (isTJunction && "right".equals(safeRightTurn)) {
             safeRightTurn = "left";
@@ -165,16 +233,49 @@ public class JunctionDiagramView extends View {
             drawVehicle(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f,
                     resolveColor(cfg.rightColor, cfg.rightType),
                     cfg.rightType, safeRightTurn, false, null);
+        } else if (isTrafficLight && (cfg.police || (cfg.ambulance && !cfg.rearEmergency))) {
+            String rType = cfg.police ? "police" : "ambulance";
+            drawVehicle(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f,
+                    Color.parseColor("#F8FAFC"), rType, "straight", false, null);
+        } else if (isTrafficLight && cfg.bus) {
+            drawVehicle(canvas, cx + roadV / 2f + 34f, cy - 13f, -90f,
+                    Color.parseColor("#FACC15"), "bus", "straight", false, null);
         }
+
         if (cfg.leftCar && !isTJunctionEast) {
             drawVehicle(canvas, cx - roadV / 2f - 34f, cy + 13f, 90f,
                     resolveColor(cfg.leftColor, cfg.leftType),
                     cfg.leftType, safeLeftTurn, false, null);
+        } else if (isTrafficLight && cfg.taxi) {
+            drawVehicle(canvas, cx - roadV / 2f - 34f, cy + 13f, 90f,
+                    Color.parseColor("#F59E0B"), "taxi", "straight", false, null);
         }
+
         if (cfg.frontCar && !isTJunction) {
             drawVehicle(canvas, cx - 13f, cy - roadH / 2f - 34f, 180f,
                     resolveColor(cfg.frontColor, cfg.frontType),
                     cfg.frontType, safeFrontTurn, false, null);
+        } else if (isTrafficLight && cfg.police && cfg.ambulance && !cfg.rearEmergency) {
+            drawVehicle(canvas, cx - 13f, cy - roadH / 2f - 34f, 180f,
+                    Color.parseColor("#F8FAFC"), "ambulance", "straight", false, null);
+        }
+
+        if (isTrafficLight && cfg.crossCar && !cfg.rightCar && !cfg.leftCar) {
+            drawVehicle(canvas, cx - 4f, cy + 2f, -90f,
+                    Color.parseColor("#2563EB"), "car", "straight", false, null);
+        }
+
+        if (cfg.bicycle) {
+            drawVehicle(canvas, cx + roadV / 2f - 7f, cy + roadH / 2f + 30f, 0f,
+                    Color.parseColor("#06B6D4"), "bicycle", "straight", false, null);
+        }
+        if (cfg.motorcycle && !cfg.frontCar && !cfg.rightCar && !cfg.leftCar) {
+            drawVehicle(canvas, cx - 14f, cy + roadH / 2f + 40f, 0f,
+                    Color.parseColor("#F97316"), "motorcycle", "straight", false, null);
+        }
+        if (isTrafficLight && cfg.ambulance && cfg.rearEmergency) {
+            drawVehicle(canvas, cx + 13f, cy + roadH / 2f + 76f, 0f,
+                    Color.parseColor("#F8FAFC"), "ambulance", "straight", false, null);
         }
 
         int bottomCol = cfg.bottomColor != null || cfg.bottomType != null
@@ -182,9 +283,40 @@ public class JunctionDiagramView extends View {
                 : Color.parseColor("#F1F5F9");
         boolean showPlayerBadge = !cfg.hidePlayerLabel;
         String label = showPlayerBadge ? getContext().getString(R.string.label_you) : null;
-        drawVehicle(canvas, cx + 13f, cy + roadH / 2f + 38f, 0f, bottomCol, cfg.bottomType, safePlayerTurn, showPlayerBadge, label);
+        float playerY = (isTrafficLight && cfg.ambulance && cfg.rearEmergency) ? cy + roadH / 2f + 32f : cy + roadH / 2f + 38f;
+        drawVehicle(canvas, cx + 13f, playerY, 0f, bottomCol, cfg.bottomType, safePlayerTurn, showPlayerBadge, label);
 
         canvas.restore();
+    }
+
+    private void drawPedestrianBadge(Canvas canvas, float px, float py) {
+        fillPaint.setColor(Color.parseColor("#38BDF8"));
+        rect.set(px - 5f, py - 3f, px + 5f, py + 3f);
+        canvas.drawRoundRect(rect, 3f, 3f, fillPaint);
+        fillPaint.setColor(Color.parseColor("#FDE68A"));
+        canvas.drawCircle(px, py, 3f, fillPaint);
+        strokePaint.setColor(Color.parseColor("#0F172A"));
+        strokePaint.setStrokeWidth(1f);
+        canvas.drawCircle(px, py, 3f, strokePaint);
+    }
+
+    private void drawTrafficLightIndicator(Canvas canvas, float x, float y, String lightState) {
+        fillPaint.setColor(Color.parseColor("#0F172A"));
+        rect.set(x - 9f, y - 20f, x + 9f, y + 20f);
+        canvas.drawRoundRect(rect, 5f, 5f, fillPaint);
+        strokePaint.setColor(Color.parseColor("#CBD5E1"));
+        strokePaint.setStrokeWidth(1.5f);
+        canvas.drawRoundRect(rect, 5f, 5f, strokePaint);
+
+        String active = "flashing_red".equals(lightState) ? "red"
+                : ("flashing_yellow".equals(lightState) ? "yellow" : lightState);
+        String[] keys = {"red", "yellow", "green"};
+        int[] hexes = {Color.parseColor("#EF4444"), Color.parseColor("#FACC15"), Color.parseColor("#22C55E")};
+        int offColor = Color.parseColor("#334155");
+        for (int i = 0; i < 3; i++) {
+            fillPaint.setColor(keys[i].equals(active) ? hexes[i] : offColor);
+            canvas.drawCircle(x, y - 12f + i * 12f, 4f, fillPaint);
+        }
     }
 
     private void drawTrafficLightArrowDiagram(Canvas canvas, SceneConfig cfg) {
@@ -358,27 +490,28 @@ public class JunctionDiagramView extends View {
 
         if ("motorcycle".equals(type) || "bicycle".equals(type)) {
             boolean isBike = "bicycle".equals(type);
+            float wHalf = isBike ? 1.4f : 2.2f;
             // چرخ‌های دوچرخه یا موتورسیکلت
             fillPaint.setColor(Color.parseColor("#0F172A"));
-            rect.set(-2.2f, -15f, 2.2f, -6f);
-            canvas.drawRoundRect(rect, 1.5f, 1.5f, fillPaint);
-            rect.set(-2.2f, 6f, 2.2f, 15f);
-            canvas.drawRoundRect(rect, 1.5f, 1.5f, fillPaint);
+            rect.set(-wHalf, -15f, wHalf, -6f);
+            canvas.drawRoundRect(rect, 1.2f, 1.2f, fillPaint);
+            rect.set(-wHalf, 6f, wHalf, 15f);
+            canvas.drawRoundRect(rect, 1.2f, 1.2f, fillPaint);
 
             // فرمان
-            strokePaint.setColor(Color.parseColor("#CBD5E1"));
-            strokePaint.setStrokeWidth(2.2f);
-            canvas.drawLine(-7f, -8f, 7f, -8f, strokePaint);
+            strokePaint.setColor(Color.parseColor(isBike ? "#38BDF8" : "#CBD5E1"));
+            strokePaint.setStrokeWidth(isBike ? 1.8f : 2.2f);
+            canvas.drawLine(isBike ? -5.5f : -7f, -8f, isBike ? 5.5f : 7f, -8f, strokePaint);
 
             // بدنه و راکب
-            rect.set(-3.8f, -9f, 3.8f, 10f);
-            fillPaint.setColor(color);
-            canvas.drawRoundRect(rect, 3f, 3f, fillPaint);
+            rect.set(isBike ? -2.0f : -3.8f, -9f, isBike ? 2.0f : 3.8f, 10f);
+            fillPaint.setColor(isBike ? Color.parseColor("#06B6D4") : color);
+            canvas.drawRoundRect(rect, 2.5f, 2.5f, fillPaint);
             fillPaint.setColor(isBike ? Color.parseColor("#38BDF8") : Color.parseColor("#F8FAFC"));
-            canvas.drawCircle(0, 0f, isBike ? 3.8f : 4.6f, fillPaint);
+            canvas.drawCircle(0, 0f, isBike ? 3.4f : 4.6f, fillPaint);
             strokePaint.setColor(Color.parseColor("#0F172A"));
             strokePaint.setStrokeWidth(1.2f);
-            canvas.drawCircle(0, 0f, isBike ? 3.8f : 4.6f, strokePaint);
+            canvas.drawCircle(0, 0f, isBike ? 3.4f : 4.6f, strokePaint);
         } else if ("truck".equals(type) || "bus".equals(type) || "fire".equals(type)) {
             boolean isBus = "bus".equals(type);
             boolean isFire = "fire".equals(type);
@@ -410,7 +543,7 @@ public class JunctionDiagramView extends View {
             }
         } else {
             rect.set(-9f, -17f, 9f, 17f);
-            fillPaint.setColor(color);
+            fillPaint.setColor("police".equals(type) ? Color.parseColor("#F8FAFC") : color);
             canvas.drawRoundRect(rect, 5f, 5f, fillPaint);
             strokePaint.setColor(Color.parseColor("#0F172A"));
             strokePaint.setStrokeWidth(1.4f);
@@ -420,6 +553,20 @@ public class JunctionDiagramView extends View {
                 fillPaint.setColor(Color.parseColor("#DC2626"));
                 canvas.drawRect(-5f, -1.5f, 5f, 1.5f, fillPaint);
                 canvas.drawRect(-1.5f, -5f, 1.5f, 5f, fillPaint);
+            } else if ("police".equals(type)) {
+                fillPaint.setColor(Color.parseColor("#059669"));
+                canvas.drawRect(-8.2f, -5.5f, 8.2f, 5.5f, fillPaint);
+                canvas.drawRect(-2.4f, -15f, 2.4f, -6.5f, fillPaint);
+                fillPaint.setColor(Color.parseColor("#DC2626"));
+                canvas.drawRect(-7.2f, -2f, 0f, 2f, fillPaint);
+                fillPaint.setColor(Color.parseColor("#2563EB"));
+                canvas.drawRect(0f, -2f, 7.2f, 2f, fillPaint);
+                strokePaint.setColor(Color.parseColor("#0F172A"));
+                strokePaint.setStrokeWidth(0.8f);
+                canvas.drawRect(-7.2f, -2f, 7.2f, 2f, strokePaint);
+            } else if ("taxi".equals(type)) {
+                fillPaint.setColor(Color.parseColor("#0F172A"));
+                canvas.drawRect(-4.5f, -3f, 4.5f, 1.5f, fillPaint);
             }
         }
 
@@ -487,7 +634,7 @@ public class JunctionDiagramView extends View {
     private int resolveColor(String colorName, String type) {
         if ("taxi".equals(type)) return Color.parseColor("#F59E0B");
         if ("ambulance".equals(type)) return Color.parseColor("#F8FAFC");
-        if ("police".equals(type)) return Color.parseColor("#1E3A8A");
+        if ("police".equals(type)) return Color.parseColor("#F8FAFC");
         if ("fire".equals(type)) return Color.parseColor("#DC2626");
         if ("red".equals(colorName)) return Color.parseColor("#DC2626");
         if ("green".equals(colorName)) return Color.parseColor("#16A34A");

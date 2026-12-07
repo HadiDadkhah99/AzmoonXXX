@@ -657,7 +657,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-11',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, stopArms: 'bottom', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: true, leftColor: 'blue', leftCarTurn: 'straight', frontCar: false, playerTurn: 'right' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: true, stopSign: true, stopArms: 'bottom', rightCar: true, rightColor: 'red', rightCarTurn: 'straight', leftCar: true, leftColor: 'blue', leftCarTurn: 'straight', frontCar: false, pedestrian: true, playerTurn: 'right' },
     question: 'خودرویی که از پارکینگ، کوچه بن‌بست یا فرعی دارای ایست قصد خروج به خیابان اصلی را دارد، نسبت به خودروهای عبوری (قرمز و آبی) و عابران چه وظیفه‌ای دارد؟',
     options: [
       'با بوق زدن سریع خارج شود',
@@ -2138,7 +2138,7 @@ const BASE_QUESTIONS_DB = [
     id: 'light-18',
     category: 'lights_pedestrians',
     scenarioType: 'traffic_light',
-    sceneConfig: { lightState: 'red', hasCrosswalk: true, motorcycle: true },
+    sceneConfig: { lightState: 'red', hasCrosswalk: true, motorcycle: true, bicycle: true },
     question: 'چرا راکبان موتورسیکلت و دوچرخه‌سواران در تقاطع‌ها و ترافیک آسیب‌پذیرتر هستند و رانندگان خودرو چه وظیفه‌ای دارند؟',
     options: [
       'به دلیل حجم کوچک‌تر ممکن است در نقطه کور آینه‌ها قرار بگیرند؛ باید فضای ایمن و حق تقدم آن‌ها را رعایت کرد',
@@ -2502,7 +2502,7 @@ const BASE_QUESTIONS_DB = [
     id: 'ovp-23',
     category: 'overtaking_parking',
     scenarioType: 'highway',
-    sceneConfig: { highwayType: 'rural_main', lineType: 'dashed', carAhead: true, weather: 'storm' },
+    sceneConfig: { highwayType: 'rural_main', lineType: 'dashed', carAhead: true, truck: true, weather: 'storm' },
     question: 'هنگام سبقت گرفتن از یک کامیون یا اتوبوس بزرگ در هوای طوفانی و بارانی، چه خطری راننده را تهدید می‌کند؟',
     options: [
       'کاهش دمای موتور',
@@ -3472,7 +3472,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-50',
     category: 'right_of_way',
     scenarioType: 'intersection',
-    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: false, rightCar: false, leftCar: false, pedestrian: true, playerTurn: 'right' },
+    sceneConfig: { kind: 'main_vs_side', yieldForPlayer: false, rightCar: false, leftCar: false, pedestrian: true, bicycle: true, playerTurn: 'right' },
     question: 'قصد گردش به راست و ورود به یک خیابان فرعی را دارید و عابر پیاده یا دوچرخه‌سوار در امتداد یا عرض حاشیه راست در حال عبور است. اولویت با کیست؟',
     options: [
       'با خودرویی که به راست می‌پیچد',
@@ -3596,7 +3596,7 @@ const BASE_QUESTIONS_DB = [
     id: 'light-27',
     category: 'lights_pedestrians',
     scenarioType: 'traffic_light',
-    sceneConfig: { lightState: 'red', ambulance: true },
+    sceneConfig: { lightState: 'red', ambulance: true, police: true },
     question: 'چراغ گردان یا چشمک‌زن آبی و قرمز روی سقف خودروهای پلیس و امدادی بیانگر چیست؟',
     options: [
       'خرابی سیستم برق خودرو',
@@ -3611,7 +3611,7 @@ const BASE_QUESTIONS_DB = [
     id: 'light-28',
     category: 'lights_pedestrians',
     scenarioType: 'traffic_light',
-    sceneConfig: { lightState: 'flashing_yellow', pedestrian: true },
+    sceneConfig: { lightState: 'flashing_yellow', pedestrian: true, bus: true },
     question: 'هنگام عبور از کنار اتوبوس یا ون سرویس مدرسه که با چراغ هشدار روشن در حال پیاده کردن دانش‌آموزان است، چه احتیاطی لازم است؟',
     options: [
       'با سرعت مجاز شهری و بوق زدن عبور کنید',
@@ -4721,7 +4721,7 @@ const BASE_QUESTIONS_DB = [
     id: 'row-62',
     category: 'right_of_way',
     scenarioType: 'roundabout',
-    sceneConfig: { circulatingCar: true, circulatingType: 'motorcycle', circulatingColor: 'red', circulatingLane: 'outer', circulatingExitArm: 'north', waitingArmCar: true, waitingArm: 'east', waitingArmType: 'taxi', waitingArmTurn: 'right', exitTurn: 'left' },
+    sceneConfig: { circulatingCar: true, circulatingType: 'motorcycle', circulatingColor: 'red', circulatingLane: 'outer', circulatingExitArm: 'north', waitingArmCar: true, waitingArm: 'east', waitingArmColor: 'yellow', waitingArmType: 'taxi', waitingArmTurn: 'right', exitTurn: 'left' },
     question: 'در این میدان، موتورسیکلت قرمز داخل میدان در حال گردش است، تاکسی زرد پشت ورودی سمت راست منتظر است و شما قصد گردش به چپ در میدان را دارید. ترتیب و روش صحیح چیست؟',
     options: [
       'تاکسی زرد قبل از موتورسیکلت وارد می‌شود و شما با راهنمای راست می‌پیچید',

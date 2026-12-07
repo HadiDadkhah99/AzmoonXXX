@@ -1568,6 +1568,28 @@ export class DrivingWorld {
         });
       }
 
+      if (cfg.bicycle) {
+        const jBike = createMotorcycleModel({
+          color: 0x06b6d4,
+          isSoftwareGl: this.isSoftwareGl,
+          turnSignal: 'straight',
+        });
+        jBike.position.set(playerRoadW / 2 - 1.15, 0, scenarioLocalZ + halfBox - 0.8);
+        segGroup.add(jBike);
+        this.trafficActors.push({
+          mesh: jBike,
+          questionIdx: idx,
+          dir: new THREE.Vector3(0, 0, -1),
+          speed: 7.5,
+          active: false,
+          hasPriority: true,
+          actorWave: 0,
+          junctionType: 'rightCar',
+          scenarioLocalZ,
+          halfBox,
+        });
+      }
+
       const mentionsRedRight = /قرمز/.test(q.question || '');
       const mentionsBlueLeft = /آبی/.test(q.question || '');
       const reservedColors = [];
@@ -1931,10 +1953,18 @@ export class DrivingWorld {
 
       const rbColors = pickDistinctColors(4);
       const makeRbVehicle = (type, namedColor, fallbackHex, turnSignal) => {
-        const isMoto = type === 'motorcycle';
+        const isMotoOrBike = type === 'motorcycle' || type === 'bicycle';
         const isTaxi = type === 'taxi';
-        const col = isTaxi ? 0xf59e0b : resolveNamedColor(namedColor, fallbackHex);
-        if (isMoto) {
+        const isEmerg = type === 'police' || type === 'ambulance' || type === 'fire';
+        const col =
+          type === 'police' || type === 'ambulance'
+            ? 0xf8fafc
+            : type === 'fire'
+              ? 0xdc2626
+              : isTaxi
+                ? 0xf59e0b
+                : resolveNamedColor(namedColor, fallbackHex);
+        if (isMotoOrBike) {
           return createMotorcycleModel({
             color: col,
             isSoftwareGl: this.isSoftwareGl,
@@ -1945,6 +1975,8 @@ export class DrivingWorld {
           color: col,
           carModel: type === 'truck' ? 'truck' : type === 'bus' ? 'bus' : null,
           isTaxi,
+          isEmergency: isEmerg,
+          emergencyType: isEmerg ? (type === 'fire' ? 'ambulance' : type) : null,
           isSoftwareGl: this.isSoftwareGl,
           turnSignal,
         });
@@ -2204,37 +2236,93 @@ export class DrivingWorld {
         { type: 'trafficLight', obj: tLight },
       );
 
-      if (cfg.motorcycle) {
-        const moto = createMotorcycleModel({
-          color: 0xf97316,
+      if (cfg.policeOfficer) {
+        const officer = createPoliceOfficerModel();
+        officer.position.set(ROAD_WIDTH / 2 + 0.55, 0, scenarioLocalZ + 2.8);
+        officer.rotation.y = -0.35;
+        segGroup.add(officer);
+        this.static2dRefs.push({ type: 'officer', obj: officer });
+      }
+
+      if (cfg.motorcycle || cfg.bicycle) {
+        const twoWheel = createMotorcycleModel({
+          color: cfg.bicycle ? 0x06b6d4 : 0xf97316,
           isSoftwareGl: this.isSoftwareGl,
           headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
         });
-        moto.position.set(LANE_RIGHT_X + 2.2, 0, scenarioLocalZ + 7.2);
-        segGroup.add(moto);
+        twoWheel.position.set(LANE_RIGHT_X + 2.2, 0, scenarioLocalZ + 7.2);
+        segGroup.add(twoWheel);
         this.trafficActors.push({
-          mesh: moto,
+          mesh: twoWheel,
           questionIdx: idx,
           dir: new THREE.Vector3(0, 0, -1),
-          speed: 12.0,
+          speed: cfg.bicycle ? 7.5 : 12.0,
           active: false,
           hasPriority: false,
           waitForPlayerToClear: true,
         });
       }
 
-      // تنوع ترافیک در تقاطع چراغ‌دار (خودروهای هم‌مسیر یا لاین مقابل با رنگ‌های متنوع و نیسان آبی)
+      if (cfg.ambulance && cfg.rearEmergency) {
+        const rearAmb = createCarModel({
+          color: 0xf8fafc,
+          isEmergency: true,
+          emergencyType: 'ambulance',
+          isSoftwareGl: this.isSoftwareGl,
+          headlights: 'low',
+        });
+        rearAmb.position.set(LANE_RIGHT_X, 0, scenarioLocalZ + 14.2);
+        segGroup.add(rearAmb);
+        this.trafficActors.push({
+          mesh: rearAmb,
+          questionIdx: idx,
+          dir: new THREE.Vector3(0, 0, -1),
+          speed: 14.5,
+          active: false,
+          hasPriority: false,
+          waitForPlayerToClear: true,
+        });
+      }
+
+      // تنوع ترافیک در تقاطع چراغ‌دار (خودروهای هم‌مسیر یا لاین مقابل و وسایل نقلیه متناظر با سوال)
       if (!cfg.oneWay) {
         const tlColors = pickDistinctColors(2);
         const isRedLike = cfg.lightState === 'red' || cfg.lightState === 'flashing_red';
-        const oppIsNissan = Math.random() < 0.28;
-        const oppCar = createCarModel({
-          color: oppIsNissan ? 0x1d4ed8 : tlColors[0],
-          carModel: oppIsNissan ? 'nissan_blue' : null,
-          isTaxi: !oppIsNissan && tlColors[0] === 0xf59e0b && Math.random() < 0.5,
-          isSoftwareGl: this.isSoftwareGl,
-          headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
-        });
+        let oppCar = null;
+        if (cfg.police || (cfg.ambulance && !cfg.rearEmergency)) {
+          const emergT = cfg.police ? 'police' : 'ambulance';
+          oppCar = createCarModel({
+            color: 0xf8fafc,
+            isEmergency: true,
+            emergencyType: emergT,
+            isSoftwareGl: this.isSoftwareGl,
+            headlights: 'low',
+          });
+        } else if (cfg.bus) {
+          oppCar = createCarModel({
+            color: 0xfacc15,
+            carModel: 'bus',
+            isSoftwareGl: this.isSoftwareGl,
+            turnSignal: 'hazard',
+            headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
+          });
+        } else if (cfg.taxi) {
+          oppCar = createCarModel({
+            color: 0xf59e0b,
+            isTaxi: true,
+            isSoftwareGl: this.isSoftwareGl,
+            headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
+          });
+        } else {
+          const oppIsNissan = Math.random() < 0.28;
+          oppCar = createCarModel({
+            color: oppIsNissan ? 0x1d4ed8 : tlColors[0],
+            carModel: oppIsNissan ? 'nissan_blue' : null,
+            isTaxi: !oppIsNissan && tlColors[0] === 0xf59e0b && Math.random() < 0.5,
+            isSoftwareGl: this.isSoftwareGl,
+            headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
+          });
+        }
         oppCar.rotation.y = Math.PI;
         oppCar.position.set(-LANE_RIGHT_X, 0, scenarioLocalZ - (isRedLike ? 4.5 : 18.0));
         if (isRedLike) oppCar.userData?.setBraking?.(true);
@@ -2250,7 +2338,27 @@ export class DrivingWorld {
           waitForPlayerToClear: isRedLike,
         });
 
-        if (Math.random() < 0.65) {
+        if (cfg.ambulance && cfg.police) {
+          const sideAmb = createCarModel({
+            color: 0xf8fafc,
+            isEmergency: true,
+            emergencyType: 'ambulance',
+            isSoftwareGl: this.isSoftwareGl,
+            headlights: 'low',
+          });
+          sideAmb.position.set(ROAD_WIDTH / 2 - 1.15, 0, scenarioLocalZ - 14.5);
+          segGroup.add(sideAmb);
+          this.obstacleVehicles.push({ mesh: sideAmb, radius: 1.4 });
+        } else if (cfg.taxi && cfg.bus) {
+          const parkedTaxi = createCarModel({
+            color: 0xf59e0b,
+            isTaxi: true,
+            isSoftwareGl: this.isSoftwareGl,
+          });
+          parkedTaxi.position.set(ROAD_WIDTH / 2 - 1.15, 0, scenarioLocalZ - 16.0);
+          segGroup.add(parkedTaxi);
+          this.obstacleVehicles.push({ mesh: parkedTaxi, radius: 1.4 });
+        } else if (Math.random() < 0.65) {
           const parkedIsNissan = Math.random() < 0.32;
           const parkedTl = createCarModel({
             color: parkedIsNissan ? 0x1d4ed8 : tlColors[1],
@@ -2263,7 +2371,7 @@ export class DrivingWorld {
         }
       }
 
-      if (cfg.pedestrians) {
+      if (cfg.pedestrians || cfg.pedestrian) {
         const ped1 = createPedestrianModel(0x38bdf8);
         ped1.position.set(5.4, 0, scenarioLocalZ + 2.0);
         ped1.rotation.y = -Math.PI / 2;
@@ -2381,23 +2489,36 @@ export class DrivingWorld {
       let oncomingActor = null;
 
       if (cfg.carAhead) {
-        const isStoppedAhead = canOvertakeImmediately && idx % 2 === 0 && !cfg.motorcycle;
+        const isStoppedAhead = canOvertakeImmediately && idx % 2 === 0 && !cfg.motorcycle && !cfg.truck;
         const aheadZ = canOvertakeImmediately ? hwyScenarioZ - 7.0 : hwyScenarioZ + 2.0;
         const aheadY = slopeProfile ? slopeProfile.evalY(aheadZ) : 0;
-        const aheadIsNissan = !cfg.motorcycle && Math.random() < 0.3;
-        const aheadCar = cfg.motorcycle
-          ? createMotorcycleModel({
-              color: 0xdc2626,
-              isSoftwareGl: this.isSoftwareGl,
-              headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
-            })
-          : createCarModel({
-              color: aheadIsNissan ? 0x1d4ed8 : 0x3b82f6,
-              carModel: aheadIsNissan ? 'nissan_blue' : null,
-              isSoftwareGl: this.isSoftwareGl,
-              headlights: cfg.timeOfDay === 'night' ? 'low' : cfg.weather === 'fog' ? 'fog' : 'off',
-              turnSignal: isStoppedAhead ? 'hazard' : null,
-            });
+        const aheadIsNissan = !cfg.motorcycle && !cfg.truck && !cfg.bus && Math.random() < 0.3;
+        const aheadCar =
+          cfg.motorcycle || cfg.bicycle
+            ? createMotorcycleModel({
+                color: cfg.bicycle ? 0x06b6d4 : 0xdc2626,
+                isSoftwareGl: this.isSoftwareGl,
+                headlights: cfg.timeOfDay === 'night' ? 'low' : 'off',
+              })
+            : createCarModel({
+                color: cfg.truck
+                  ? 0xea580c
+                  : cfg.bus
+                    ? 0x0284c7
+                    : aheadIsNissan
+                      ? 0x1d4ed8
+                      : 0x3b82f6,
+                carModel: cfg.truck
+                  ? 'truck'
+                  : cfg.bus
+                    ? 'bus'
+                    : aheadIsNissan
+                      ? 'nissan_blue'
+                      : null,
+                isSoftwareGl: this.isSoftwareGl,
+                headlights: cfg.timeOfDay === 'night' ? 'low' : cfg.weather === 'fog' ? 'fog' : 'off',
+                turnSignal: isStoppedAhead ? 'hazard' : null,
+              });
         aheadCar.position.set(rightLaneX, aheadY, aheadZ);
         if (slopeProfile) aheadCar.userData?.setPitch?.(slopeProfile.evalPitch(aheadZ));
         segGroup.add(aheadCar);

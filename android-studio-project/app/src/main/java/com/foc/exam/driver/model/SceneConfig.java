@@ -43,6 +43,21 @@ public class SceneConfig {
     public String waitingArmTurn;
     public String exitTurn;
     public String lightColor;
+    public String lightState;
+    public String trafficLightState;
+    public boolean hasCrosswalk;
     public boolean pedestrian;
+    public boolean pedestrians;
+    public boolean policeOfficer;
+    public boolean ambulance;
+    public boolean police;
+    public boolean bus;
+    public boolean taxi;
+    public boolean bicycle;
+    public boolean motorcycle;
+    public boolean rearEmergency;
+    public boolean crossCar;
+    public boolean railway;
     public boolean tram;
+    public String secondCirculatingType;
 }
