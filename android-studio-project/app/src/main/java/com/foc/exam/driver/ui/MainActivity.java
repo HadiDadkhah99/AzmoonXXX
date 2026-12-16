@@ -278,7 +278,7 @@ public class MainActivity extends AppCompatActivity {
         if (parallelBlocked) return;
         String planId = plan != null ? plan.getId() : null;
         String customTitle = (plan != null && !plan.getTitle().isEmpty()) ? plan.getTitle() : null;
-        subscriptionManager.purchaseSubscription(this, planId, new SubscriptionManager.OnSubscriptionResultListener() {
+        subscriptionManager.purchaseSubscription(this, planId, customTitle, new SubscriptionManager.OnSubscriptionResultListener() {
             @Override
             public void onPurchaseSuccess() {
                 wasFullAccessActive = true;

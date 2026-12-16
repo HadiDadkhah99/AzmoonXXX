@@ -175,6 +175,7 @@
     <string name="sub_badge_trial">۲۴ ساعت رایگان فعال</string>
     <string name="sub_badge_expired">پایان دوره رایگان</string>
     <string name="sub_card_title_active">اشتراک ویژه شما فعال است</string>
+    <string name="sub_card_title_named_active_fmt">%1$s فعال است</string>
     <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه بعدی و تمامی تابلوها</string>
     <string name="sub_card_title_trial">دوره رایگان ۲۴ ساعته نصب اول</string>
     <string name="sub_card_title_expired">مهلت رایگان ۲۴ ساعته به پایان رسید</string>

@@ -47,9 +47,10 @@ public class SubscriptionManager {
      * شناسه هش‌شده دستگاه در پارامتر deviceId و هدر X-Device-Id ارسال می‌شود.
      *
      * نمونه پاسخ JSON:
+     * {"active": true, "subscriptionTitle": "اشتراک ماهانه", "trialAllowed": false}
+     * یا در حالت بدون اشتراک:
      * {"active": false, "trialAllowed": true}
-     * یا:
-     * {"active": false, "trialUsed": true}
+     * (به‌جای trialAllowed می‌توان trialUsed هم ارسال کرد.)
      */
     public static final String SUBSCRIPTION_STATUS_URL = "";
 
@@ -67,8 +68,8 @@ public class SubscriptionManager {
     private static final int MAX_RESPONSE_CHARS = 65_536;
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L;
 
+    // فقط اطلاعات زمان‌سنج دوره رایگان در SharedPreferences نگهداری می‌شود؛ هیچ خریدی ذخیره نمی‌شود.
     private static final String PREFS_NAME = "aeenran_sub_prefs_v1";
-    private static final String KEY_SUBSCRIBED = "is_subscribed";
     private static final String KEY_TRIAL_ALLOWED = "trial_allowed";
     private static final String KEY_FIRST_INSTALL_TIME = "first_install_time_ms";
     private static final String KEY_LAST_WALL_MS = "last_seen_wall_ms";
@@ -76,7 +77,6 @@ public class SubscriptionManager {
     private static final String KEY_ACCUMULATED_ELAPSED_MS = "accumulated_elapsed_ms";
     private static final String KEY_CLOCK_TAMPERED = "trial_clock_tampered";
     private static final String KEY_WELCOME_SHOWN = "welcome_trial_shown";
-    private static final String KEY_CACHED_PLANS_JSON = "cached_subscription_plans_json";
 
     public interface OnSubscriptionResultListener {
         void onPurchaseSuccess();
@@ -155,13 +155,34 @@ public class SubscriptionManager {
         thread.setDaemon(true);
         return thread;
     });
+    // وضعیت اشتراک پولی صرفاً در حافظه موقت (RAM) و بر اساس پاسخ سرور در اسپلش نگه داشته می‌شود.
+    private boolean subscribed = false;
+    @NonNull
+    private String activeSubscriptionName = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
 
     private SubscriptionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = this.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        if (isTrialAllowed() && !isSubscribed()) {
+        clearLegacyPurchaseKeys();
+        if (isTrialAllowed()) {
             syncTrialClock();
+        }
+    }
+
+    private void clearLegacyPurchaseKeys() {
+        if (prefs.contains("is_subscribed")
+                || prefs.contains("subscribed_at_ms")
+                || prefs.contains("subscription_type")
+                || prefs.contains("subscription_expires_at_ms")
+                || prefs.contains("cached_subscription_plans_json")) {
+            prefs.edit()
+                    .remove("is_subscribed")
+                    .remove("subscribed_at_ms")
+                    .remove("subscription_type")
+                    .remove("subscription_expires_at_ms")
+                    .remove("cached_subscription_plans_json")
+                    .apply();
         }
     }
 
@@ -177,24 +198,33 @@ public class SubscriptionManager {
     }
 
     // -------------------------------------------------------------------------
-    // وضعیت اشتراک پولی (تشخیص مدت و انقضا سمت سرور)
+    // وضعیت اشتراک پولی (صرفاً در حافظه موقت؛ هرگز ذخیره نمی‌شود)
     // -------------------------------------------------------------------------
 
     public synchronized boolean isSubscribed() {
-        return prefs.getBoolean(KEY_SUBSCRIBED, false);
+        return subscribed;
+    }
+
+    /**
+     * عنوان/نوع اشتراک فعالی که از سمت سرور دریافت شده است (مثلاً «اشتراک هفتگی»، «اشتراک ماهانه» و ...).
+     */
+    @NonNull
+    public synchronized String getActiveSubscriptionName() {
+        return subscribed ? activeSubscriptionName : "";
     }
 
     public synchronized void activateSubscription() {
-        prefs.edit()
-                .putBoolean(KEY_SUBSCRIBED, true)
-                .putBoolean(KEY_WELCOME_SHOWN, true)
-                .apply();
+        activateSubscription(null);
+    }
+
+    public synchronized void activateSubscription(@Nullable String subscriptionName) {
+        this.subscribed = true;
+        this.activeSubscriptionName = subscriptionName != null ? subscriptionName.trim() : "";
     }
 
     public synchronized void clearSubscription() {
-        prefs.edit()
-                .putBoolean(KEY_SUBSCRIBED, false)
-                .apply();
+        this.subscribed = false;
+        this.activeSubscriptionName = "";
     }
 
     // -------------------------------------------------------------------------
@@ -337,16 +367,18 @@ public class SubscriptionManager {
 
     /**
      * شروع فرآیند خرید طرح انتخاب‌شده.
+     * نکته: وضعیت خرید در حافظه دستگاه ذخیره نمی‌شود و در اجرای بعدی برنامه مجدداً از سرور استعلام می‌گردد.
      * در نسخه انتشار نهایی، کد پرداخت خود را اینجا متصل کرده و پس از تایید سرور،
-     * {@link #activateSubscription()} را فراخوانی کنید.
+     * {@link #activateSubscription(String)} را با نام اشتراک فراخوانی کنید.
      */
     public void purchaseSubscription(
             Activity activity,
             @Nullable String planId,
+            @Nullable String planTitle,
             @Nullable OnSubscriptionResultListener listener
     ) {
-        // TODO: اتصال به درگاه پرداخت یا پرداخت درون‌برنامه‌ای با استفاده از planId
-        activateSubscription();
+        // TODO: اتصال به درگاه پرداخت یا پرداخت درون‌برنامه‌ای با استفاده از planId و ثبت در سرور
+        activateSubscription(planTitle);
         if (listener != null) {
             listener.onPurchaseSuccess();
         }
@@ -354,18 +386,18 @@ public class SubscriptionManager {
 
     /**
      * استعلام وضعیت اشتراک و مجاز بودن استفاده از دوره رایگان در ابتدای اجرای برنامه.
+     * تا زمانی که آدرس {@link #SUBSCRIPTION_STATUS_URL} تنظیم نشده باشد، اشتراک پولی غیرفعال (false)
+     * در نظر گرفته می‌شود و هیچ خریدی از اجرای قبلی بازیابی نمی‌شود.
      */
     public void fetchRemoteSubscriptionStatus(@Nullable OnRemoteStatusCheckListener listener) {
         final String endpoint = SUBSCRIPTION_STATUS_URL != null ? SUBSCRIPTION_STATUS_URL.trim() : "";
         networkExecutor.execute(() -> {
             if (endpoint.isEmpty()) {
                 // TODO: آدرس API سرور خود را در SUBSCRIPTION_STATUS_URL وارد کنید.
-                if (isTrialAllowed() && !isSubscribed()) {
-                    syncTrialClock();
-                }
-                final boolean subscribed = isSubscribed();
-                final boolean trialActive = !subscribed && isTrialActive();
-                postStatusChecked(listener, subscribed, trialActive);
+                applyRemoteSubscriptionStatus(false, null, isTrialAllowed());
+                final boolean isSub = isSubscribed();
+                final boolean trialActive = !isSub && isTrialActive();
+                postStatusChecked(listener, isSub, trialActive);
                 return;
             }
 
@@ -376,7 +408,22 @@ public class SubscriptionManager {
                 JSONObject data = root.optJSONObject("data");
                 JSONObject payload = data != null ? data : root;
 
-                boolean subscribed = optBooleanFirst(payload, false, "active", "isActive", "isSubscribed", "subscribed");
+                boolean isActive = optBooleanFirst(payload, false, "active", "isActive", "isSubscribed", "subscribed");
+                String planName = optStringFirst(
+                        payload,
+                        "subscriptionTitle",
+                        "subscription_title",
+                        "subscriptionName",
+                        "subscription_name",
+                        "planTitle",
+                        "plan_title",
+                        "planName",
+                        "plan_name",
+                        "title",
+                        "name",
+                        "type",
+                        "label"
+                );
                 boolean trialAllowed;
                 if (hasAnyKey(payload, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial")) {
                     trialAllowed = optBooleanFirst(payload, true, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial");
@@ -386,7 +433,7 @@ public class SubscriptionManager {
                     trialAllowed = true;
                 }
 
-                applyRemoteSubscriptionStatus(subscribed, trialAllowed);
+                applyRemoteSubscriptionStatus(isActive, planName, trialAllowed);
                 final boolean finalSubscribed = isSubscribed();
                 final boolean finalTrialActive = !finalSubscribed && isTrialActive();
                 postStatusChecked(listener, finalSubscribed, finalTrialActive);
@@ -396,18 +443,26 @@ public class SubscriptionManager {
         });
     }
 
+    public void applyRemoteSubscriptionStatus(boolean subscribed, boolean trialAllowed) {
+        applyRemoteSubscriptionStatus(subscribed, null, trialAllowed);
+    }
+
     /**
-     * اعمال نتیجه دریافتی از سرور:
-     * @param subscribed   آیا کاربر اشتراک فعال دارد؟
-     * @param trialAllowed آیا کاربر مجاز به استفاده از دوره رایگان هست؟ (اگر قبلاً استفاده کرده false ارسال شود)
+     * اعمال نتیجه دریافتی از سرور (بدون ذخیره وضعیت خرید روی حافظه گوشی):
+     * @param subscribed             آیا کاربر اشتراک فعال دارد؟
+     * @param activeSubscriptionName نام/نوع اشتراک ارسال‌شده از سرور (مثلاً «اشتراک هفتگی»)
+     * @param trialAllowed           آیا کاربر مجاز به استفاده از دوره رایگان هست؟ (اگر قبلاً استفاده کرده false ارسال شود)
      */
-    public synchronized void applyRemoteSubscriptionStatus(boolean subscribed, boolean trialAllowed) {
-        boolean welcomeShown = subscribed || prefs.getBoolean(KEY_WELCOME_SHOWN, false);
-        prefs.edit()
-                .putBoolean(KEY_SUBSCRIBED, subscribed)
-                .putBoolean(KEY_TRIAL_ALLOWED, trialAllowed)
-                .putBoolean(KEY_WELCOME_SHOWN, welcomeShown)
-                .apply();
+    public synchronized void applyRemoteSubscriptionStatus(
+            boolean subscribed,
+            @Nullable String activeSubscriptionName,
+            boolean trialAllowed
+    ) {
+        this.subscribed = subscribed;
+        this.activeSubscriptionName = (subscribed && activeSubscriptionName != null)
+                ? activeSubscriptionName.trim()
+                : "";
+        prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, trialAllowed).apply();
         if (!subscribed && trialAllowed) {
             syncTrialClock();
         }
@@ -478,7 +533,6 @@ public class SubscriptionManager {
             throws Exception {
         List<SubscriptionPlan> parsed = parseSubscriptionPlansJson(rawJson);
         cachedPlans = parsed;
-        prefs.edit().putString(KEY_CACHED_PLANS_JSON, rawJson).apply();
         return parsed;
     }
 
@@ -486,17 +540,6 @@ public class SubscriptionManager {
     public synchronized List<SubscriptionPlan> getSubscriptionPlans() {
         if (cachedPlans != null && !cachedPlans.isEmpty()) {
             return cachedPlans;
-        }
-        String savedJson = prefs.getString(KEY_CACHED_PLANS_JSON, null);
-        if (savedJson != null && !savedJson.trim().isEmpty()) {
-            try {
-                List<SubscriptionPlan> restored = parseSubscriptionPlansJson(savedJson);
-                if (!restored.isEmpty()) {
-                    cachedPlans = restored;
-                    return restored;
-                }
-            } catch (Exception ignored) {
-            }
         }
         try {
             List<SubscriptionPlan> fallback = parseSubscriptionPlansJson(getSimulatedSubscriptionPlansJson());
