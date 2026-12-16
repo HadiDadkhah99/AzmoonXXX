@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
@@ -11,9 +13,22 @@ import androidx.annotation.Nullable;
 
 import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.PersianFormat;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * مدیریت دوره آزمایشی رایگان و اشتراک برنامه (مقاوم در برابر دستکاری تاریخ گوشی).
@@ -21,8 +36,26 @@ import java.util.Locale;
  * برای اتصال به درگاه پرداخت واقعی (کافه‌بازار، مایکت، زرین‌پال و ...)،
  * کافیست متد {@link #purchaseSubscription(Activity, SubscriptionType, OnSubscriptionResultListener)} را
  * به کد پرداخت خود متصل کرده و پس از تایید خرید، {@link #activateSubscription(SubscriptionType)} را فراخوانی کنید.
+ *
+ * برای استعلام آنلاین وضعیت اشتراک در صفحه اسپلش، آدرس HTTPS سرویس خود را در
+ * {@link #SUBSCRIPTION_STATUS_URL} قرار دهید یا بدنه متد {@link #fetchRemoteSubscriptionStatus(OnRemoteStatusCheckListener)}
+ * را با وب‌سرویس اختصاصی خود جایگزین کرده و نتیجه را به {@link #applyRemoteSubscriptionStatus(RemoteSubscriptionStatus)} بدهید.
  */
 public class SubscriptionManager {
+    /**
+     * آدرس وب‌سرویس استعلام وضعیت اشتراک کاربر (پیشنهاد می‌شود حتماً با https:// باشد).
+     * شناسه هش‌شده دستگاه به‌صورت پارامتر query و هدر (deviceId و X-Device-Id) ارسال می‌شود.
+     *
+     * نمونه پاسخ JSON مورد انتظار:
+     * {"active": true, "type": "monthly", "expiresAtMs": 1767225600000}
+     * یا در حالت بدون اشتراک:
+     * {"active": false}
+     */
+    public static final String SUBSCRIPTION_STATUS_URL = "";
+
+    private static final int NETWORK_TIMEOUT_MS = 8_000;
+    private static final int MAX_RESPONSE_CHARS = 65_536;
+    private static final long UNIX_SECONDS_THRESHOLD = 1_000_000_000_000L;
     private static final String PREFS_NAME = "aeenran_sub_prefs_v1";
     private static final String KEY_FIRST_INSTALL_TIME = "first_install_time_ms";
     private static final String KEY_LAST_WALL_MS = "last_seen_wall_ms";
@@ -94,9 +127,62 @@ public class SubscriptionManager {
         void onPurchaseCancelledOrFailed(String reason);
     }
 
+    public interface OnRemoteStatusCheckListener {
+        void onStatusChecked(boolean isSubscribed, boolean isTrialActive);
+        void onCheckFailed(@NonNull String errorMessage);
+    }
+
+    public static final class RemoteSubscriptionStatus {
+        private final boolean active;
+        @Nullable
+        private final SubscriptionType subscriptionType;
+        private final long expiresAtMillis;
+
+        public RemoteSubscriptionStatus(
+                boolean active,
+                @Nullable SubscriptionType subscriptionType,
+                long expiresAtMillis
+        ) {
+            this.active = active;
+            this.subscriptionType = subscriptionType;
+            this.expiresAtMillis = expiresAtMillis;
+        }
+
+        public static RemoteSubscriptionStatus active(@Nullable SubscriptionType type) {
+            return new RemoteSubscriptionStatus(true, type, -1L);
+        }
+
+        public static RemoteSubscriptionStatus active(@Nullable SubscriptionType type, long expiresAtMillis) {
+            return new RemoteSubscriptionStatus(true, type, expiresAtMillis);
+        }
+
+        public static RemoteSubscriptionStatus inactive() {
+            return new RemoteSubscriptionStatus(false, null, -1L);
+        }
+
+        public boolean isActive() {
+            return active;
+        }
+
+        @Nullable
+        public SubscriptionType getSubscriptionType() {
+            return subscriptionType;
+        }
+
+        public long getExpiresAtMillis() {
+            return expiresAtMillis;
+        }
+    }
+
     private static volatile SubscriptionManager instance;
     private final Context appContext;
     private final SharedPreferences prefs;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "aeenran-sub-check");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     private SubscriptionManager(Context context) {
         this.appContext = context.getApplicationContext();
@@ -353,12 +439,227 @@ public class SubscriptionManager {
     }
 
     /**
+     * استعلام وضعیت اشتراک کاربر از سرور در ابتدای اجرای برنامه (صفحه اسپلش).
+     * اگر سرور اشتراک را فعال اعلام کند، اشتراک فعال می‌شود؛
+     * در غیر این صورت، اشتراک پولی پاک می‌شود و اگر دوره رایگان ۲۴ ساعته همچنان معتبر باشد فعال می‌ماند.
+     */
+    public void fetchRemoteSubscriptionStatus(@Nullable OnRemoteStatusCheckListener listener) {
+        final String endpoint = SUBSCRIPTION_STATUS_URL != null ? SUBSCRIPTION_STATUS_URL.trim() : "";
+        networkExecutor.execute(() -> {
+            if (endpoint.isEmpty()) {
+                // TODO: آدرس API سرور خود را در SUBSCRIPTION_STATUS_URL وارد کنید.
+                // تا زمانی که آدرس تنظیم نشده، وضعیت فعلی (اشتراک تست محلی یا دوره رایگان) حفظ می‌شود.
+                syncTrialClock();
+                final boolean subscribed = isSubscribed();
+                final boolean trialActive = !subscribed && isTrialActive();
+                postStatusChecked(listener, subscribed, trialActive);
+                return;
+            }
+
+            try {
+                String deviceId = DeviceSecurityHelper.getDeviceFingerprint(appContext);
+                RemoteSubscriptionStatus status = queryRemoteSubscriptionStatus(endpoint, deviceId);
+                applyRemoteSubscriptionStatus(status);
+                final boolean subscribed = isSubscribed();
+                final boolean trialActive = !subscribed && isTrialActive();
+                postStatusChecked(listener, subscribed, trialActive);
+            } catch (Exception e) {
+                final String message = appContext.getString(R.string.splash_error_network);
+                postStatusFailed(listener, message);
+            }
+        });
+    }
+
+    /**
+     * اعمال نتیجه استعلام آنلاین روی وضعیت محلی:
+     * - فعال: فعال‌سازی اشتراک با نوع و تاریخ انقضای دریافتی از سرور
+     * - غیرفعال: حذف اشتراک پولی بدون دستکاری تایمر دوره رایگان (تا در صورت معتبر بودن، رایگان فعال بماند)
+     */
+    public synchronized void applyRemoteSubscriptionStatus(@Nullable RemoteSubscriptionStatus status) {
+        if (status != null && status.isActive()) {
+            SubscriptionType resolvedType = status.getSubscriptionType();
+            long expiresAtMs = status.getExpiresAtMillis();
+            if (resolvedType != null && !resolvedType.isLifetime()
+                    && expiresAtMs > 0L && expiresAtMs <= System.currentTimeMillis()) {
+                clearSubscription();
+                syncTrialClock();
+                return;
+            }
+            activateSubscription(resolvedType, expiresAtMs);
+        } else {
+            clearSubscription();
+            syncTrialClock();
+        }
+    }
+
+    private RemoteSubscriptionStatus queryRemoteSubscriptionStatus(
+            @NonNull String endpointUrl,
+            @NonNull String deviceId
+    ) throws Exception {
+        if (!endpointUrl.startsWith("https://") && !endpointUrl.startsWith("http://")) {
+            throw new IllegalArgumentException("Invalid subscription endpoint scheme");
+        }
+        String separator = endpointUrl.contains("?") ? "&" : "?";
+        String requestUrl = endpointUrl + separator + "deviceId="
+                + URLEncoder.encode(deviceId, StandardCharsets.UTF_8.name());
+
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL(requestUrl);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(NETWORK_TIMEOUT_MS);
+            connection.setReadTimeout(NETWORK_TIMEOUT_MS);
+            connection.setUseCaches(false);
+            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("X-Device-Id", deviceId);
+
+            int code = connection.getResponseCode();
+            if (code < 200 || code >= 300) {
+                throw new IOException("HTTP " + code);
+            }
+
+            String body = readBoundedResponse(connection.getInputStream());
+            return parseRemoteSubscriptionResponse(body);
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    private static String readBoundedResponse(@Nullable InputStream stream) throws IOException {
+        if (stream == null) {
+            throw new IOException("Empty response stream");
+        }
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            char[] buffer = new char[2048];
+            int read;
+            while ((read = reader.read(buffer)) != -1) {
+                if (sb.length() + read > MAX_RESPONSE_CHARS) {
+                    throw new IOException("Response body too large");
+                }
+                sb.append(buffer, 0, read);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static RemoteSubscriptionStatus parseRemoteSubscriptionResponse(@NonNull String rawJson)
+            throws Exception {
+        JSONObject root = new JSONObject(rawJson);
+        JSONObject data = root.optJSONObject("data");
+        JSONObject payload = data != null ? data : root;
+
+        boolean active = optBooleanFirst(payload, "active", "isActive", "isSubscribed", "subscribed");
+        if (!active) {
+            return RemoteSubscriptionStatus.inactive();
+        }
+
+        String typeRaw = optStringFirst(payload, "type", "subscriptionType", "subscription_type", "plan");
+        long expiresAtMs = optLongFirst(payload, -1L, "expiresAtMs", "expires_at_ms", "expiresAt", "expires_at");
+        if (expiresAtMs > 0L && expiresAtMs < UNIX_SECONDS_THRESHOLD) {
+            expiresAtMs *= 1000L;
+        }
+
+        SubscriptionType resolvedType;
+        if (typeRaw != null && !typeRaw.trim().isEmpty()) {
+            resolvedType = SubscriptionType.fromKey(typeRaw);
+        } else if (expiresAtMs > 0L) {
+            long remaining = expiresAtMs - System.currentTimeMillis();
+            resolvedType = remaining <= 10L * DAY_MS ? SubscriptionType.WEEKLY : SubscriptionType.MONTHLY;
+        } else {
+            resolvedType = SubscriptionType.LIFETIME;
+        }
+
+        return RemoteSubscriptionStatus.active(resolvedType, expiresAtMs);
+    }
+
+    private static boolean optBooleanFirst(JSONObject obj, String... keys) {
+        for (String key : keys) {
+            if (obj.has(key) && !obj.isNull(key)) {
+                Object value = obj.opt(key);
+                if (value instanceof Boolean) {
+                    return (Boolean) value;
+                }
+                if (value instanceof Number) {
+                    return ((Number) value).intValue() == 1;
+                }
+                if (value instanceof String) {
+                    String normalized = ((String) value).trim().toLowerCase(Locale.US);
+                    return "true".equals(normalized) || "1".equals(normalized);
+                }
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    private static String optStringFirst(JSONObject obj, String... keys) {
+        for (String key : keys) {
+            if (obj.has(key) && !obj.isNull(key)) {
+                String value = obj.optString(key, null);
+                if (value != null && !value.trim().isEmpty()) {
+                    return value;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static long optLongFirst(JSONObject obj, long fallback, String... keys) {
+        for (String key : keys) {
+            if (obj.has(key) && !obj.isNull(key)) {
+                return obj.optLong(key, fallback);
+            }
+        }
+        return fallback;
+    }
+
+    private void postStatusChecked(
+            @Nullable OnRemoteStatusCheckListener listener,
+            boolean isSubscribed,
+            boolean isTrialActive
+    ) {
+        if (listener == null) return;
+        mainHandler.post(() -> listener.onStatusChecked(isSubscribed, isTrialActive));
+    }
+
+    private void postStatusFailed(
+            @Nullable OnRemoteStatusCheckListener listener,
+            @NonNull String errorMessage
+    ) {
+        if (listener == null) return;
+        mainHandler.post(() -> listener.onCheckFailed(errorMessage));
+    }
+
+    /**
      * فعال‌سازی اشتراک با دریافت نوع اشتراک به‌عنوان ورودی (هفتگی، ماهانه یا دائمی).
      */
     public synchronized void activateSubscription(@Nullable SubscriptionType subscriptionType) {
+        activateSubscription(subscriptionType, -1L);
+    }
+
+    /**
+     * فعال‌سازی اشتراک با نوع اشتراک و زمان انقضای اختیاری (بر حسب میلی‌ثانیه).
+     * اگر برای اشتراک مدت‌دار {@code expiresAtMillis <= 0} باشد، مدت پیش‌فرض همان طرح اعمال می‌شود.
+     */
+    public synchronized void activateSubscription(
+            @Nullable SubscriptionType subscriptionType,
+            long expiresAtMillis
+    ) {
         SubscriptionType resolvedType = subscriptionType != null ? subscriptionType : SubscriptionType.LIFETIME;
         long nowWall = System.currentTimeMillis();
-        long expiresAt = resolvedType.isLifetime() ? -1L : (nowWall + resolvedType.getDurationMs());
+        long expiresAt;
+        if (resolvedType.isLifetime()) {
+            expiresAt = -1L;
+        } else if (expiresAtMillis > 0L) {
+            expiresAt = expiresAtMillis;
+        } else {
+            expiresAt = nowWall + resolvedType.getDurationMs();
+        }
 
         prefs.edit()
                 .putBoolean(KEY_SUBSCRIBED, true)
@@ -384,14 +685,21 @@ public class SubscriptionManager {
     }
 
     /**
-     * متد کمکی برای تست (بازگردانی به حالت بدون اشتراک).
+     * حذف وضعیت اشتراک پولی بدون تغییر دادن تایمر دوره رایگان نصب اول.
      */
-    public void clearSubscriptionForTesting() {
+    public synchronized void clearSubscription() {
         prefs.edit()
                 .putBoolean(KEY_SUBSCRIBED, false)
                 .remove(KEY_SUBSCRIBED_AT)
                 .remove(KEY_SUBSCRIPTION_TYPE)
                 .remove(KEY_SUBSCRIPTION_EXPIRES_AT)
                 .apply();
+    }
+
+    /**
+     * متد کمکی برای تست (بازگردانی به حالت بدون اشتراک).
+     */
+    public void clearSubscriptionForTesting() {
+        clearSubscription();
     }
 }

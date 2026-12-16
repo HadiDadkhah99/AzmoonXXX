@@ -261,4 +261,12 @@
     <string name="mistakes_results_headline_cleared">عالی! تمام اشتباهات این مرور برطرف شد</string>
     <string name="mistakes_results_subtitle_passed_fmt">به تمام %1$s سوال این مرور پاسخ صحیح دادید و همگی از لیست اشتباهات حذف شدند.</string>
     <string name="mistakes_results_subtitle_failed_fmt">%1$s سوال از %2$s سوال پاسخ صحیح داده شد و حذف گردید؛ %3$s مورد باقی‌مانده همچنان در لیست مرور است.</string>
+
+    <!-- Splash Screen -->
+    <string name="splash_tagline">آموزش و آزمون هوشمند آیین‌نامه رانندگی</string>
+    <string name="splash_checking_status">در حال بررسی وضعیت اشتراک…</string>
+    <string name="splash_error_network">خطا در دریافت وضعیت اشتراک. لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="splash_btn_retry">تلاش مجدد</string>
+    <string name="splash_version_fmt">نسخه %1$s</string>
+    <string name="cd_splash_logo">لوگوی آیین‌ران</string>
 </resources>

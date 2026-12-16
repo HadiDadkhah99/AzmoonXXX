@@ -1,5 +1,6 @@
 package com.foc.exam.driver.ui;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -174,8 +175,8 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
-    public static void showParallelEnvironmentBlockedDialog(MainActivity activity) {
-        if (activity == null || activity.isFinishing()) return;
+    public static void showParallelEnvironmentBlockedDialog(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         dismissActiveDialog();
 
         Dialog dialog = new Dialog(activity);
@@ -272,7 +273,7 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
-    private static void applyDialogWindowStyle(Dialog dialog, MainActivity activity) {
+    private static void applyDialogWindowStyle(Dialog dialog, Activity activity) {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
