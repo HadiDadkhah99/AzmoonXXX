@@ -21,15 +21,20 @@ import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.api.model.wallet.SkuPayment;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
 import com.foc.exam.driver.ui.fragment.QuizFragment;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
+import com.foc.exam.driver.util.myket.MyketInAppPurchase;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
+import org.greenrobot.eventbus.EventBus;
+
 public class MainActivity extends AppCompatActivity {
+    private MyketInAppPurchase myketInAppPurchase;
     private static final long TRIAL_WATCH_INTERVAL_MS = 1000L;
 
     private ActivityMainBinding binding;
@@ -53,9 +58,15 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        //init myket payment
+        myketInAppPurchase = new MyketInAppPurchase(this);
+
+
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
         subscriptionManager = SubscriptionManager.getInstance(this);
         viewModel = new MainObservableViewModel(this);
@@ -201,6 +212,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        myketInAppPurchase.disposePayment();
+
+        EventBus.getDefault().unregister(this);
         stopTrialWatcher();
         super.onDestroy();
     }
@@ -254,54 +268,32 @@ public class MainActivity extends AppCompatActivity {
     public void openSubscriptionPlansOnProfile() {
         if (parallelBlocked || isFinishing() || isDestroyed()) return;
         if (navController == null) {
-            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this);
             return;
         }
         NavDestination current = navController.getCurrentDestination();
         boolean alreadyOnProfile = current != null && current.getId() == R.id.profileFragment;
         if (alreadyOnProfile) {
-            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+            SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this);
             return;
         }
         navigateToTab(binding.navProfileTab, R.id.profileFragment);
         binding.mainRoot.postDelayed(() -> {
             if (!isFinishing() && !isDestroyed() && !parallelBlocked) {
-                SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this, null);
+                SubscriptionDialogHelper.showSubscriptionPlansBottomSheet(this);
             }
         }, 240L);
     }
 
     public void activateSubscription(
-            @Nullable SubscriptionManager.SubscriptionPlan plan,
-            @Nullable Runnable onSuccess
+            @Nullable SubscriptionManager.SubscriptionPlan plan
+
     ) {
         if (parallelBlocked) return;
         String planId = plan != null ? plan.getId() : null;
-        String customTitle = (plan != null && !plan.getTitle().isEmpty()) ? plan.getTitle() : null;
-        subscriptionManager.purchaseSubscription(this, planId, customTitle, new SubscriptionManager.OnSubscriptionResultListener() {
-            @Override
-            public void onPurchaseSuccess() {
-                wasFullAccessActive = true;
-                stopTrialWatcher();
-                if (viewModel != null) {
-                    viewModel.refreshSubscriptionState();
-                }
-                String toastText = customTitle != null
-                        ? getString(R.string.sub_activated_plan_toast_fmt, customTitle)
-                        : getString(R.string.sub_activated_toast);
-                Toast.makeText(MainActivity.this, toastText, Toast.LENGTH_SHORT).show();
-                if (onSuccess != null) {
-                    onSuccess.run();
-                }
-            }
 
-            @Override
-            public void onPurchaseCancelledOrFailed(String reason) {
-                if (reason != null && !reason.isEmpty()) {
-                    Toast.makeText(MainActivity.this, reason, Toast.LENGTH_SHORT).show();
-                }
-            }
-        });
+
+        EventBus.getDefault().post(new SkuPayment(planId));
     }
 
     public void purchaseSubscription(@Nullable Runnable onSuccess) {

@@ -365,24 +365,6 @@ public class SubscriptionManager {
     // خرید اشتراک و همگام‌سازی اولیه در اسپلش
     // -------------------------------------------------------------------------
 
-    /**
-     * شروع فرآیند خرید طرح انتخاب‌شده.
-     * نکته: وضعیت خرید در حافظه دستگاه ذخیره نمی‌شود و در اجرای بعدی برنامه مجدداً از سرور استعلام می‌گردد.
-     * در نسخه انتشار نهایی، کد پرداخت خود را اینجا متصل کرده و پس از تایید سرور،
-     * {@link #activateSubscription(String)} را با نام اشتراک فراخوانی کنید.
-     */
-    public void purchaseSubscription(
-            Activity activity,
-            @Nullable String planId,
-            @Nullable String planTitle,
-            @Nullable OnSubscriptionResultListener listener
-    ) {
-        // TODO: اتصال به درگاه پرداخت یا پرداخت درون‌برنامه‌ای با استفاده از planId و ثبت در سرور
-        activateSubscription(planTitle);
-        if (listener != null) {
-            listener.onPurchaseSuccess();
-        }
-    }
 
     /**
      * استعلام وضعیت اشتراک و مجاز بودن استفاده از دوره رایگان در ابتدای اجرای برنامه.
@@ -505,21 +487,21 @@ public class SubscriptionManager {
     public static String getSimulatedSubscriptionPlansJson() {
         return "[\n"
                 + "  {\n"
-                + "    \"id\": \"weekly\",\n"
+                + "    \"id\": \"week1\",\n"
                 + "    \"title\": \"اشتراک هفتگی\",\n"
                 + "    \"description\": \"۷ روز دسترسی کامل به تمام امکانات برنامه\",\n"
                 + "    \"price\": 35000,\n"
                 + "    \"isBestValue\": false\n"
                 + "  },\n"
                 + "  {\n"
-                + "    \"id\": \"monthly\",\n"
+                + "    \"id\": \"week4\",\n"
                 + "    \"title\": \"اشتراک ماهانه\",\n"
                 + "    \"description\": \"۳۰ روز دسترسی کامل و بدون محدودیت\",\n"
                 + "    \"price\": 99000,\n"
                 + "    \"isBestValue\": false\n"
                 + "  },\n"
                 + "  {\n"
-                + "    \"id\": \"lifetime\",\n"
+                + "    \"id\": \"week3000\",\n"
                 + "    \"title\": \"اشتراک دائمی\",\n"
                 + "    \"description\": \"دسترسی همیشگی و بدون نیاز به تمدید\",\n"
                 + "    \"price\": 200000,\n"

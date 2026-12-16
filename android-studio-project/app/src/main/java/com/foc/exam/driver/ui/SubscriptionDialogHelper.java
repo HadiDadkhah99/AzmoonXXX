@@ -62,8 +62,7 @@ public final class SubscriptionDialogHelper {
     }
 
     public static void showSubscriptionPlansBottomSheet(
-            MainActivity activity,
-            @Nullable Runnable onPurchaseCompleted
+            MainActivity activity
     ) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
         dismissActiveDialog();
@@ -133,7 +132,7 @@ public final class SubscriptionDialogHelper {
 
             card.setOnClickListener(v -> {
                 sheetDialog.dismiss();
-                activity.activateSubscription(plan, onPurchaseCompleted);
+                activity.activateSubscription(plan);
             });
 
             plansContainer.addView(card);

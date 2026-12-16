@@ -14,6 +14,14 @@ android {
         versionName "1.0.0"
 
         buildConfigField "int", "TRIAL_DURATION_SECONDS", "60"
+
+        def marketApplicationId = "ir.mservices.market"
+        def marketBindAddress = "ir.mservices.market.InAppBillingService.BIND"
+        manifestPlaceholders = [marketApplicationId: "${marketApplicationId}",
+                                marketBindAddress  : "${marketBindAddress}",
+                                marketPermission   : "${marketApplicationId}.BILLING"]
+        buildConfigField "String", "IAB_PUBLIC_KEY", "\"MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDHnCNpwilsl6bi9M7O6Sh+RZMygk0PS6I5pANvOGN84/3NWxmsELudZeNCbr7DT1X71Dub9aJFqZ2MyH0tD7zHJCoFJX4fZ7/T4PDyKNDnNsabHG7DSrTWO+LNfrrHmI1mZG+XFTEk5WNYaT7iMLypFv0NdU1hhvAojB6OoagFewIDAQAB\""
+
     }
 
     buildTypes {
@@ -52,4 +60,9 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.10.0'
     implementation 'com.google.code.gson:gson:2.10.1'
     implementation 'com.github.samanzamani:PersianDate:1.7.1'
+
+    implementation 'ir.myket:billing:2.3'
+    implementation 'org.greenrobot:eventbus:3.3.1'
+    implementation 'com.google.code.gson:gson:2.15.0'
+
 }

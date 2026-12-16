@@ -258,4 +258,12 @@
     <string name="splash_version_fmt">نسخه %1$s</string>
     <string name="cd_splash_logo">لوگوی آیین‌ران</string>
     <string name="sub_plan_price_toman_fmt">%1$s تومان</string>
+
+    <string name="please_install_myket" translatable="false">لطفا اپلیکیشن مایکت را نصب کنید</string>
+
+    <string name="err_payment_1" translatable="false">بروز خطای 001 در انجام پرداخت</string>
+    <string name="err_payment_2" translatable="false">بروز خطا در عملیات پرداخت . مجدد تلاش فرمایید</string>
+    <string name="err_payment_3" translatable="false">بروز خطای 003 در انجام پرداخت</string>
+    <string name="err_payment_4" translatable="false">بروز خطای 004 در انجام پرداخت</string>
+    <string name="err_payment_9" translatable="false">بروز خطای 009 در انجام پرداخت</string>
 </resources>

@@ -19,4 +19,19 @@
     <color name="status_err_dark">#BE123C</color>
     <color name="status_warn">#F59E0B</color>
     <color name="white">#FFFFFF</color>
+    <color name="orange1">#FFEA28</color>
+    <color name="orange2">#FFD428</color>
+    <color name="black">#FF000000</color>
+    <color name="gray_0">#858585</color>
+    <color name="gray_1">#BEC2CE</color>
+    <color name="gray_2">#F7F7F7</color>
+    <color name="red_0">#F17079</color>
+    <color name="red_1">#FF5A7C</color>
+    <color name="red_2">#F94444</color>
+    <color name="green_1">#13DB69</color>
+    <color name="green_2">#84DB13</color>
+    <color name="blue_1">#276FFF</color>
+    <color name="blue_2">#0D53E1</color>
+    <color name="app_blue2">#714d8b</color>
+    <color name="hint_color">#BDBDBD</color>
 </resources>
