@@ -29,14 +29,13 @@ import java.util.List;
  * (در صورت فعال بودن، اشتراک را فعال می‌کند و در غیر این صورت دوره رایگان معتبر را حفظ می‌کند).
  */
 public class SplashActivity extends AppCompatActivity {
-    private static final long MIN_SPLASH_DURATION_MS = 700L;
+    private static final long MIN_SPLASH_DURATION_MS = 1500L;
 
     private SubscriptionManager subscriptionManager;
     private View splashRoot;
     private View brandGroup;
     private View loadingGroup;
     private View errorGroup;
-    private TextView tvStatus;
     private TextView tvError;
     private Button btnRetry;
 
@@ -56,7 +55,6 @@ public class SplashActivity extends AppCompatActivity {
         brandGroup = findViewById(R.id.splashBrandGroup);
         loadingGroup = findViewById(R.id.splashLoadingGroup);
         errorGroup = findViewById(R.id.splashErrorGroup);
-        tvStatus = findViewById(R.id.tvSplashStatus);
         tvError = findViewById(R.id.tvSplashError);
         btnRetry = findViewById(R.id.btnSplashRetry);
         TextView tvVersion = findViewById(R.id.tvSplashVersion);
@@ -96,7 +94,6 @@ public class SplashActivity extends AppCompatActivity {
         }
         isChecking = true;
         checkStartedAtMs = SystemClock.elapsedRealtime();
-        tvStatus.setText(R.string.splash_checking_status);
         showLoadingState();
 
         subscriptionManager.fetchRemoteSubscriptionStatus(
@@ -123,7 +120,6 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void loadSubscriptionPlans() {
-        tvStatus.setText(R.string.splash_loading_plans);
         subscriptionManager.fetchSubscriptionPlans(
                 new SubscriptionManager.OnSubscriptionPlansListener() {
                     @Override

@@ -96,14 +96,7 @@
                 android:indeterminate="true"
                 android:indeterminateTint="@color/tab_active" />
 
-            <TextView
-                android:id="@+id/tvSplashStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/splash_checking_status"
-                android:textColor="#E2E8F0"
-                android:textSize="12.5sp" />
+
         </LinearLayout>
 
         <LinearLayout
