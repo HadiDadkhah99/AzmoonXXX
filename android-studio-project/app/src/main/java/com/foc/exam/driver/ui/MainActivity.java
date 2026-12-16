@@ -271,40 +271,14 @@ public class MainActivity extends AppCompatActivity {
         }, 240L);
     }
 
-    public void activateSubscription(SubscriptionManager.SubscriptionType subscriptionType) {
-        activateSubscription(subscriptionType, null);
-    }
-
-    public void activateSubscription(String subscriptionTypeKey) {
-        activateSubscription(SubscriptionManager.SubscriptionType.fromKey(subscriptionTypeKey), null);
-    }
-
     public void activateSubscription(
             @Nullable SubscriptionManager.SubscriptionPlan plan,
             @Nullable Runnable onSuccess
     ) {
-        SubscriptionManager.SubscriptionType type =
-                plan != null ? plan.getType() : SubscriptionManager.SubscriptionType.LIFETIME;
-        String customTitle = (plan != null && !plan.getTitle().isEmpty()) ? plan.getTitle() : null;
-        activateSubscriptionInternal(type, customTitle, onSuccess);
-    }
-
-    public void activateSubscription(
-            SubscriptionManager.SubscriptionType subscriptionType,
-            @Nullable Runnable onSuccess
-    ) {
-        activateSubscriptionInternal(subscriptionType, null, onSuccess);
-    }
-
-    private void activateSubscriptionInternal(
-            @Nullable SubscriptionManager.SubscriptionType subscriptionType,
-            @Nullable String customPlanTitle,
-            @Nullable Runnable onSuccess
-    ) {
         if (parallelBlocked) return;
-        SubscriptionManager.SubscriptionType resolvedType =
-                subscriptionType != null ? subscriptionType : SubscriptionManager.SubscriptionType.LIFETIME;
-        subscriptionManager.purchaseSubscription(this, resolvedType, new SubscriptionManager.OnSubscriptionResultListener() {
+        String planId = plan != null ? plan.getId() : null;
+        String customTitle = (plan != null && !plan.getTitle().isEmpty()) ? plan.getTitle() : null;
+        subscriptionManager.purchaseSubscription(this, planId, new SubscriptionManager.OnSubscriptionResultListener() {
             @Override
             public void onPurchaseSuccess() {
                 wasFullAccessActive = true;
@@ -312,14 +286,10 @@ public class MainActivity extends AppCompatActivity {
                 if (viewModel != null) {
                     viewModel.refreshSubscriptionState();
                 }
-                String planTitle = (customPlanTitle != null && !customPlanTitle.isEmpty())
-                        ? customPlanTitle
-                        : subscriptionManager.getPlanTitle(resolvedType);
-                Toast.makeText(
-                        MainActivity.this,
-                        getString(R.string.sub_activated_plan_toast_fmt, planTitle),
-                        Toast.LENGTH_SHORT
-                ).show();
+                String toastText = customTitle != null
+                        ? getString(R.string.sub_activated_plan_toast_fmt, customTitle)
+                        : getString(R.string.sub_activated_toast);
+                Toast.makeText(MainActivity.this, toastText, Toast.LENGTH_SHORT).show();
                 if (onSuccess != null) {
                     onSuccess.run();
                 }
