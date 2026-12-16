@@ -266,4 +266,5 @@
     <string name="err_payment_3" translatable="false">بروز خطای 003 در انجام پرداخت</string>
     <string name="err_payment_4" translatable="false">بروز خطای 004 در انجام پرداخت</string>
     <string name="err_payment_9" translatable="false">بروز خطای 009 در انجام پرداخت</string>
+    <string name="err" translatable="false">خطا در برقراری ارتباط با سرور. لطفاً دوباره تلاش کنید.</string>
 </resources>

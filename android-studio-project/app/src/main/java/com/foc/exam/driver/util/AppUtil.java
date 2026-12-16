@@ -1,6 +1,8 @@
 package com.foc.exam.driver.util;
 
 
+import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,43 +10,53 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 
 import com.foc.exam.driver.R;
 import com.google.android.material.snackbar.BaseTransientBottomBar;
 import com.google.android.material.snackbar.Snackbar;
 
-
-
 public class AppUtil {
 
-
-
     /**
-     * 0-> normal
-     * 1->success
-     * 2->failed
+     * 0 -> normal
+     * 1 -> success
+     * 2 -> failed
+     * 3 -> warning
      */
     public static void showSnackBar(View view, String message, int type) {
-
-        View myView = LayoutInflater.from(view.getContext()).inflate(R.layout.snack_bar_layout, null, false);
+        if (view == null || message == null || message.trim().isEmpty()) {
+            return;
+        }
+        Context context = view.getContext();
+        View myView = LayoutInflater.from(context).inflate(R.layout.snack_bar_layout, null, false);
 
         Snackbar snackbar = Snackbar.make(view, message, BaseTransientBottomBar.LENGTH_LONG);
         View snackView = snackbar.getView();
-        snackView.setBackground(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        snackView.setBackground(new ColorDrawable(Color.TRANSPARENT));
+        snackView.setPadding(0, 0, 0, 0);
         ((ViewGroup) snackView).removeAllViews();
         ((ViewGroup) snackView).addView(myView);
-
 
         TextView textView = myView.findViewById(R.id.text_snack_bar);
         CardView cardView = myView.findViewById(R.id.snackCardView);
 
-        cardView.setCardBackgroundColor(type == 0 ? view.getResources().getColor(R.color.white) : type == 1 ? view.getResources().getColor(R.color.green_1) : type == 2 ? view.getResources().getColor(R.color.red_2):type == 3 ? view.getResources().getColor(R.color.orange2) : view.getResources().getColor(R.color.white));
-        textView.setTextColor(type == 0 ? view.getResources().getColor(R.color.black) : view.getResources().getColor(R.color.white));
+        int bgColorRes;
+        if (type == 1) {
+            bgColorRes = R.color.green_1;
+        } else if (type == 2) {
+            bgColorRes = R.color.red_2;
+        } else if (type == 3) {
+            bgColorRes = R.color.orange2;
+        } else {
+            bgColorRes = R.color.white;
+        }
+        int textColorRes = (type == 0 || type == 3) ? R.color.black : R.color.white;
 
+        cardView.setCardBackgroundColor(ContextCompat.getColor(context, bgColorRes));
+        textView.setTextColor(ContextCompat.getColor(context, textColorRes));
         textView.setText(message);
 
         snackbar.show();
-
     }
-
 }

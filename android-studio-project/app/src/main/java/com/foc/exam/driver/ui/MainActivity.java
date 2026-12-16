@@ -6,8 +6,6 @@ import android.os.Looper;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
-import android.widget.Toast;
-
 import androidx.annotation.IdRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -63,14 +61,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        //init myket payment
-        myketInAppPurchase = new MyketInAppPurchase(this);
-
-
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
         subscriptionManager = SubscriptionManager.getInstance(this);
         viewModel = new MainObservableViewModel(this);
         binding.setVm(viewModel);
+
+        // init myket payment
+        myketInAppPurchase = new MyketInAppPurchase(this, (sku, planTitle) ->
+                handlePurchaseSuccess(planTitle));
 
         EdgeToEdgeHelper.setup(
                 this,
@@ -212,9 +210,10 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        myketInAppPurchase.disposePayment();
-
-        EventBus.getDefault().unregister(this);
+        if (myketInAppPurchase != null) {
+            myketInAppPurchase.release();
+            myketInAppPurchase = null;
+        }
         stopTrialWatcher();
         super.onDestroy();
     }
@@ -285,15 +284,21 @@ public class MainActivity extends AppCompatActivity {
         }, 240L);
     }
 
-    public void activateSubscription(
-            @Nullable SubscriptionManager.SubscriptionPlan plan
+    public void activateSubscription(@Nullable SubscriptionManager.SubscriptionPlan plan) {
+        if (parallelBlocked || plan == null) return;
+        String planId = plan.getId().trim();
+        if (planId.isEmpty()) return;
+        EventBus.getDefault().post(new SkuPayment(planId, plan.getTitle()));
+    }
 
-    ) {
-        if (parallelBlocked) return;
-        String planId = plan != null ? plan.getId() : null;
-
-
-        EventBus.getDefault().post(new SkuPayment(planId));
+    private void handlePurchaseSuccess(@Nullable String planTitle) {
+        if (isFinishing() || isDestroyed() || parallelBlocked) return;
+        subscriptionManager.activateSubscription(planTitle);
+        wasFullAccessActive = true;
+        stopTrialWatcher();
+        if (viewModel != null) {
+            viewModel.refreshSubscriptionState();
+        }
     }
 
     public void purchaseSubscription(@Nullable Runnable onSuccess) {

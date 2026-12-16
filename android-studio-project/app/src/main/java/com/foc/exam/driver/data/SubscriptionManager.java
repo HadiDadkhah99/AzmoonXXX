@@ -1,6 +1,5 @@
 package com.foc.exam.driver.data;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -77,11 +76,6 @@ public class SubscriptionManager {
     private static final String KEY_ACCUMULATED_ELAPSED_MS = "accumulated_elapsed_ms";
     private static final String KEY_CLOCK_TAMPERED = "trial_clock_tampered";
     private static final String KEY_WELCOME_SHOWN = "welcome_trial_shown";
-
-    public interface OnSubscriptionResultListener {
-        void onPurchaseSuccess();
-        void onPurchaseCancelledOrFailed(String reason);
-    }
 
     public interface OnRemoteStatusCheckListener {
         void onStatusChecked(boolean isSubscribed, boolean isTrialActive);

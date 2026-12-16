@@ -13,8 +13,12 @@ public class SkuPayment {
         @SerializedName("sku")
         public String sku;
 
-        public SkuPayment( String sku){
-                this.sku=sku;
+        public SkuPayment(String sku) {
+            this(sku, null);
         }
 
+        public SkuPayment(String sku, String name) {
+            this.sku = sku;
+            this.name = name;
+        }
     }
