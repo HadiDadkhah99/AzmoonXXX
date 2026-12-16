@@ -10,6 +10,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -20,6 +21,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.lang.ref.WeakReference;
+import java.util.List;
 
 public final class SubscriptionDialogHelper {
     private static WeakReference<Dialog> activeDialogRef;
@@ -84,23 +86,59 @@ public final class SubscriptionDialogHelper {
             }
         });
 
-        View cardWeekly = sheetView.findViewById(R.id.cardPlanWeekly);
-        View cardMonthly = sheetView.findViewById(R.id.cardPlanMonthly);
-        View cardLifetime = sheetView.findViewById(R.id.cardPlanLifetime);
+        LayoutInflater inflater = LayoutInflater.from(activity);
+        LinearLayout plansContainer = sheetView.findViewById(R.id.plansContainer);
         Button btnClose = sheetView.findViewById(R.id.btnClosePlansSheet);
 
-        cardWeekly.setOnClickListener(v -> {
-            sheetDialog.dismiss();
-            activity.activateSubscription(SubscriptionManager.SubscriptionType.WEEKLY, onPurchaseCompleted);
-        });
-        cardMonthly.setOnClickListener(v -> {
-            sheetDialog.dismiss();
-            activity.activateSubscription(SubscriptionManager.SubscriptionType.MONTHLY, onPurchaseCompleted);
-        });
-        cardLifetime.setOnClickListener(v -> {
-            sheetDialog.dismiss();
-            activity.activateSubscription(SubscriptionManager.SubscriptionType.LIFETIME, onPurchaseCompleted);
-        });
+        List<SubscriptionManager.SubscriptionPlan> plans =
+                SubscriptionManager.getInstance(activity).getSubscriptionPlans();
+        int cardSpacingPx = Math.round(10f * activity.getResources().getDisplayMetrics().density);
+
+        plansContainer.removeAllViews();
+        for (int i = 0; i < plans.size(); i++) {
+            final SubscriptionManager.SubscriptionPlan plan = plans.get(i);
+            View card = inflater.inflate(R.layout.item_subscription_plan, plansContainer, false);
+
+            if (i > 0) {
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) card.getLayoutParams();
+                params.topMargin = cardSpacingPx;
+                card.setLayoutParams(params);
+            }
+
+            TextView tvTitle = card.findViewById(R.id.tvPlanTitle);
+            TextView tvBestBadge = card.findViewById(R.id.tvPlanBestBadge);
+            TextView tvDescription = card.findViewById(R.id.tvPlanDescription);
+            TextView tvPrice = card.findViewById(R.id.tvPlanPrice);
+
+            tvTitle.setText(plan.getTitle());
+            tvPrice.setText(plan.getPriceText());
+
+            if (plan.getDescription().isEmpty()) {
+                tvDescription.setVisibility(View.GONE);
+            } else {
+                tvDescription.setVisibility(View.VISIBLE);
+                tvDescription.setText(plan.getDescription());
+            }
+
+            boolean isBest = plan.isBestValue();
+            int padStart = card.getPaddingStart();
+            int padTop = card.getPaddingTop();
+            int padEnd = card.getPaddingEnd();
+            int padBottom = card.getPaddingBottom();
+            card.setBackgroundResource(isBest
+                    ? R.drawable.bg_plan_card_featured
+                    : R.drawable.bg_plan_card_standard);
+            card.setPaddingRelative(padStart, padTop, padEnd, padBottom);
+            tvBestBadge.setVisibility(isBest ? View.VISIBLE : View.GONE);
+
+            card.setOnClickListener(v -> {
+                sheetDialog.dismiss();
+                activity.activateSubscription(plan, onPurchaseCompleted);
+            });
+
+            plansContainer.addView(card);
+        }
+
         btnClose.setOnClickListener(v -> sheetDialog.dismiss());
 
         activePlansSheetRef = new WeakReference<>(sheetDialog);

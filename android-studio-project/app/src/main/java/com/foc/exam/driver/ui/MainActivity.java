@@ -280,7 +280,25 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void activateSubscription(
+            @Nullable SubscriptionManager.SubscriptionPlan plan,
+            @Nullable Runnable onSuccess
+    ) {
+        SubscriptionManager.SubscriptionType type =
+                plan != null ? plan.getType() : SubscriptionManager.SubscriptionType.LIFETIME;
+        String customTitle = (plan != null && !plan.getTitle().isEmpty()) ? plan.getTitle() : null;
+        activateSubscriptionInternal(type, customTitle, onSuccess);
+    }
+
+    public void activateSubscription(
             SubscriptionManager.SubscriptionType subscriptionType,
+            @Nullable Runnable onSuccess
+    ) {
+        activateSubscriptionInternal(subscriptionType, null, onSuccess);
+    }
+
+    private void activateSubscriptionInternal(
+            @Nullable SubscriptionManager.SubscriptionType subscriptionType,
+            @Nullable String customPlanTitle,
             @Nullable Runnable onSuccess
     ) {
         if (parallelBlocked) return;
@@ -294,7 +312,9 @@ public class MainActivity extends AppCompatActivity {
                 if (viewModel != null) {
                     viewModel.refreshSubscriptionState();
                 }
-                String planTitle = subscriptionManager.getPlanTitle(resolvedType);
+                String planTitle = (customPlanTitle != null && !customPlanTitle.isEmpty())
+                        ? customPlanTitle
+                        : subscriptionManager.getPlanTitle(resolvedType);
                 Toast.makeText(
                         MainActivity.this,
                         getString(R.string.sub_activated_plan_toast_fmt, planTitle),

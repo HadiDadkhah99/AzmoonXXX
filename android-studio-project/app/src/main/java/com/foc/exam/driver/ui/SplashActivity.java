@@ -21,6 +21,8 @@ import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.PersianFormat;
 
+import java.util.List;
+
 /**
  * صفحه اسپلش ابتدایی برنامه:
  * پیش از ورود به صفحه اصلی، وضعیت اشتراک کاربر را از سرور بررسی می‌کند
@@ -34,6 +36,7 @@ public class SplashActivity extends AppCompatActivity {
     private View brandGroup;
     private View loadingGroup;
     private View errorGroup;
+    private TextView tvStatus;
     private TextView tvError;
     private Button btnRetry;
 
@@ -53,6 +56,7 @@ public class SplashActivity extends AppCompatActivity {
         brandGroup = findViewById(R.id.splashBrandGroup);
         loadingGroup = findViewById(R.id.splashLoadingGroup);
         errorGroup = findViewById(R.id.splashErrorGroup);
+        tvStatus = findViewById(R.id.tvSplashStatus);
         tvError = findViewById(R.id.tvSplashError);
         btnRetry = findViewById(R.id.btnSplashRetry);
         TextView tvVersion = findViewById(R.id.tvSplashVersion);
@@ -92,25 +96,18 @@ public class SplashActivity extends AppCompatActivity {
         }
         isChecking = true;
         checkStartedAtMs = SystemClock.elapsedRealtime();
+        tvStatus.setText(R.string.splash_checking_status);
         showLoadingState();
 
         subscriptionManager.fetchRemoteSubscriptionStatus(
                 new SubscriptionManager.OnRemoteStatusCheckListener() {
                     @Override
                     public void onStatusChecked(boolean isSubscribed, boolean isTrialActive) {
-                        isChecking = false;
                         if (isFinishing() || isDestroyed() || hasNavigated) {
+                            isChecking = false;
                             return;
                         }
-                        long elapsed = SystemClock.elapsedRealtime() - checkStartedAtMs;
-                        long remainingDelay = Math.max(0L, MIN_SPLASH_DURATION_MS - elapsed);
-                        if (remainingDelay == 0L) {
-                            openMainActivity();
-                        } else {
-                            cancelPendingNavigation();
-                            pendingNavigation = SplashActivity.this::openMainActivity;
-                            mainHandler.postDelayed(pendingNavigation, remainingDelay);
-                        }
+                        loadSubscriptionPlans();
                     }
 
                     @Override
@@ -123,6 +120,43 @@ public class SplashActivity extends AppCompatActivity {
                     }
                 }
         );
+    }
+
+    private void loadSubscriptionPlans() {
+        tvStatus.setText(R.string.splash_loading_plans);
+        subscriptionManager.fetchSubscriptionPlans(
+                new SubscriptionManager.OnSubscriptionPlansListener() {
+                    @Override
+                    public void onPlansLoaded(@NonNull List<SubscriptionManager.SubscriptionPlan> plans) {
+                        isChecking = false;
+                        if (isFinishing() || isDestroyed() || hasNavigated) {
+                            return;
+                        }
+                        proceedAfterMinDuration();
+                    }
+
+                    @Override
+                    public void onPlansLoadFailed(@NonNull String errorMessage) {
+                        isChecking = false;
+                        if (isFinishing() || isDestroyed() || hasNavigated) {
+                            return;
+                        }
+                        showErrorState(errorMessage);
+                    }
+                }
+        );
+    }
+
+    private void proceedAfterMinDuration() {
+        long elapsed = SystemClock.elapsedRealtime() - checkStartedAtMs;
+        long remainingDelay = Math.max(0L, MIN_SPLASH_DURATION_MS - elapsed);
+        if (remainingDelay == 0L) {
+            openMainActivity();
+        } else {
+            cancelPendingNavigation();
+            pendingNavigation = this::openMainActivity;
+            mainHandler.postDelayed(pendingNavigation, remainingDelay);
+        }
     }
 
     private void showLoadingState() {
