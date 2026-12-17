@@ -46,10 +46,10 @@ public class SubscriptionManager {
      * شناسه هش‌شده دستگاه در پارامتر deviceId و هدر X-Device-Id ارسال می‌شود.
      *
      * نمونه پاسخ JSON:
-     * {"active": true, "subscriptionTitle": "اشتراک ماهانه", "trialAllowed": false}
+     * {"active": true, "subscriptionTitle": "اشتراک ماهانه", "trialAllowed": false, "trialDurationSeconds": 259200}
      * یا در حالت بدون اشتراک:
-     * {"active": false, "trialAllowed": true}
-     * (به‌جای trialAllowed می‌توان trialUsed هم ارسال کرد.)
+     * {"active": false, "trialAllowed": true, "trialDurationSeconds": 259200}
+     * (به‌جای trialAllowed می‌توان trialUsed هم ارسال کرد؛ trialDurationSeconds مدت دوره رایگان به ثانیه است.)
      */
     public static final String SUBSCRIPTION_STATUS_URL = "";
 
@@ -59,17 +59,25 @@ public class SubscriptionManager {
      */
     public static final String SUBSCRIPTION_PLANS_URL = "";
 
-    public static final long TRIAL_DURATION_MS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS) * 1000L;
+    /**
+     * مدت دوره رایگان شبیه‌سازی‌شده (به ثانیه) برای تست تا زمانی که {@link #SUBSCRIPTION_STATUS_URL} خالی است.
+     * نمونه‌ها: 60 (۱ دقیقه)، 3600 (۱ ساعت)، 86400 (۱ روز)، 172800 (۲ روز)، 259200 (۳ روز).
+     */
+    public static final long SIMULATED_TRIAL_DURATION_SECONDS = 3L * 24L * 60L * 60L;
+
+    private static final long DEFAULT_TRIAL_DURATION_SECONDS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS);
+    private static final long MAX_TRIAL_DURATION_SECONDS = 3650L * 24L * 60L * 60L;
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 10;
 
     private static final int NETWORK_TIMEOUT_MS = 8_000;
-    private static final long SIMULATED_PLANS_DELAY_MS = 250L;
+    private static final long SIMULATED_NETWORK_DELAY_MS = 250L;
     private static final int MAX_RESPONSE_CHARS = 65_536;
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L;
 
     // فقط اطلاعات زمان‌سنج دوره رایگان در SharedPreferences نگهداری می‌شود؛ هیچ خریدی ذخیره نمی‌شود.
     private static final String PREFS_NAME = "aeenran_sub_prefs_v1";
     private static final String KEY_TRIAL_ALLOWED = "trial_allowed";
+    private static final String KEY_TRIAL_DURATION_SECONDS = "trial_duration_seconds";
     private static final String KEY_FIRST_INSTALL_TIME = "first_install_time_ms";
     private static final String KEY_LAST_WALL_MS = "last_seen_wall_ms";
     private static final String KEY_LAST_REALTIME_MS = "last_seen_realtime_ms";
@@ -154,11 +162,16 @@ public class SubscriptionManager {
     @NonNull
     private String activeSubscriptionName = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
+    private long trialDurationSeconds = DEFAULT_TRIAL_DURATION_SECONDS;
 
     private SubscriptionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = this.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         clearLegacyPurchaseKeys();
+        long savedDuration = prefs.getLong(KEY_TRIAL_DURATION_SECONDS, -1L);
+        if (savedDuration >= 0L) {
+            this.trialDurationSeconds = clampTrialDurationSeconds(savedDuration);
+        }
         if (isTrialAllowed()) {
             syncTrialClock();
         }
@@ -240,8 +253,36 @@ public class SubscriptionManager {
         }
     }
 
+    private static long clampTrialDurationSeconds(long seconds) {
+        return Math.max(0L, Math.min(seconds, MAX_TRIAL_DURATION_SECONDS));
+    }
+
+    /**
+     * مدت‌زمان کل دوره رایگان دریافت‌شده از سرور (به ثانیه).
+     */
+    public synchronized long getTrialDurationSeconds() {
+        return trialDurationSeconds;
+    }
+
+    public synchronized long getTrialDurationMillis() {
+        return trialDurationSeconds * 1000L;
+    }
+
+    /**
+     * تنظیم مدت‌زمان دوره رایگان (به ثانیه)؛ هنگام دریافت پاسخ از سرور در اسپلش فراخوانی می‌شود.
+     */
+    public synchronized void setTrialDurationSeconds(long durationSeconds) {
+        long clamped = clampTrialDurationSeconds(durationSeconds);
+        this.trialDurationSeconds = clamped;
+        prefs.edit().putLong(KEY_TRIAL_DURATION_SECONDS, clamped).apply();
+        if (clamped > 0L && isTrialAllowed() && !isSubscribed()) {
+            syncTrialClock();
+        }
+    }
+
     public synchronized long getRemainingTrialMillis() {
-        if (isSubscribed() || !isTrialAllowed() || TRIAL_DURATION_MS <= 0L) {
+        long durationMs = getTrialDurationMillis();
+        if (isSubscribed() || !isTrialAllowed() || durationMs <= 0L) {
             return 0L;
         }
         syncTrialClock();
@@ -249,7 +290,7 @@ public class SubscriptionManager {
             return 0L;
         }
         long accumulated = prefs.getLong(KEY_ACCUMULATED_ELAPSED_MS, 0L);
-        return Math.max(0L, TRIAL_DURATION_MS - accumulated);
+        return Math.max(0L, durationMs - accumulated);
     }
 
     public boolean isTrialActive() {
@@ -268,29 +309,112 @@ public class SubscriptionManager {
         prefs.edit().putBoolean(KEY_WELCOME_SHOWN, true).apply();
     }
 
+    /**
+     * نمایش خوانای مدت کل دوره رایگان (مثلاً «۱ روز»، «۳ روز»، «۱۲ ساعت»، «۳۰ دقیقه»).
+     */
+    @NonNull
+    public String getFormattedTrialDuration() {
+        return formatDuration(appContext, getTrialDurationSeconds());
+    }
+
+    /**
+     * حالت صفتی مدت کل دوره رایگان برای استفاده طبیعی در جملات فارسی
+     * (مثلاً «۱ روزه»، «۳ روزه»، «۱۲ ساعته»، «۳۰ دقیقه‌ای»، «۴۵ ثانیه‌ای»).
+     */
+    @NonNull
+    public String getFormattedTrialDurationAdjective() {
+        String label = getFormattedTrialDuration();
+        if (label.isEmpty()) {
+            return "";
+        }
+        return label.endsWith("ه") ? (label + "\u200cای") : (label + "ه");
+    }
+
+    @NonNull
+    public static String formatDuration(@NonNull Context context, long durationSeconds) {
+        if (durationSeconds <= 0L) {
+            return "";
+        }
+        long days = durationSeconds / 86_400L;
+        long remAfterDays = durationSeconds % 86_400L;
+        long hours = remAfterDays / 3_600L;
+        long remAfterHours = remAfterDays % 3_600L;
+        long minutes = remAfterHours / 60L;
+        long seconds = remAfterHours % 60L;
+
+        if (days > 0L) {
+            if (hours > 0L) {
+                return context.getString(
+                        R.string.duration_days_hours_fmt,
+                        PersianFormat.toFa(days),
+                        PersianFormat.toFa(hours)
+                );
+            }
+            return context.getString(R.string.duration_days_fmt, PersianFormat.toFa(days));
+        }
+        if (hours > 0L) {
+            if (minutes > 0L) {
+                return context.getString(
+                        R.string.duration_hours_minutes_fmt,
+                        PersianFormat.toFa(hours),
+                        PersianFormat.toFa(minutes)
+                );
+            }
+            return context.getString(R.string.duration_hours_fmt, PersianFormat.toFa(hours));
+        }
+        if (minutes > 0L) {
+            if (seconds > 0L) {
+                return context.getString(
+                        R.string.duration_minutes_seconds_fmt,
+                        PersianFormat.toFa(minutes),
+                        PersianFormat.toFa(seconds)
+                );
+            }
+            return context.getString(R.string.duration_minutes_fmt, PersianFormat.toFa(minutes));
+        }
+        return context.getString(R.string.duration_seconds_fmt, PersianFormat.toFa(seconds));
+    }
+
     public String getFormattedRemainingTrial() {
         long remainingMs = getRemainingTrialMillis();
         if (remainingMs <= 0L) {
+            String durationAdj = getFormattedTrialDurationAdjective();
+            if (!durationAdj.isEmpty()) {
+                return appContext.getString(R.string.sub_trial_expired_short_fmt, durationAdj);
+            }
             return appContext.getString(R.string.sub_trial_expired_short);
         }
         if (remainingMs < 60_000L) {
             long seconds = Math.max(1L, (remainingMs + 999L) / 1000L);
-            return appContext.getString(R.string.sub_trial_remaining_s_fmt, PersianFormat.toFa((int) seconds));
+            return appContext.getString(R.string.sub_trial_remaining_s_fmt, PersianFormat.toFa(seconds));
         }
         long totalMinutes = (remainingMs + 59_999L) / 60_000L;
-        long hours = totalMinutes / 60L;
-        long minutes = totalMinutes % 60L;
+        long days = totalMinutes / (24L * 60L);
+        long remMinutesAfterDays = totalMinutes % (24L * 60L);
+        long hours = remMinutesAfterDays / 60L;
+        long minutes = remMinutesAfterDays % 60L;
+
+        if (days > 0L) {
+            if (hours > 0L) {
+                return appContext.getString(
+                        R.string.sub_trial_remaining_dh_fmt,
+                        PersianFormat.toFa(days),
+                        PersianFormat.toFa(hours)
+                );
+            }
+            return appContext.getString(R.string.sub_trial_remaining_d_fmt, PersianFormat.toFa(days));
+        }
         if (hours > 0L && minutes > 0L) {
             return appContext.getString(
                     R.string.sub_trial_remaining_hm_fmt,
-                    PersianFormat.toFa((int) hours),
-                    PersianFormat.toFa((int) minutes)
+                    PersianFormat.toFa(hours),
+                    PersianFormat.toFa(minutes)
             );
         }
         if (hours > 0L) {
-            return appContext.getString(R.string.sub_trial_remaining_h_fmt, PersianFormat.toFa((int) hours));
+            return appContext.getString(R.string.sub_trial_remaining_h_fmt, PersianFormat.toFa(hours));
         }
-        return appContext.getString(R.string.sub_trial_remaining_m_fmt, PersianFormat.toFa((int) Math.max(1L, minutes)));
+        return appContext.getString(R.string.sub_trial_remaining_m_fmt, PersianFormat.toFa(Math.max(1L, minutes)));
     }
 
     private long getPackageFirstInstallTime(long fallbackWallMs) {
@@ -361,55 +485,29 @@ public class SubscriptionManager {
 
 
     /**
-     * استعلام وضعیت اشتراک و مجاز بودن استفاده از دوره رایگان در ابتدای اجرای برنامه.
-     * تا زمانی که آدرس {@link #SUBSCRIPTION_STATUS_URL} تنظیم نشده باشد، اشتراک پولی غیرفعال (false)
-     * در نظر گرفته می‌شود و هیچ خریدی از اجرای قبلی بازیابی نمی‌شود.
+     * استعلام وضعیت اشتراک، مجاز بودن دوره رایگان و مدت‌زمان دوره رایگان (به ثانیه) در ابتدای اجرای برنامه.
+     * تا زمانی که آدرس {@link #SUBSCRIPTION_STATUS_URL} تنظیم نشده باشد، پاسخ شبیه‌سازی‌شده
+     * {@link #getSimulatedSubscriptionStatusJson()} خوانده می‌شود تا برای تست مانند دریافت از سرور عمل کند.
      */
     public void fetchRemoteSubscriptionStatus(@Nullable OnRemoteStatusCheckListener listener) {
         final String endpoint = SUBSCRIPTION_STATUS_URL != null ? SUBSCRIPTION_STATUS_URL.trim() : "";
         networkExecutor.execute(() -> {
-            if (endpoint.isEmpty()) {
-                // TODO: آدرس API سرور خود را در SUBSCRIPTION_STATUS_URL وارد کنید.
-                applyRemoteSubscriptionStatus(false, null, isTrialAllowed());
-                final boolean isSub = isSubscribed();
-                final boolean trialActive = !isSub && isTrialActive();
-                postStatusChecked(listener, isSub, trialActive);
-                return;
-            }
-
             try {
-                String deviceId = DeviceSecurityHelper.getDeviceFingerprint(appContext);
-                String body = fetchJsonString(endpoint, deviceId);
-                JSONObject root = new JSONObject(body);
-                JSONObject data = root.optJSONObject("data");
-                JSONObject payload = data != null ? data : root;
-
-                boolean isActive = optBooleanFirst(payload, false, "active", "isActive", "isSubscribed", "subscribed");
-                String planName = optStringFirst(
-                        payload,
-                        "subscriptionTitle",
-                        "subscription_title",
-                        "subscriptionName",
-                        "subscription_name",
-                        "planTitle",
-                        "plan_title",
-                        "planName",
-                        "plan_name",
-                        "title",
-                        "name",
-                        "type",
-                        "label"
-                );
-                boolean trialAllowed;
-                if (hasAnyKey(payload, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial")) {
-                    trialAllowed = optBooleanFirst(payload, true, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial");
-                } else if (hasAnyKey(payload, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial")) {
-                    trialAllowed = !optBooleanFirst(payload, false, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial");
+                String rawJson;
+                if (endpoint.isEmpty()) {
+                    // TODO: آدرس API سرور خود را در SUBSCRIPTION_STATUS_URL وارد کنید.
+                    try {
+                        Thread.sleep(SIMULATED_NETWORK_DELAY_MS);
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                    }
+                    rawJson = getSimulatedSubscriptionStatusJson();
                 } else {
-                    trialAllowed = true;
+                    String deviceId = DeviceSecurityHelper.getDeviceFingerprint(appContext);
+                    rawJson = fetchJsonString(endpoint, deviceId);
                 }
 
-                applyRemoteSubscriptionStatus(isActive, planName, trialAllowed);
+                applyRemoteSubscriptionStatusJson(rawJson);
                 final boolean finalSubscribed = isSubscribed();
                 final boolean finalTrialActive = !finalSubscribed && isTrialActive();
                 postStatusChecked(listener, finalSubscribed, finalTrialActive);
@@ -419,8 +517,79 @@ public class SubscriptionManager {
         });
     }
 
+    /**
+     * پاسخ شبیه‌سازی‌شده سرور برای وضعیت اشتراک و مدت دوره رایگان (به ثانیه).
+     * برای تست مدت‌های مختلف کافی است {@link #SIMULATED_TRIAL_DURATION_SECONDS} را تغییر دهید.
+     */
+    @NonNull
+    public static String getSimulatedSubscriptionStatusJson() {
+        return "{\n"
+                + "  \"active\": false,\n"
+                + "  \"subscriptionTitle\": \"\",\n"
+                + "  \"trialAllowed\": true,\n"
+                + "  \"trialDurationSeconds\": " + SIMULATED_TRIAL_DURATION_SECONDS + "\n"
+                + "}";
+    }
+
+    /**
+     * پارس و اعمال مستقیم JSON دریافتی از سرور (مثلاً اگر در اسپلش با Retrofit/Volley دریافت شود).
+     */
+    public synchronized void applyRemoteSubscriptionStatusJson(@NonNull String rawJson) throws Exception {
+        JSONObject root = new JSONObject(rawJson);
+        JSONObject data = root.optJSONObject("data");
+        JSONObject payload = data != null ? data : root;
+
+        boolean isActive = optBooleanFirst(payload, false, "active", "isActive", "isSubscribed", "subscribed");
+        String planName = optStringFirst(
+                payload,
+                "subscriptionTitle",
+                "subscription_title",
+                "subscriptionName",
+                "subscription_name",
+                "planTitle",
+                "plan_title",
+                "planName",
+                "plan_name",
+                "title",
+                "name",
+                "type",
+                "label"
+        );
+        boolean trialAllowed;
+        if (hasAnyKey(payload, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial")) {
+            trialAllowed = optBooleanFirst(payload, true, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial");
+        } else if (hasAnyKey(payload, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial")) {
+            trialAllowed = !optBooleanFirst(payload, false, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial");
+        } else {
+            trialAllowed = true;
+        }
+
+        long parsedTrialSeconds = optLongFirst(
+                payload,
+                -1L,
+                "trialDurationSeconds",
+                "trial_duration_seconds",
+                "trialSeconds",
+                "trial_seconds",
+                "freeTrialSeconds",
+                "free_trial_seconds",
+                "trialDuration",
+                "trial_duration"
+        );
+
+        applyRemoteSubscriptionStatus(isActive, planName, trialAllowed, parsedTrialSeconds);
+    }
+
     public void applyRemoteSubscriptionStatus(boolean subscribed, boolean trialAllowed) {
-        applyRemoteSubscriptionStatus(subscribed, null, trialAllowed);
+        applyRemoteSubscriptionStatus(subscribed, null, trialAllowed, -1L);
+    }
+
+    public void applyRemoteSubscriptionStatus(
+            boolean subscribed,
+            @Nullable String activeSubscriptionName,
+            boolean trialAllowed
+    ) {
+        applyRemoteSubscriptionStatus(subscribed, activeSubscriptionName, trialAllowed, -1L);
     }
 
     /**
@@ -428,18 +597,27 @@ public class SubscriptionManager {
      * @param subscribed             آیا کاربر اشتراک فعال دارد؟
      * @param activeSubscriptionName نام/نوع اشتراک ارسال‌شده از سرور (مثلاً «اشتراک هفتگی»)
      * @param trialAllowed           آیا کاربر مجاز به استفاده از دوره رایگان هست؟ (اگر قبلاً استفاده کرده false ارسال شود)
+     * @param trialDurationSeconds   مدت دوره رایگان به ثانیه (اگر مقدار منفی ارسال شود، مقدار فعلی حفظ می‌شود)
      */
     public synchronized void applyRemoteSubscriptionStatus(
             boolean subscribed,
             @Nullable String activeSubscriptionName,
-            boolean trialAllowed
+            boolean trialAllowed,
+            long trialDurationSeconds
     ) {
         this.subscribed = subscribed;
         this.activeSubscriptionName = (subscribed && activeSubscriptionName != null)
                 ? activeSubscriptionName.trim()
                 : "";
-        prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, trialAllowed).apply();
-        if (!subscribed && trialAllowed) {
+        SharedPreferences.Editor editor = prefs.edit()
+                .putBoolean(KEY_TRIAL_ALLOWED, trialAllowed);
+        if (trialDurationSeconds >= 0L) {
+            long clamped = clampTrialDurationSeconds(trialDurationSeconds);
+            this.trialDurationSeconds = clamped;
+            editor.putLong(KEY_TRIAL_DURATION_SECONDS, clamped);
+        }
+        editor.apply();
+        if (!subscribed && trialAllowed && this.trialDurationSeconds > 0L) {
             syncTrialClock();
         }
     }
@@ -455,7 +633,7 @@ public class SubscriptionManager {
                 String rawJson;
                 if (endpoint.isEmpty()) {
                     try {
-                        Thread.sleep(SIMULATED_PLANS_DELAY_MS);
+                        Thread.sleep(SIMULATED_NETWORK_DELAY_MS);
                     } catch (InterruptedException ie) {
                         Thread.currentThread().interrupt();
                     }
@@ -674,6 +852,27 @@ public class SubscriptionManager {
             }
         }
         return null;
+    }
+
+    private static long optLongFirst(JSONObject obj, long fallback, String... keys) {
+        for (String key : keys) {
+            if (obj.has(key) && !obj.isNull(key)) {
+                Object value = obj.opt(key);
+                if (value instanceof Number) {
+                    return ((Number) value).longValue();
+                }
+                if (value instanceof String) {
+                    String normalized = ((String) value).trim();
+                    if (!normalized.isEmpty()) {
+                        try {
+                            return Long.parseLong(normalized);
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                }
+            }
+        }
+        return fallback;
     }
 
     private static long extractPriceToman(@Nullable Object raw) {

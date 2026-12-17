@@ -172,6 +172,16 @@ public final class SubscriptionDialogHelper {
 
         View card = view.findViewById(R.id.welcomeDialogCard);
         View btnStart = view.findViewById(R.id.btnWelcomeStart);
+        TextView tvTitle = view.findViewById(R.id.tvWelcomeTitle);
+        TextView tvFootnote = view.findViewById(R.id.tvWelcomeFootnote);
+        String duration = subManager.getFormattedTrialDuration();
+        if (!duration.isEmpty()) {
+            tvTitle.setText(activity.getString(R.string.sub_welcome_title_fmt, duration));
+            tvFootnote.setText(activity.getString(R.string.sub_welcome_footnote_fmt, duration));
+        } else {
+            tvTitle.setText(R.string.sub_welcome_title);
+            tvFootnote.setText(R.string.sub_welcome_footnote);
+        }
         btnStart.setClipToOutline(true);
 
         boolean animationsEnabled = Settings.Global.getFloat(
@@ -532,10 +542,16 @@ public final class SubscriptionDialogHelper {
         Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
         Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
 
+        String durationAdj = SubscriptionManager.getInstance(activity).getFormattedTrialDurationAdjective();
         tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
         tvBadge.setText(R.string.sub_locked_badge);
-        tvTitle.setText(R.string.sub_locked_title);
-        tvBody.setText(R.string.sub_locked_body);
+        if (!durationAdj.isEmpty()) {
+            tvTitle.setText(activity.getString(R.string.sub_locked_title_fmt, durationAdj));
+            tvBody.setText(activity.getString(R.string.sub_locked_body_fmt, durationAdj));
+        } else {
+            tvTitle.setText(R.string.sub_locked_title);
+            tvBody.setText(R.string.sub_locked_body);
+        }
         btnPrimary.setText(R.string.sub_btn_buy_now);
         btnSecondary.setVisibility(View.VISIBLE);
 

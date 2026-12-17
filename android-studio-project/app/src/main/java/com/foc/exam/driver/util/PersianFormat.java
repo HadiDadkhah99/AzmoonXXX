@@ -17,6 +17,10 @@ public final class PersianFormat {
         return toFa(String.valueOf(number));
     }
 
+    public static String toFa(long number) {
+        return toFa(String.valueOf(number));
+    }
+
     public static String toFa(String input) {
         if (input == null) return "";
         StringBuilder sb = new StringBuilder(input.length());

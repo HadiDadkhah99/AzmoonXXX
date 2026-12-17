@@ -134,10 +134,7 @@ public class CategoriesFragment extends Fragment {
             @Override public void afterTextChanged(Editable s) {}
         });
 
-        binding.tvSignsLockedDesc.setText(getString(
-                R.string.sub_signs_locked_desc_fmt,
-                PersianFormat.toFa(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT)
-        ));
+        updateSignsLockedDescription();
         binding.btnUnlockSigns.setOnClickListener(v -> activity.openSubscriptionPlansOnProfile());
 
         vm.addOnPropertyChangedCallback(vmCallback);
@@ -148,12 +145,32 @@ public class CategoriesFragment extends Fragment {
         return binding.getRoot();
     }
 
+    private void updateSignsLockedDescription() {
+        if (binding == null || getContext() == null) return;
+        String limitText = PersianFormat.toFa(SubscriptionManager.FREE_SIGNS_PREVIEW_LIMIT);
+        String durationAdj = SubscriptionManager.getInstance(requireContext())
+                .getFormattedTrialDurationAdjective();
+        if (!durationAdj.isEmpty()) {
+            binding.tvSignsLockedDesc.setText(getString(
+                    R.string.sub_signs_locked_desc_duration_fmt,
+                    durationAdj,
+                    limitText
+            ));
+        } else {
+            binding.tvSignsLockedDesc.setText(getString(
+                    R.string.sub_signs_locked_desc_fmt,
+                    limitText
+            ));
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         if (vm != null) {
             vm.refreshSubscriptionState();
         }
+        updateSignsLockedDescription();
         refreshCategories();
         filterSigns(false);
     }
