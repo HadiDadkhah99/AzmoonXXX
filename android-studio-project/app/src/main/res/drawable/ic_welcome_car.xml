@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="64dp"
+    android:viewportWidth="160"
+    android:viewportHeight="64">
+
+    <!-- Subtle shark-fin antenna -->
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M45,10.5 L47.2,7.2 C47.6,6.6 48.4,6.7 48.7,7.3 L51,10.5 Z" />
+
+    <!-- Clipped car body group -->
+    <group>
+        <clip-path android:pathData="M16,48 L143,48 C147.8,48 151.5,44.5 151.5,39.8 L151.5,36.6 C151.5,33 149,30.4 145.4,29.8 L111.5,25.2 L94.2,12.6 C91.6,10.8 88.6,10 85.4,10 L53.5,10 C48.2,10 43.2,12.2 39.4,16 L26.8,26.8 L15.8,28.8 C12.2,29.5 10,32.5 10,36.2 L10,41.5 C10,45.2 12.6,48 16,48 Z" />
+
+        <!-- Pearl white main shell -->
+        <path
+            android:fillColor="#F8FAFC"
+            android:pathData="M0,0 H160 V64 H0 Z" />
+
+        <!-- Crisp top-edge highlight on roof & hood -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M34,8 H154 V14 H34 Z" />
+
+        <!-- Soft cool lower-body shading -->
+        <path
+            android:fillColor="#DCE6F2"
+            android:pathData="M0,38.5 H160 V52 H0 Z" />
+
+        <!-- Deep subtle rocker panel skirt -->
+        <path
+            android:fillColor="#CBD5E1"
+            android:pathData="M0,45 H160 V52 H0 Z" />
+
+        <!-- Subtle character crease line -->
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M18,32.8 L141,34.2"
+            android:strokeColor="#CBD5E1"
+            android:strokeLineCap="round"
+            android:strokeWidth="1.0" />
+
+        <!-- Front bumper intake detail -->
+        <path
+            android:fillColor="#334155"
+            android:pathData="M142.5,42 H152 V45.2 H142.5 A1.6,1.6 0 0,1 142.5,42 Z" />
+
+        <!-- Taillight -->
+        <path
+            android:fillColor="#F43F5E"
+            android:pathData="M8,30.2 H15.8 C17.1,30.2 18,31.2 18,32.5 V33.6 C18,34.9 17.1,35.8 15.8,35.8 H8 Z" />
+        <path
+            android:fillColor="#FDA4AF"
+            android:pathData="M9,31.4 H15.2 C15.8,31.4 16.3,31.9 16.3,32.5 C16.3,33.1 15.8,33.5 15.2,33.5 H9 Z" />
+
+        <!-- Headlight -->
+        <path
+            android:fillColor="#FEF08A"
+            android:pathData="M141.5,31.4 L153,31.2 V36.2 H142.5 C140.8,36.2 139.6,35 139.8,33.4 C140,32.2 140.6,31.5 141.5,31.4 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M143.5,32.4 H152 V34.8 H143.5 C142.7,34.8 142.2,34.2 142.3,33.5 C142.4,32.8 142.9,32.4 143.5,32.4 Z" />
+    </group>
+
+    <!-- Tinted rear side window -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M53.5,13.4 L69,13.4 C69.8,13.4 70.5,14.1 70.5,14.9 V23.8 C70.5,24.6 69.8,25.3 69,25.3 L38.2,25.3 C36.5,25.3 35.8,23.2 37.1,22.1 L44.8,15.8 C47.3,14.2 50.3,13.4 53.5,13.4 Z" />
+
+    <!-- Tinted front side window -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M76.5,13.4 L85.2,13.4 C87.8,13.4 90.2,14.1 92.2,15.5 L103.6,23.1 C104.9,24 104.3,25.3 102.8,25.3 H76.5 C75.7,25.3 75,24.6 75,23.8 V14.9 C75,14.1 75.7,13.4 76.5,13.4 Z" />
+
+    <!-- Subtle angled glass reflection -->
+    <path
+        android:fillColor="#2638BDF8"
+        android:pathData="M54,13.4 H60 L53,25.3 H47 Z" />
+    <path
+        android:fillColor="#24FFFFFF"
+        android:pathData="M80.5,13.4 H85.2 L79.2,25.3 H75.2 V23.2 Z" />
+    <path
+        android:fillColor="#18FFFFFF"
+        android:pathData="M88.2,14.2 L91.0,15.3 L85.5,25.3 H82.5 Z" />
+
+    <!-- Emerald brand accent trim between wheel arches -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M56.5,43.2 L105.5,43.2"
+        android:strokeColor="#0ACF83"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+
+    <!-- Door handles -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M59,29.8 L65.2,29.8 M80,29.8 L86.2,29.8"
+        android:strokeColor="#94A3B8"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.9" />
+
+    <!-- Side mirror -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M101.8,23.4 H106.8 C108.1,23.4 109.2,24.4 109.2,25.6 C109.2,26.8 108.1,27.8 106.8,27.8 H101.8 C100.8,27.8 100.2,27 100.2,26 V25 C100.2,24.1 100.9,23.4 101.8,23.4 Z"
+        android:strokeColor="#CBD5E1"
+        android:strokeWidth="0.9" />
+
+    <!-- Rear wheel arch recess (center 38, 48) -->
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M23.5,48.2 A14.5,14.5 0 0,1 52.5,48.2 Z" />
+
+    <!-- Front wheel arch recess (center 124, 48) -->
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M109.5,48.2 A14.5,14.5 0 0,1 138.5,48.2 Z" />
+</vector>

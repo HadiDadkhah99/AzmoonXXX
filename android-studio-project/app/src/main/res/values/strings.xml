@@ -201,6 +201,13 @@
     <string name="sub_welcome_badge">هدیه نصب اول: ۲۴ ساعت رایگان</string>
     <string name="sub_welcome_title">۲۴ ساعت استفاده کاملاً رایگان</string>
     <string name="sub_welcome_body">از هم‌اکنون به مدت ۲۴ ساعت تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان ۲۴ ساعت، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
+    <string name="sub_welcome_pill">هدیه نصب اول</string>
+    <string name="sub_welcome_subtitle">از همین لحظه تمام امکانات آیین‌ران برای شما فعال است:</string>
+    <string name="sub_welcome_feat_exam">آزمون‌های آیین‌نامه</string>
+    <string name="sub_welcome_feat_game">بازی رانندگی سه‌بعدی</string>
+    <string name="sub_welcome_feat_topics">تست‌های موضوعی</string>
+    <string name="sub_welcome_feat_signs">تمام تابلوهای راهنمایی</string>
+    <string name="sub_welcome_footnote">پس از پایان ۲۴ ساعت، برای ادامه دسترسی می‌توانید اشتراک تهیه کنید.</string>
 
     <string name="sub_locked_badge">نیاز به اشتراک</string>
     <string name="sub_locked_title">دوره ۲۴ ساعته رایگان به پایان رسید</string>

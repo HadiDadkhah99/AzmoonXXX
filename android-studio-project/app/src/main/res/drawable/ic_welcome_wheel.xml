@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Rubber tire -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M12,0.8 A11.2,11.2 0 1,0 12,23.2 A11.2,11.2 0 1,0 12,0.8 Z" />
+
+    <!-- Subtle tire sidewall ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,2.6 A9.4,9.4 0 1,0 12,21.4 A9.4,9.4 0 1,0 12,2.6 Z"
+        android:strokeColor="#334155"
+        android:strokeWidth="1.0" />
+
+    <!-- Inner dark brake cavity -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M12,5.2 A6.8,6.8 0 1,0 12,18.8 A6.8,6.8 0 1,0 12,5.2 Z" />
+
+    <!-- 5 rotating alloy spokes -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,12 L12,5.4 M12,12 L18.28,9.96 M12,12 L15.88,17.34 M12,12 L8.12,17.34 M12,12 L5.72,9.96"
+        android:strokeColor="#CBD5E1"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+
+    <!-- Metallic outer rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,5.1 A6.9,6.9 0 1,0 12,18.9 A6.9,6.9 0 1,0 12,5.1 Z"
+        android:strokeColor="#E2E8F0"
+        android:strokeWidth="1.6" />
+
+    <!-- Brand blue center hub cap -->
+    <path
+        android:fillColor="#1692D6"
+        android:pathData="M12,9.6 A2.4,2.4 0 1,0 12,14.4 A2.4,2.4 0 1,0 12,9.6 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.0" />
+</vector>
