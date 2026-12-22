@@ -13,6 +13,8 @@ android {
         versionCode 1
         versionName "1.0.0"
 
+        buildConfigField 'String', 'SERVER', '"https://driverexam.aparatshop.ir/"'
+
         buildConfigField "int", "TRIAL_DURATION_SECONDS", "60"
 
         def marketApplicationId = "ir.mservices.market"
@@ -63,5 +65,6 @@ dependencies {
     implementation 'ir.myket:billing:2.3'
     implementation 'org.greenrobot:eventbus:3.3.1'
     implementation 'com.google.code.gson:gson:2.15.0'
+    implementation 'com.android.volley:volley:1.2.1'
 
 }

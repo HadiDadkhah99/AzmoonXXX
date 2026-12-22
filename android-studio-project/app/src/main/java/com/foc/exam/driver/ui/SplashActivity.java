@@ -16,7 +16,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.data.SubscriptionManager;
+import com.foc.exam.driver.util.AppStorage;
+import com.foc.exam.driver.util.AppUtil;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.PersianFormat;
@@ -66,7 +69,7 @@ public class SplashActivity extends AppCompatActivity {
                 PersianFormat.toFa(BuildConfig.VERSION_NAME)
         ));
 
-        btnRetry.setOnClickListener(v -> checkSubscriptionStatus());
+        btnRetry.setOnClickListener(v -> checkLoginStatus());
 
         brandGroup.setAlpha(0f);
         brandGroup.setTranslationY(24f);
@@ -85,38 +88,90 @@ public class SplashActivity extends AppCompatActivity {
         }
 
         subscriptionManager = SubscriptionManager.getInstance(this);
-        checkSubscriptionStatus();
+        checkLoginStatus();
     }
 
-    private void checkSubscriptionStatus() {
+    private void checkLoginStatus() {
+        showLoadingState();
+
+        if (new AppStorage(this).isLogin() || new AppStorage(this).isGuestLogin()) {
+            new Handler().postDelayed(() -> {
+                //already login so go to main activity
+                startActivity(new Intent(this, MainActivity.class));
+                finish();
+            }, MIN_SPLASH_DURATION_MS);
+        } else
+            loginGuest();
+    }
+
+    private void loginGuest() {
+        new ApiService(this).loginGuest(response -> {
+                    if (response == null)
+                        return;
+
+                    if (response.getResult()) {
+
+                        //save data
+                        new AppStorage(this).setToken(response.getToken()).setUser(null).setId(null).setGuestLogin(true);
+                        //go activity
+                        startActivity(new Intent(this, MainActivity.class));
+                        finish();
+
+                    } else if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.getMessage())) {
+                        //need login
+                        //startActivity(new Intent(this, LoginActivity.class));
+                        //finish();
+                    } else
+                        AppUtil.showSnackBar(getWindow().getDecorView().getRootView(), response.getMessage(), 2);
+
+
+                }, error -> {
+                    showErrorState(getString(R.string.err));
+                }
+        );
+    }
+
+    private void getUserStatus() {
         if (isChecking || hasNavigated || isFinishing() || isDestroyed()) {
             return;
         }
+
         isChecking = true;
         checkStartedAtMs = SystemClock.elapsedRealtime();
-        showLoadingState();
 
-        subscriptionManager.fetchRemoteSubscriptionStatus(
-                new SubscriptionManager.OnRemoteStatusCheckListener() {
-                    @Override
-                    public void onStatusChecked(boolean isSubscribed, boolean isTrialActive) {
-                        if (isFinishing() || isDestroyed() || hasNavigated) {
-                            isChecking = false;
-                            return;
-                        }
-                        loadSubscriptionPlans();
-                    }
 
-                    @Override
-                    public void onCheckFailed(@NonNull String errorMessage) {
-                        isChecking = false;
-                        if (isFinishing() || isDestroyed() || hasNavigated) {
-                            return;
-                        }
-                        showErrorState(errorMessage);
-                    }
-                }
-        );
+        ApiService.init(this).getUser(AppStorage.instance(this).getToken(), response -> {
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                isChecking = false;
+                return;
+            }
+
+            //check user status is active or not active
+            if(!response.status){
+                AppUtil.showSnackBar(getWindow().getDecorView().getRootView(), response.message, 2);
+                return;
+            }
+
+            //set new token
+            AppStorage.instance(SplashActivity.this).setToken(response.token);
+
+            //is trial active
+            boolean isTrialActive = response.isTrialActive;
+            //remaining time
+            long time = response.credit;
+
+            loadSubscriptionPlans();
+
+
+        }, error -> {
+            isChecking = false;
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                return;
+            }
+            showErrorState(getString(R.string.err));
+        });
+
+
     }
 
     private void loadSubscriptionPlans() {
