@@ -11,10 +11,10 @@ import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.api.model.Message;
 import com.foc.exam.driver.api.model.captcha.CaptchaModel;
 import com.foc.exam.driver.api.model.login.LoginModel;
-import com.foc.exam.driver.api.model.notification.ResponseNotifications;
 import com.foc.exam.driver.api.model.sendSms.SendSMSModel;
 import com.foc.exam.driver.api.model.status.StatusModel;
 import com.foc.exam.driver.api.model.userDetail.UserDetail;
+import com.foc.exam.driver.api.model.wallet.WalletModel;
 import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.util.AppUtil;
 import com.google.gson.reflect.TypeToken;
@@ -144,25 +144,6 @@ public class ApiService {
         ApiRequest.instance(appContext).add(gsonService);
     }
 
-    public void getMyNotifications(int page, Response.Listener<ResponseNotifications> success, Response.ErrorListener errorListener) {
-        Type typeToken = new TypeToken<ResponseNotifications>() {
-        }.getType();
-
-        Map<String, String> data = new HashMap<>();
-        data.put("token", safeParam(AppStorage.instance(appContext).getToken()));
-        data.put("page", String.valueOf(page));
-
-        GsonService<ResponseNotifications> gsonService = new GsonService<>(
-                Request.Method.POST,
-                ApiData.GET_USER_NOTIFICATIONS,
-                data,
-                success,
-                errorListener,
-                typeToken
-        );
-
-        ApiRequest.instance(appContext).add(gsonService);
-    }
 
     public void getStatus(Response.Listener<StatusModel> success, Response.ErrorListener errorListener) {
         Type typeToken = new TypeToken<StatusModel>() {
@@ -195,6 +176,23 @@ public class ApiService {
         GsonService<Message> gsonService = new GsonService<>(
                 Request.Method.POST,
                 ApiData.SECOND_PAYMENT,
+                data,
+                success,
+                errorListener,
+                typeToken
+        );
+
+        ApiRequest.instance(appContext).add(gsonService);
+    }
+
+    public void getMyCredit(Response.Listener<WalletModel> success, Response.ErrorListener errorListener) {
+        Type typeToken = new TypeToken<WalletModel>() {
+        }.getType();
+        Map<String, String> data = new HashMap<>();
+        data.put("token", AppStorage.instance(appContext).getToken());
+        GsonService<WalletModel> gsonService = new GsonService<>(
+                Request.Method.POST,
+                ApiData.GET_MY_CREDIT,
                 data,
                 success,
                 errorListener,

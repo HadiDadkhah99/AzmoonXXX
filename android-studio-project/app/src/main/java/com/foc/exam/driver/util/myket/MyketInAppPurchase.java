@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
-import com.foc.exam.driver.api.model.wallet.SkuPayment;
+import com.foc.exam.driver.api.model.wallet.SkuModel;
 import com.foc.exam.driver.ui.view.LoadingDialog;
 import com.foc.exam.driver.util.AppUtil;
 
@@ -332,10 +332,10 @@ public class MyketInAppPurchase {
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
-    public void onMessageEvent(SkuPayment event) {
+    public void onMessageEvent(SkuModel event) {
         if (event == null) {
             return;
         }
-        goToPurchase(event.sku, event.name);
+        goToPurchase(event.id, event.title);
     }
 }

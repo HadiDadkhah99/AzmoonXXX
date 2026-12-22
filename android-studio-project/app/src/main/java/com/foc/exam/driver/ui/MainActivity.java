@@ -19,7 +19,7 @@ import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
 import com.foc.exam.driver.R;
-import com.foc.exam.driver.api.model.wallet.SkuPayment;
+import com.foc.exam.driver.api.model.wallet.SkuModel;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
@@ -288,7 +288,7 @@ public class MainActivity extends AppCompatActivity {
         if (parallelBlocked || plan == null) return;
         String planId = plan.getId().trim();
         if (planId.isEmpty()) return;
-        EventBus.getDefault().post(new SkuPayment(planId, plan.getTitle()));
+        EventBus.getDefault().post(new SkuModel(planId, plan.getTitle()));
     }
 
     private void handlePurchaseSuccess(@Nullable String planTitle) {
