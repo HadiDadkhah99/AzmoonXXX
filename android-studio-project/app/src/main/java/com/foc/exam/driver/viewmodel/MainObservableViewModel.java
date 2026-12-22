@@ -85,17 +85,23 @@ public class MainObservableViewModel extends BaseObservable {
             } else {
                 newTitle = appContext.getString(R.string.sub_card_title_active);
             }
-            newSubtitle = appContext.getString(R.string.sub_card_desc_active);
+            newSubtitle = subscriptionManager.getFormattedRemainingSubscription();
         } else if (newTrialActive) {
-            String duration = subscriptionManager.getFormattedTrialDuration();
-            String durationAdj = subscriptionManager.getFormattedTrialDurationAdjective();
-            newBadgeText = !duration.isEmpty()
-                    ? appContext.getString(R.string.sub_badge_trial_fmt, duration)
-                    : appContext.getString(R.string.sub_badge_trial);
-            newTitle = !durationAdj.isEmpty()
-                    ? appContext.getString(R.string.sub_card_title_trial_fmt, durationAdj)
-                    : appContext.getString(R.string.sub_card_title_trial);
-            newSubtitle = subscriptionManager.getFormattedRemainingTrial();
+            if (subscriptionManager.isServerTrialUnlimited()) {
+                newBadgeText = appContext.getString(R.string.sub_badge_trial);
+                newTitle = appContext.getString(R.string.sub_card_title_trial);
+                newSubtitle = subscriptionManager.getFormattedRemainingTrial();
+            } else {
+                String duration = subscriptionManager.getFormattedTrialDuration();
+                String durationAdj = subscriptionManager.getFormattedTrialDurationAdjective();
+                newBadgeText = !duration.isEmpty()
+                        ? appContext.getString(R.string.sub_badge_trial_fmt, duration)
+                        : appContext.getString(R.string.sub_badge_trial);
+                newTitle = !durationAdj.isEmpty()
+                        ? appContext.getString(R.string.sub_card_title_trial_fmt, durationAdj)
+                        : appContext.getString(R.string.sub_card_title_trial);
+                newSubtitle = subscriptionManager.getFormattedRemainingTrial();
+            }
         } else {
             String durationAdj = subscriptionManager.getFormattedTrialDurationAdjective();
             newBadgeText = appContext.getString(R.string.sub_badge_expired);

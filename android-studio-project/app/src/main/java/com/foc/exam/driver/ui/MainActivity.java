@@ -50,7 +50,7 @@ public class MainActivity extends AppCompatActivity {
                 return;
             }
             enforceTrialState(true);
-            if (!subscriptionManager.isSubscribed() && subscriptionManager.hasFullAccess()) {
+            if (subscriptionManager.hasTimedCountdown()) {
                 trialWatchHandler.postDelayed(this, TRIAL_WATCH_INTERVAL_MS);
             }
         }
@@ -220,7 +220,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void startTrialWatcher() {
         stopTrialWatcher();
-        if (!parallelBlocked && !subscriptionManager.isSubscribed() && subscriptionManager.hasFullAccess()) {
+        if (!parallelBlocked && subscriptionManager.hasTimedCountdown()) {
             trialWatchHandler.postDelayed(trialWatchRunnable, TRIAL_WATCH_INTERVAL_MS);
         }
     }
@@ -234,7 +234,7 @@ public class MainActivity extends AppCompatActivity {
             viewModel.refreshSubscriptionState();
         }
         boolean hasAccessNow = subscriptionManager.hasFullAccess();
-        boolean justExpired = wasFullAccessActive && !hasAccessNow && !subscriptionManager.isSubscribed();
+        boolean justExpired = wasFullAccessActive && !hasAccessNow;
         wasFullAccessActive = hasAccessNow;
 
         if (!hasAccessNow) {

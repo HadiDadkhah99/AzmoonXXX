@@ -2,50 +2,65 @@ package com.foc.exam.driver.api;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 import com.android.volley.AuthFailureError;
 import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.NetworkResponse;
+import com.android.volley.ParseError;
 import com.android.volley.Request;
 import com.android.volley.Response;
+import com.foc.exam.driver.BuildConfig;
 import com.google.gson.Gson;
 
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import androidx.annotation.Nullable;
-
 public class GsonService<T> extends Request<T> {
 
-    private final Type typeToken;
-    private final Gson gson;
-    private final Response.Listener<T> listener_success;
+    private static final int REQUEST_TIMEOUT_MS = 15_000;
+    private static final Gson GSON = new Gson();
 
-    //data
+    private final Type typeToken;
+    @Nullable
+    private final Response.Listener<T> listenerSuccess;
+    @Nullable
     private Map<String, String> data;
 
-
-    public GsonService(int method, String url, Response.Listener<T> listener_success, Response.ErrorListener listener, Type typeToken) {
-        super(method, url,listener!=null?listener:error -> {});
-        this.typeToken = typeToken;
-        this.listener_success = listener_success;
-        this.gson = new Gson();
-
-        this.setRetryPolicy(new DefaultRetryPolicy(0, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-
+    public GsonService(
+            int method,
+            String url,
+            @Nullable Response.Listener<T> listenerSuccess,
+            @Nullable Response.ErrorListener errorListener,
+            Type typeToken
+    ) {
+        this(method, url, null, listenerSuccess, errorListener, typeToken);
     }
 
-    public GsonService(int method, String url, Map<String, String> data, Response.Listener<T> listener_success, Response.ErrorListener listener, Type typeToken) {
-        super(method, url,listener!=null?listener:error -> {});
+    public GsonService(
+            int method,
+            String url,
+            @Nullable Map<String, String> data,
+            @Nullable Response.Listener<T> listenerSuccess,
+            @Nullable Response.ErrorListener errorListener,
+            Type typeToken
+    ) {
+        super(method, url, errorListener != null ? errorListener : error -> {
+        });
         this.typeToken = typeToken;
-        this.listener_success = listener_success;
+        this.listenerSuccess = listenerSuccess;
         this.data = data;
-        this.gson = new Gson();
 
-        this.setRetryPolicy(new DefaultRetryPolicy(0, DefaultRetryPolicy.DEFAULT_MAX_RETRIES, DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
-
-
+        // جلوگیری از ارسال مجدد درخواست‌های غیرتکراری (مثل پرداخت یا پیامک) در POST
+        int maxRetries = (method == Method.GET) ? 1 : 0;
+        setRetryPolicy(new DefaultRetryPolicy(
+                REQUEST_TIMEOUT_MS,
+                maxRetries,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
+        setShouldCache(false);
     }
 
     @Nullable
@@ -56,23 +71,36 @@ public class GsonService<T> extends Request<T> {
 
     @Override
     protected Response<T> parseNetworkResponse(NetworkResponse response) {
-
-        String data = new String(response.data, StandardCharsets.UTF_8);
-
-        Log.i("input_foc", getUrl()+"\t"+data);
-
-        T result = gson.fromJson(data, typeToken);
-
-
-        return Response.success(result, null);
-
+        if (response == null || response.data == null) {
+            return Response.error(new ParseError(new IllegalStateException("Empty network response")));
+        }
+        try {
+            String raw = new String(response.data, StandardCharsets.UTF_8);
+            if (BuildConfig.DEBUG) {
+                Log.d("input_foc", redactUrlToken(getUrl()) + "\tlen=" + raw.length());
+            }
+            T result = GSON.fromJson(raw, typeToken);
+            if (result == null) {
+                return Response.error(new ParseError(new IllegalStateException("Parsed JSON is null")));
+            }
+            return Response.success(result, null);
+        } catch (Exception e) {
+            return Response.error(new ParseError(e));
+        }
     }
 
     @Override
     protected void deliverResponse(T response) {
+        if (listenerSuccess != null) {
+            listenerSuccess.onResponse(response);
+        }
+    }
 
-        listener_success.onResponse(response);
-
-
+    @NonNull
+    private static String redactUrlToken(@Nullable String url) {
+        if (url == null) {
+            return "";
+        }
+        return url.replaceAll("([?&]token=)[^&]*", "$1***");
     }
 }

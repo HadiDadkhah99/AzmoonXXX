@@ -19,7 +19,6 @@ import com.foc.exam.driver.R;
 import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.util.AppStorage;
-import com.foc.exam.driver.util.AppUtil;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.PersianFormat;
@@ -92,77 +91,104 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void checkLoginStatus() {
+        if (isChecking || hasNavigated || isFinishing() || isDestroyed()) {
+            return;
+        }
+        isChecking = true;
+        checkStartedAtMs = SystemClock.elapsedRealtime();
         showLoadingState();
 
-        if (new AppStorage(this).isLogin() || new AppStorage(this).isGuestLogin()) {
-            new Handler().postDelayed(() -> {
-                //already login so go to main activity
-                startActivity(new Intent(this, MainActivity.class));
-                finish();
-            }, MIN_SPLASH_DURATION_MS);
-        } else
+        AppStorage storage = AppStorage.instance(this);
+        String savedToken = storage.getToken();
+        if ((storage.isLogin() || storage.isGuestLogin()) && savedToken != null && !savedToken.trim().isEmpty()) {
+            getUserStatus();
+        } else {
             loginGuest();
+        }
     }
 
     private void loginGuest() {
-        new ApiService(this).loginGuest(response -> {
-                    if (response == null)
+        ApiService.init(this).loginGuest(response -> {
+                    if (isFinishing() || isDestroyed() || hasNavigated) {
+                        isChecking = false;
                         return;
+                    }
+                    if (response == null) {
+                        isChecking = false;
+                        showErrorState(getString(R.string.err));
+                        return;
+                    }
 
                     if (response.getResult()) {
-
-                        //save data
-                        new AppStorage(this).setToken(response.getToken()).setUser(null).setId(null).setGuestLogin(true);
-                        //go activity
-                        startActivity(new Intent(this, MainActivity.class));
-                        finish();
-
+                        String newToken = response.getToken();
+                        if (newToken == null || newToken.trim().isEmpty()) {
+                            isChecking = false;
+                            showErrorState(getString(R.string.err));
+                            return;
+                        }
+                        AppStorage.instance(this)
+                                .setToken(newToken.trim())
+                                .setUser(null)
+                                .setId(null)
+                                .setGuestLogin(true);
+                        getUserStatus();
                     } else if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.getMessage())) {
-                        //need login
-                        //startActivity(new Intent(this, LoginActivity.class));
-                        //finish();
-                    } else
-                        AppUtil.showSnackBar(getWindow().getDecorView().getRootView(), response.getMessage(), 2);
-
-
+                        isChecking = false;
+                        AppStorage.instance(this).clearSession();
+                        // TODO: پس از افزودن صفحه ورود، به LoginActivity هدایت شود.
+                        showErrorState(getString(R.string.err));
+                    } else {
+                        isChecking = false;
+                        showErrorState(response.getMessage());
+                    }
                 }, error -> {
+                    isChecking = false;
+                    if (isFinishing() || isDestroyed() || hasNavigated) {
+                        return;
+                    }
                     showErrorState(getString(R.string.err));
                 }
         );
     }
 
     private void getUserStatus() {
-        if (isChecking || hasNavigated || isFinishing() || isDestroyed()) {
+        if (hasNavigated || isFinishing() || isDestroyed()) {
+            isChecking = false;
             return;
         }
 
-        isChecking = true;
-        checkStartedAtMs = SystemClock.elapsedRealtime();
+        String token = AppStorage.instance(this).getToken();
+        if (token == null || token.trim().isEmpty()) {
+            loginGuest();
+            return;
+        }
 
-
-        ApiService.init(this).getUser(AppStorage.instance(this).getToken(), response -> {
+        ApiService.init(this).getUser(token.trim(), response -> {
             if (isFinishing() || isDestroyed() || hasNavigated) {
                 isChecking = false;
                 return;
             }
-
-            //check user status is active or not active
-            if(!response.status){
-                AppUtil.showSnackBar(getWindow().getDecorView().getRootView(), response.message, 2);
+            if (response == null) {
+                isChecking = false;
+                showErrorState(getString(R.string.err));
                 return;
             }
 
-            //set new token
-            AppStorage.instance(SplashActivity.this).setToken(response.token);
+            if (!response.status) {
+                isChecking = false;
+                if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.message)) {
+                    AppStorage.instance(SplashActivity.this).clearSession();
+                }
+                showErrorState(response.message);
+                return;
+            }
 
-            //is trial active
-            boolean isTrialActive = response.isTrialActive;
-            //remaining time
-            long time = response.credit;
+            if (response.token != null && !response.token.trim().isEmpty()) {
+                AppStorage.instance(SplashActivity.this).setToken(response.token.trim());
+            }
 
+            subscriptionManager.applyServerUserStatus(response.isTrialActive, response.credit);
             loadSubscriptionPlans();
-
-
         }, error -> {
             isChecking = false;
             if (isFinishing() || isDestroyed() || hasNavigated) {
@@ -170,8 +196,6 @@ public class SplashActivity extends AppCompatActivity {
             }
             showErrorState(getString(R.string.err));
         });
-
-
     }
 
     private void loadSubscriptionPlans() {

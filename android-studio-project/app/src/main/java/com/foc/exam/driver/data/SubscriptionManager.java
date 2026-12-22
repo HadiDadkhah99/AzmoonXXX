@@ -157,8 +157,13 @@ public class SubscriptionManager {
         thread.setDaemon(true);
         return thread;
     });
-    // وضعیت اشتراک پولی صرفاً در حافظه موقت (RAM) و بر اساس پاسخ سرور در اسپلش نگه داشته می‌شود.
+    // وضعیت اشتراک پولی و اعتبار زمانی سرور صرفاً در حافظه موقت (RAM) نگه داشته می‌شود.
     private boolean subscribed = false;
+    private boolean serverStatusLoaded = false;
+    private boolean serverTrialActive = false;
+    private boolean serverTrialUnlimited = false;
+    private long serverCreditSeconds = 0L;
+    private long serverCreditAnchorElapsedMs = 0L;
     @NonNull
     private String activeSubscriptionName = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
@@ -209,7 +214,13 @@ public class SubscriptionManager {
     // -------------------------------------------------------------------------
 
     public synchronized boolean isSubscribed() {
-        return subscribed;
+        if (!subscribed) {
+            return false;
+        }
+        if (serverStatusLoaded && serverCreditSeconds > 0L) {
+            return getRemainingServerCreditMillis() > 0L;
+        }
+        return true;
     }
 
     /**
@@ -217,7 +228,7 @@ public class SubscriptionManager {
      */
     @NonNull
     public synchronized String getActiveSubscriptionName() {
-        return subscribed ? activeSubscriptionName : "";
+        return isSubscribed() ? activeSubscriptionName : "";
     }
 
     public synchronized void activateSubscription() {
@@ -226,12 +237,86 @@ public class SubscriptionManager {
 
     public synchronized void activateSubscription(@Nullable String subscriptionName) {
         this.subscribed = true;
+        this.serverStatusLoaded = false;
+        this.serverTrialActive = false;
+        this.serverTrialUnlimited = false;
+        this.serverCreditSeconds = 0L;
+        this.serverCreditAnchorElapsedMs = 0L;
         this.activeSubscriptionName = subscriptionName != null ? subscriptionName.trim() : "";
     }
 
     public synchronized void clearSubscription() {
         this.subscribed = false;
+        this.serverStatusLoaded = false;
+        this.serverTrialActive = false;
+        this.serverTrialUnlimited = false;
+        this.serverCreditSeconds = 0L;
+        this.serverCreditAnchorElapsedMs = 0L;
         this.activeSubscriptionName = "";
+    }
+
+    /**
+     * اعمال پاسخ دریافتی از سرور در اسپلش (فقط در حافظه موقت RAM):
+     * @param isTrialActive          آیا حالت تست برنامه فعال است؟ (اگر true باشد کاربر به کل برنامه دسترسی دارد)
+     * @param remainingCreditSeconds زمان باقی‌مانده از اعتبار/اشتراک یا تست بر حسب ثانیه
+     */
+    public synchronized void applyServerUserStatus(boolean isTrialActive, long remainingCreditSeconds) {
+        long safeSeconds = Math.max(0L, remainingCreditSeconds);
+        this.serverStatusLoaded = true;
+        this.serverCreditSeconds = safeSeconds;
+        this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
+
+        if (isTrialActive) {
+            this.subscribed = false;
+            this.activeSubscriptionName = "";
+            this.serverTrialActive = true;
+            this.serverTrialUnlimited = (safeSeconds == 0L);
+            if (safeSeconds > 0L) {
+                long clamped = clampTrialDurationSeconds(safeSeconds);
+                this.trialDurationSeconds = clamped;
+                prefs.edit()
+                        .putBoolean(KEY_TRIAL_ALLOWED, true)
+                        .putLong(KEY_TRIAL_DURATION_SECONDS, clamped)
+                        .apply();
+            } else {
+                prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, true).apply();
+            }
+        } else {
+            this.serverTrialActive = false;
+            this.serverTrialUnlimited = false;
+            this.subscribed = (safeSeconds > 0L);
+            if (!this.subscribed) {
+                this.activeSubscriptionName = "";
+            }
+            prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, false).apply();
+        }
+    }
+
+    private long getRemainingServerCreditMillis() {
+        if (!serverStatusLoaded || serverCreditSeconds <= 0L) {
+            return 0L;
+        }
+        long elapsedMs = Math.max(0L, SystemClock.elapsedRealtime() - serverCreditAnchorElapsedMs);
+        long totalMs = serverCreditSeconds * 1000L;
+        return Math.max(0L, totalMs - elapsedMs);
+    }
+
+    public synchronized long getRemainingSubscriptionMillis() {
+        if (!isSubscribed() || !serverStatusLoaded || serverCreditSeconds <= 0L) {
+            return 0L;
+        }
+        return getRemainingServerCreditMillis();
+    }
+
+    public synchronized boolean isServerTrialUnlimited() {
+        return serverStatusLoaded && serverTrialActive && serverTrialUnlimited && !isSubscribed();
+    }
+
+    public synchronized boolean hasTimedCountdown() {
+        if (serverStatusLoaded) {
+            return serverCreditSeconds > 0L && getRemainingServerCreditMillis() > 0L;
+        }
+        return !isSubscribed() && hasFullAccess();
     }
 
     // -------------------------------------------------------------------------
@@ -281,8 +366,17 @@ public class SubscriptionManager {
     }
 
     public synchronized long getRemainingTrialMillis() {
+        if (isSubscribed()) {
+            return 0L;
+        }
+        if (serverStatusLoaded) {
+            if (!serverTrialActive || serverTrialUnlimited) {
+                return 0L;
+            }
+            return getRemainingServerCreditMillis();
+        }
         long durationMs = getTrialDurationMillis();
-        if (isSubscribed() || !isTrialAllowed() || durationMs <= 0L) {
+        if (!isTrialAllowed() || durationMs <= 0L) {
             return 0L;
         }
         syncTrialClock();
@@ -293,8 +387,17 @@ public class SubscriptionManager {
         return Math.max(0L, durationMs - accumulated);
     }
 
-    public boolean isTrialActive() {
-        return !isSubscribed() && getRemainingTrialMillis() > 0L;
+    public synchronized boolean isTrialActive() {
+        if (isSubscribed()) {
+            return false;
+        }
+        if (serverStatusLoaded) {
+            if (!serverTrialActive) {
+                return false;
+            }
+            return serverTrialUnlimited || getRemainingServerCreditMillis() > 0L;
+        }
+        return getRemainingTrialMillis() > 0L;
     }
 
     public boolean hasFullAccess() {
@@ -314,6 +417,9 @@ public class SubscriptionManager {
      */
     @NonNull
     public String getFormattedTrialDuration() {
+        if (isServerTrialUnlimited()) {
+            return "";
+        }
         return formatDuration(appContext, getTrialDurationSeconds());
     }
 
@@ -376,6 +482,9 @@ public class SubscriptionManager {
     }
 
     public String getFormattedRemainingTrial() {
+        if (isServerTrialUnlimited()) {
+            return appContext.getString(R.string.sub_trial_unlimited_active);
+        }
         long remainingMs = getRemainingTrialMillis();
         if (remainingMs <= 0L) {
             String durationAdj = getFormattedTrialDurationAdjective();
@@ -384,9 +493,47 @@ public class SubscriptionManager {
             }
             return appContext.getString(R.string.sub_trial_expired_short);
         }
+        return formatRemainingText(
+                remainingMs,
+                R.string.sub_trial_remaining_dh_fmt,
+                R.string.sub_trial_remaining_d_fmt,
+                R.string.sub_trial_remaining_hm_fmt,
+                R.string.sub_trial_remaining_h_fmt,
+                R.string.sub_trial_remaining_m_fmt,
+                R.string.sub_trial_remaining_s_fmt
+        );
+    }
+
+    @NonNull
+    public String getFormattedRemainingSubscription() {
+        long remainingMs = getRemainingSubscriptionMillis();
+        if (remainingMs <= 0L) {
+            return appContext.getString(R.string.sub_card_desc_active);
+        }
+        return formatRemainingText(
+                remainingMs,
+                R.string.sub_active_remaining_dh_fmt,
+                R.string.sub_active_remaining_d_fmt,
+                R.string.sub_active_remaining_hm_fmt,
+                R.string.sub_active_remaining_h_fmt,
+                R.string.sub_active_remaining_m_fmt,
+                R.string.sub_active_remaining_s_fmt
+        );
+    }
+
+    @NonNull
+    private String formatRemainingText(
+            long remainingMs,
+            int dhRes,
+            int dRes,
+            int hmRes,
+            int hRes,
+            int mRes,
+            int sRes
+    ) {
         if (remainingMs < 60_000L) {
             long seconds = Math.max(1L, (remainingMs + 999L) / 1000L);
-            return appContext.getString(R.string.sub_trial_remaining_s_fmt, PersianFormat.toFa(seconds));
+            return appContext.getString(sRes, PersianFormat.toFa(seconds));
         }
         long totalMinutes = (remainingMs + 59_999L) / 60_000L;
         long days = totalMinutes / (24L * 60L);
@@ -396,25 +543,17 @@ public class SubscriptionManager {
 
         if (days > 0L) {
             if (hours > 0L) {
-                return appContext.getString(
-                        R.string.sub_trial_remaining_dh_fmt,
-                        PersianFormat.toFa(days),
-                        PersianFormat.toFa(hours)
-                );
+                return appContext.getString(dhRes, PersianFormat.toFa(days), PersianFormat.toFa(hours));
             }
-            return appContext.getString(R.string.sub_trial_remaining_d_fmt, PersianFormat.toFa(days));
+            return appContext.getString(dRes, PersianFormat.toFa(days));
         }
         if (hours > 0L && minutes > 0L) {
-            return appContext.getString(
-                    R.string.sub_trial_remaining_hm_fmt,
-                    PersianFormat.toFa(hours),
-                    PersianFormat.toFa(minutes)
-            );
+            return appContext.getString(hmRes, PersianFormat.toFa(hours), PersianFormat.toFa(minutes));
         }
         if (hours > 0L) {
-            return appContext.getString(R.string.sub_trial_remaining_h_fmt, PersianFormat.toFa(hours));
+            return appContext.getString(hRes, PersianFormat.toFa(hours));
         }
-        return appContext.getString(R.string.sub_trial_remaining_m_fmt, PersianFormat.toFa(Math.max(1L, minutes)));
+        return appContext.getString(mRes, PersianFormat.toFa(Math.max(1L, minutes)));
     }
 
     private long getPackageFirstInstallTime(long fallbackWallMs) {

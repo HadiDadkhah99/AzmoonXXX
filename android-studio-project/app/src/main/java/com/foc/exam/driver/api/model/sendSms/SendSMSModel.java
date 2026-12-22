@@ -19,11 +19,11 @@ public class SendSMSModel {
         mMessage = message;
     }
 
-    public Boolean getResult() {
+    public boolean getResult() {
         return mResult;
     }
 
-    public void setResult(Boolean result) {
+    public void setResult(boolean result) {
         mResult = result;
     }
 

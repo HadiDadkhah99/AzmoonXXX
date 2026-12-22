@@ -7,21 +7,12 @@ import com.android.volley.toolbox.Volley;
 
 public class ApiRequest {
 
-    private static RequestQueue requestQueue;
+    private static volatile RequestQueue requestQueue;
 
-
-    public static RequestQueue instance(Context context) {
-
-
+    public static synchronized RequestQueue instance(Context context) {
         if (requestQueue == null) {
-            RequestQueue queue = Volley.newRequestQueue(context);
-            queue.getCache().clear();
-            return requestQueue=queue;
+            requestQueue = Volley.newRequestQueue(context.getApplicationContext());
         }
-
-        requestQueue.getCache().clear();
         return requestQueue;
     }
-
-
 }

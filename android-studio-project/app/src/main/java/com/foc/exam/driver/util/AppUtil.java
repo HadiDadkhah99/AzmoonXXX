@@ -63,6 +63,10 @@ public class AppUtil {
 
 
     public static String getAndroidID(Context context) {
-        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        if (context == null) {
+            return "";
+        }
+        String id = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+        return id != null ? id : "";
     }
 }
