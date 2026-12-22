@@ -3,8 +3,6 @@ package com.foc.exam.driver.data;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
@@ -12,66 +10,27 @@ import androidx.annotation.Nullable;
 
 import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
-import com.foc.exam.driver.util.DeviceSecurityHelper;
+import com.foc.exam.driver.api.model.wallet.SkuModel;
+import com.foc.exam.driver.api.model.wallet.WalletModel;
 import com.foc.exam.driver.util.PersianFormat;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
- * مدیریت وضعیت اشتراک (استعلام‌شده از سرور در اسپلش) و دوره آزمایشی رایگان مدت‌دار
+ * مدیریت وضعیت اشتراک (دریافت‌شده از سرور در اسپلش و پروفایل) و دوره آزمایشی رایگان مدت‌دار
  * (مقاوم در برابر دستکاری تاریخ گوشی).
  *
  * بررسی نوع و انقضای اشتراک‌های پولی (هفتگی، ماهانه، دائمی و ...) صرفاً سمت سرور انجام می‌شود؛
- * در این کلاس فقط وضعیت فعال/غیرفعال بودن اشتراک و زمان‌سنج دوره رایگان نگهداری می‌شود.
+ * هیچ وضعیت خرید یا پلنی روی حافظه گوشی ذخیره نمی‌شود.
  */
 public class SubscriptionManager {
-    /**
-     * آدرس وب‌سرویس استعلام وضعیت اشتراک و مجاز بودن دوره رایگان (پیشنهاد می‌شود https:// باشد).
-     * شناسه هش‌شده دستگاه در پارامتر deviceId و هدر X-Device-Id ارسال می‌شود.
-     *
-     * نمونه پاسخ JSON:
-     * {"active": true, "subscriptionTitle": "اشتراک ماهانه", "trialAllowed": false, "trialDurationSeconds": 259200}
-     * یا در حالت بدون اشتراک:
-     * {"active": false, "trialAllowed": true, "trialDurationSeconds": 259200}
-     * (به‌جای trialAllowed می‌توان trialUsed هم ارسال کرد؛ trialDurationSeconds مدت دوره رایگان به ثانیه است.)
-     */
-    public static final String SUBSCRIPTION_STATUS_URL = "";
-
-    /**
-     * آدرس وب‌سرویس دریافت لیست طرح‌های اشتراک به‌صورت آرایه JSON.
-     * تا زمانی که خالی باشد، از {@link #getSimulatedSubscriptionPlansJson()} به‌صورت شبیه‌سازی‌شده خوانده می‌شود.
-     */
-    public static final String SUBSCRIPTION_PLANS_URL = "";
-
-    /**
-     * مدت دوره رایگان شبیه‌سازی‌شده (به ثانیه) برای تست تا زمانی که {@link #SUBSCRIPTION_STATUS_URL} خالی است.
-     * نمونه‌ها: 60 (۱ دقیقه)، 3600 (۱ ساعت)، 86400 (۱ روز)، 172800 (۲ روز)، 259200 (۳ روز).
-     */
-    public static final long SIMULATED_TRIAL_DURATION_SECONDS = 3L * 24L * 60L * 60L;
-
     private static final long DEFAULT_TRIAL_DURATION_SECONDS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS);
     private static final long MAX_TRIAL_DURATION_SECONDS = 3650L * 24L * 60L * 60L;
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 10;
 
-    private static final int NETWORK_TIMEOUT_MS = 8_000;
-    private static final long SIMULATED_NETWORK_DELAY_MS = 250L;
-    private static final int MAX_RESPONSE_CHARS = 65_536;
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L;
 
     // فقط اطلاعات زمان‌سنج دوره رایگان در SharedPreferences نگهداری می‌شود؛ هیچ خریدی ذخیره نمی‌شود.
@@ -84,16 +43,6 @@ public class SubscriptionManager {
     private static final String KEY_ACCUMULATED_ELAPSED_MS = "accumulated_elapsed_ms";
     private static final String KEY_CLOCK_TAMPERED = "trial_clock_tampered";
     private static final String KEY_WELCOME_SHOWN = "welcome_trial_shown";
-
-    public interface OnRemoteStatusCheckListener {
-        void onStatusChecked(boolean isSubscribed, boolean isTrialActive);
-        void onCheckFailed(@NonNull String errorMessage);
-    }
-
-    public interface OnSubscriptionPlansListener {
-        void onPlansLoaded(@NonNull List<SubscriptionPlan> plans);
-        void onPlansLoadFailed(@NonNull String errorMessage);
-    }
 
     public static final class SubscriptionPlan {
         private final String id;
@@ -151,13 +100,7 @@ public class SubscriptionManager {
     private static volatile SubscriptionManager instance;
     private final Context appContext;
     private final SharedPreferences prefs;
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private final ExecutorService networkExecutor = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "aeenran-sub-check");
-        thread.setDaemon(true);
-        return thread;
-    });
-    // وضعیت اشتراک پولی و اعتبار زمانی سرور صرفاً در حافظه موقت (RAM) نگه داشته می‌شود.
+    // وضعیت اشتراک پولی، اعتبار زمانی سرور و لیست طرح‌ها صرفاً در حافظه موقت (RAM) نگه داشته می‌شود.
     private boolean subscribed = false;
     private boolean serverStatusLoaded = false;
     private boolean serverTrialActive = false;
@@ -167,6 +110,7 @@ public class SubscriptionManager {
     @NonNull
     private String activeSubscriptionName = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
+    private boolean plansLoaded = false;
     private long trialDurationSeconds = DEFAULT_TRIAL_DURATION_SECONDS;
 
     private SubscriptionManager(Context context) {
@@ -619,399 +563,71 @@ public class SubscriptionManager {
     }
 
     // -------------------------------------------------------------------------
-    // خرید اشتراک و همگام‌سازی اولیه در اسپلش
+    // اعمال پاسخ getMyCredit سرور (بدون ذخیره در حافظه گوشی)
     // -------------------------------------------------------------------------
 
-
     /**
-     * استعلام وضعیت اشتراک، مجاز بودن دوره رایگان و مدت‌زمان دوره رایگان (به ثانیه) در ابتدای اجرای برنامه.
-     * تا زمانی که آدرس {@link #SUBSCRIPTION_STATUS_URL} تنظیم نشده باشد، پاسخ شبیه‌سازی‌شده
-     * {@link #getSimulatedSubscriptionStatusJson()} خوانده می‌شود تا برای تست مانند دریافت از سرور عمل کند.
+     * اعمال پاسخ سرویس getMyCredit (طرح فعال، اعتبار باقی‌مانده به ثانیه و لیست طرح‌های فروش).
      */
-    public void fetchRemoteSubscriptionStatus(@Nullable OnRemoteStatusCheckListener listener) {
-        final String endpoint = SUBSCRIPTION_STATUS_URL != null ? SUBSCRIPTION_STATUS_URL.trim() : "";
-        networkExecutor.execute(() -> {
-            try {
-                String rawJson;
-                if (endpoint.isEmpty()) {
-                    // TODO: آدرس API سرور خود را در SUBSCRIPTION_STATUS_URL وارد کنید.
-                    try {
-                        Thread.sleep(SIMULATED_NETWORK_DELAY_MS);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                    }
-                    rawJson = getSimulatedSubscriptionStatusJson();
-                } else {
-                    String deviceId = DeviceSecurityHelper.getDeviceFingerprint(appContext);
-                    rawJson = fetchJsonString(endpoint, deviceId);
-                }
+    public synchronized void applyWalletModel(@NonNull WalletModel wallet) {
+        if (!wallet.status) {
+            return;
+        }
+        long safeSeconds = Math.max(0L, (long) wallet.credit);
+        this.serverStatusLoaded = true;
+        this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
 
-                applyRemoteSubscriptionStatusJson(rawJson);
-                final boolean finalSubscribed = isSubscribed();
-                final boolean finalTrialActive = !finalSubscribed && isTrialActive();
-                postStatusChecked(listener, finalSubscribed, finalTrialActive);
-            } catch (Exception e) {
-                postStatusFailed(listener, appContext.getString(R.string.splash_error_network));
-            }
-        });
-    }
-
-    /**
-     * پاسخ شبیه‌سازی‌شده سرور برای وضعیت اشتراک و مدت دوره رایگان (به ثانیه).
-     * برای تست مدت‌های مختلف کافی است {@link #SIMULATED_TRIAL_DURATION_SECONDS} را تغییر دهید.
-     */
-    @NonNull
-    public static String getSimulatedSubscriptionStatusJson() {
-        return "{\n"
-                + "  \"active\": false,\n"
-                + "  \"subscriptionTitle\": \"\",\n"
-                + "  \"trialAllowed\": true,\n"
-                + "  \"trialDurationSeconds\": " + SIMULATED_TRIAL_DURATION_SECONDS + "\n"
-                + "}";
-    }
-
-    /**
-     * پارس و اعمال مستقیم JSON دریافتی از سرور (مثلاً اگر در اسپلش با Retrofit/Volley دریافت شود).
-     */
-    public synchronized void applyRemoteSubscriptionStatusJson(@NonNull String rawJson) throws Exception {
-        JSONObject root = new JSONObject(rawJson);
-        JSONObject data = root.optJSONObject("data");
-        JSONObject payload = data != null ? data : root;
-
-        boolean isActive = optBooleanFirst(payload, false, "active", "isActive", "isSubscribed", "subscribed");
-        String planName = optStringFirst(
-                payload,
-                "subscriptionTitle",
-                "subscription_title",
-                "subscriptionName",
-                "subscription_name",
-                "planTitle",
-                "plan_title",
-                "planName",
-                "plan_name",
-                "title",
-                "name",
-                "type",
-                "label"
-        );
-        boolean trialAllowed;
-        if (hasAnyKey(payload, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial")) {
-            trialAllowed = optBooleanFirst(payload, true, "trialAllowed", "trial_allowed", "canUseTrial", "can_use_trial");
-        } else if (hasAnyKey(payload, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial")) {
-            trialAllowed = !optBooleanFirst(payload, false, "trialUsed", "trial_used", "hasUsedTrial", "has_used_trial");
+        if (wallet.activePlan != null) {
+            this.subscribed = true;
+            this.serverTrialActive = false;
+            this.serverTrialUnlimited = false;
+            this.serverCreditSeconds = safeSeconds;
+            this.activeSubscriptionName = wallet.activePlan.title != null
+                    ? wallet.activePlan.title.trim()
+                    : "";
         } else {
-            trialAllowed = true;
-        }
-
-        long parsedTrialSeconds = optLongFirst(
-                payload,
-                -1L,
-                "trialDurationSeconds",
-                "trial_duration_seconds",
-                "trialSeconds",
-                "trial_seconds",
-                "freeTrialSeconds",
-                "free_trial_seconds",
-                "trialDuration",
-                "trial_duration"
-        );
-
-        applyRemoteSubscriptionStatus(isActive, planName, trialAllowed, parsedTrialSeconds);
-    }
-
-    public void applyRemoteSubscriptionStatus(boolean subscribed, boolean trialAllowed) {
-        applyRemoteSubscriptionStatus(subscribed, null, trialAllowed, -1L);
-    }
-
-    public void applyRemoteSubscriptionStatus(
-            boolean subscribed,
-            @Nullable String activeSubscriptionName,
-            boolean trialAllowed
-    ) {
-        applyRemoteSubscriptionStatus(subscribed, activeSubscriptionName, trialAllowed, -1L);
-    }
-
-    /**
-     * اعمال نتیجه دریافتی از سرور (بدون ذخیره وضعیت خرید روی حافظه گوشی):
-     * @param subscribed             آیا کاربر اشتراک فعال دارد؟
-     * @param activeSubscriptionName نام/نوع اشتراک ارسال‌شده از سرور (مثلاً «اشتراک هفتگی»)
-     * @param trialAllowed           آیا کاربر مجاز به استفاده از دوره رایگان هست؟ (اگر قبلاً استفاده کرده false ارسال شود)
-     * @param trialDurationSeconds   مدت دوره رایگان به ثانیه (اگر مقدار منفی ارسال شود، مقدار فعلی حفظ می‌شود)
-     */
-    public synchronized void applyRemoteSubscriptionStatus(
-            boolean subscribed,
-            @Nullable String activeSubscriptionName,
-            boolean trialAllowed,
-            long trialDurationSeconds
-    ) {
-        this.subscribed = subscribed;
-        this.activeSubscriptionName = (subscribed && activeSubscriptionName != null)
-                ? activeSubscriptionName.trim()
-                : "";
-        SharedPreferences.Editor editor = prefs.edit()
-                .putBoolean(KEY_TRIAL_ALLOWED, trialAllowed);
-        if (trialDurationSeconds >= 0L) {
-            long clamped = clampTrialDurationSeconds(trialDurationSeconds);
-            this.trialDurationSeconds = clamped;
-            editor.putLong(KEY_TRIAL_DURATION_SECONDS, clamped);
-        }
-        editor.apply();
-        if (!subscribed && trialAllowed && this.trialDurationSeconds > 0L) {
-            syncTrialClock();
-        }
-    }
-
-    // -------------------------------------------------------------------------
-    // دریافت و پارس لیست طرح‌های نمایش‌داده‌شده در باتم‌شیت (آرایه JSON)
-    // -------------------------------------------------------------------------
-
-    public void fetchSubscriptionPlans(@Nullable OnSubscriptionPlansListener listener) {
-        final String endpoint = SUBSCRIPTION_PLANS_URL != null ? SUBSCRIPTION_PLANS_URL.trim() : "";
-        networkExecutor.execute(() -> {
-            try {
-                String rawJson;
-                if (endpoint.isEmpty()) {
-                    try {
-                        Thread.sleep(SIMULATED_NETWORK_DELAY_MS);
-                    } catch (InterruptedException ie) {
-                        Thread.currentThread().interrupt();
-                    }
-                    rawJson = getSimulatedSubscriptionPlansJson();
-                } else {
-                    String deviceId = DeviceSecurityHelper.getDeviceFingerprint(appContext);
-                    rawJson = fetchJsonString(endpoint, deviceId);
-                }
-
-                List<SubscriptionPlan> plans = applySubscriptionPlansJson(rawJson);
-                postPlansLoaded(listener, plans);
-            } catch (Exception e) {
-                postPlansLoadFailed(listener, appContext.getString(R.string.splash_error_network));
+            this.subscribed = false;
+            this.activeSubscriptionName = "";
+            if (this.serverTrialActive) {
+                this.serverCreditSeconds = safeSeconds;
+                this.serverTrialUnlimited = (safeSeconds == 0L);
+            } else {
+                this.serverCreditSeconds = 0L;
+                this.serverTrialUnlimited = false;
             }
-        });
+        }
+
+        List<SubscriptionPlan> plans = new ArrayList<>();
+        if (wallet.skuList != null) {
+            for (SkuModel sku : wallet.skuList) {
+                if (sku == null) continue;
+                String id = sku.id != null ? sku.id.trim() : "";
+                String title = sku.title != null ? sku.title.trim() : "";
+                if (id.isEmpty() || title.isEmpty()) continue;
+                String description = sku.description != null ? sku.description.trim() : "";
+                long priceToman = extractPriceToman(sku.price);
+                String priceText = formatPlanPrice(sku.price, priceToman);
+                plans.add(new SubscriptionPlan(
+                        id,
+                        title,
+                        description,
+                        priceText,
+                        priceToman,
+                        sku.isBestValue
+                ));
+            }
+        }
+        this.cachedPlans = Collections.unmodifiableList(plans);
+        this.plansLoaded = true;
     }
 
-    /**
-     * پاسخ شبیه‌سازی‌شده سرور برای لیست طرح‌های اشتراک (آرایه JSON).
-     * هر آیتمی که isBestValue آن true باشد (حتی اگر همه true باشند) برچسب «به‌صرفه‌ترین» می‌گیرد.
-     */
-    @NonNull
-    public static String getSimulatedSubscriptionPlansJson() {
-        return "[\n"
-                + "  {\n"
-                + "    \"id\": \"week1\",\n"
-                + "    \"title\": \"اشتراک هفتگی\",\n"
-                + "    \"description\": \"۷ روز دسترسی کامل به تمام امکانات برنامه\",\n"
-                + "    \"price\": 35000,\n"
-                + "    \"isBestValue\": false\n"
-                + "  },\n"
-                + "  {\n"
-                + "    \"id\": \"week4\",\n"
-                + "    \"title\": \"اشتراک ماهانه\",\n"
-                + "    \"description\": \"۳۰ روز دسترسی کامل و بدون محدودیت\",\n"
-                + "    \"price\": 99000,\n"
-                + "    \"isBestValue\": false\n"
-                + "  },\n"
-                + "  {\n"
-                + "    \"id\": \"week3000\",\n"
-                + "    \"title\": \"اشتراک دائمی\",\n"
-                + "    \"description\": \"دسترسی همیشگی و بدون نیاز به تمدید\",\n"
-                + "    \"price\": 200000,\n"
-                + "    \"isBestValue\": true\n"
-                + "  }\n"
-                + "]";
-    }
-
-    @NonNull
-    public synchronized List<SubscriptionPlan> applySubscriptionPlansJson(@NonNull String rawJson)
-            throws Exception {
-        List<SubscriptionPlan> parsed = parseSubscriptionPlansJson(rawJson);
-        cachedPlans = parsed;
-        return parsed;
+    public synchronized boolean isPlansLoaded() {
+        return plansLoaded;
     }
 
     @NonNull
     public synchronized List<SubscriptionPlan> getSubscriptionPlans() {
-        if (cachedPlans != null && !cachedPlans.isEmpty()) {
-            return cachedPlans;
-        }
-        try {
-            List<SubscriptionPlan> fallback = parseSubscriptionPlansJson(getSimulatedSubscriptionPlansJson());
-            cachedPlans = fallback;
-            return fallback;
-        } catch (Exception ignored) {
-            return Collections.emptyList();
-        }
-    }
-
-    private List<SubscriptionPlan> parseSubscriptionPlansJson(@NonNull String rawJson) throws Exception {
-        String trimmed = rawJson.trim();
-        JSONArray array;
-        if (trimmed.startsWith("[")) {
-            array = new JSONArray(trimmed);
-        } else {
-            JSONObject root = new JSONObject(trimmed);
-            array = root.optJSONArray("plans");
-            if (array == null) array = root.optJSONArray("data");
-            if (array == null) array = root.optJSONArray("items");
-            if (array == null) {
-                throw new IllegalArgumentException("Subscription plans JSON must be an array");
-            }
-        }
-
-        List<SubscriptionPlan> plans = new ArrayList<>(array.length());
-        for (int i = 0; i < array.length(); i++) {
-            JSONObject item = array.optJSONObject(i);
-            if (item == null) continue;
-
-            String title = optStringFirst(item, "title", "name");
-            if (title == null) continue;
-
-            String description = optStringFirst(item, "description", "desc", "subtitle");
-            String id = optStringFirst(item, "id", "sku", "type");
-            if (id == null) {
-                id = "plan_" + i;
-            }
-            boolean bestValue = optBooleanFirst(
-                    item,
-                    false,
-                    "isBestValue",
-                    "bestValue",
-                    "is_best_value",
-                    "isRecommended",
-                    "recommended"
-            );
-
-            Object priceRaw = optRawFirst(item, "price", "priceToman", "price_toman", "amount");
-            long priceToman = extractPriceToman(priceRaw);
-            String priceText = formatPlanPrice(priceRaw, priceToman);
-
-            plans.add(new SubscriptionPlan(
-                    id.trim(),
-                    title.trim(),
-                    description != null ? description.trim() : "",
-                    priceText,
-                    priceToman,
-                    bestValue
-            ));
-        }
-        return Collections.unmodifiableList(plans);
-    }
-
-    private String fetchJsonString(@NonNull String endpointUrl, @NonNull String deviceId) throws Exception {
-        if (!endpointUrl.startsWith("https://") && !endpointUrl.startsWith("http://")) {
-            throw new IllegalArgumentException("Invalid endpoint scheme");
-        }
-        String separator = endpointUrl.contains("?") ? "&" : "?";
-        String requestUrl = endpointUrl + separator + "deviceId="
-                + URLEncoder.encode(deviceId, StandardCharsets.UTF_8.name());
-
-        HttpURLConnection connection = null;
-        try {
-            connection = (HttpURLConnection) new URL(requestUrl).openConnection();
-            connection.setRequestMethod("GET");
-            connection.setConnectTimeout(NETWORK_TIMEOUT_MS);
-            connection.setReadTimeout(NETWORK_TIMEOUT_MS);
-            connection.setUseCaches(false);
-            connection.setRequestProperty("Accept", "application/json");
-            connection.setRequestProperty("X-Device-Id", deviceId);
-
-            int code = connection.getResponseCode();
-            if (code < 200 || code >= 300) {
-                throw new IOException("HTTP " + code);
-            }
-            return readBoundedResponse(connection.getInputStream());
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
-        }
-    }
-
-    private static String readBoundedResponse(@Nullable InputStream stream) throws IOException {
-        if (stream == null) {
-            throw new IOException("Empty response stream");
-        }
-        StringBuilder sb = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(stream, StandardCharsets.UTF_8))) {
-            char[] buffer = new char[2048];
-            int read;
-            while ((read = reader.read(buffer)) != -1) {
-                if (sb.length() + read > MAX_RESPONSE_CHARS) {
-                    throw new IOException("Response body too large");
-                }
-                sb.append(buffer, 0, read);
-            }
-        }
-        return sb.toString();
-    }
-
-    private static boolean hasAnyKey(JSONObject obj, String... keys) {
-        for (String key : keys) {
-            if (obj.has(key) && !obj.isNull(key)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean optBooleanFirst(JSONObject obj, boolean fallback, String... keys) {
-        for (String key : keys) {
-            if (obj.has(key) && !obj.isNull(key)) {
-                Object value = obj.opt(key);
-                if (value instanceof Boolean) return (Boolean) value;
-                if (value instanceof Number) return ((Number) value).intValue() == 1;
-                if (value instanceof String) {
-                    String normalized = ((String) value).trim().toLowerCase(Locale.US);
-                    return "true".equals(normalized) || "1".equals(normalized);
-                }
-            }
-        }
-        return fallback;
-    }
-
-    @Nullable
-    private static String optStringFirst(JSONObject obj, String... keys) {
-        for (String key : keys) {
-            if (obj.has(key) && !obj.isNull(key)) {
-                String value = obj.optString(key, null);
-                if (value != null && !value.trim().isEmpty()) {
-                    return value;
-                }
-            }
-        }
-        return null;
-    }
-
-    @Nullable
-    private static Object optRawFirst(JSONObject obj, String... keys) {
-        for (String key : keys) {
-            if (obj.has(key) && !obj.isNull(key)) {
-                return obj.opt(key);
-            }
-        }
-        return null;
-    }
-
-    private static long optLongFirst(JSONObject obj, long fallback, String... keys) {
-        for (String key : keys) {
-            if (obj.has(key) && !obj.isNull(key)) {
-                Object value = obj.opt(key);
-                if (value instanceof Number) {
-                    return ((Number) value).longValue();
-                }
-                if (value instanceof String) {
-                    String normalized = ((String) value).trim();
-                    if (!normalized.isEmpty()) {
-                        try {
-                            return Long.parseLong(normalized);
-                        } catch (NumberFormatException ignored) {
-                        }
-                    }
-                }
-            }
-        }
-        return fallback;
+        return cachedPlans != null ? cachedPlans : Collections.emptyList();
     }
 
     private static long extractPriceToman(@Nullable Object raw) {
@@ -1065,30 +681,4 @@ public class SubscriptionManager {
         return hasDigit;
     }
 
-    private void postStatusChecked(
-            @Nullable OnRemoteStatusCheckListener listener,
-            boolean isSubscribed,
-            boolean isTrialActive
-    ) {
-        if (listener == null) return;
-        mainHandler.post(() -> listener.onStatusChecked(isSubscribed, isTrialActive));
-    }
-
-    private void postStatusFailed(@Nullable OnRemoteStatusCheckListener listener, @NonNull String errorMessage) {
-        if (listener == null) return;
-        mainHandler.post(() -> listener.onCheckFailed(errorMessage));
-    }
-
-    private void postPlansLoaded(
-            @Nullable OnSubscriptionPlansListener listener,
-            @NonNull List<SubscriptionPlan> plans
-    ) {
-        if (listener == null) return;
-        mainHandler.post(() -> listener.onPlansLoaded(plans));
-    }
-
-    private void postPlansLoadFailed(@Nullable OnSubscriptionPlansListener listener, @NonNull String errorMessage) {
-        if (listener == null) return;
-        mainHandler.post(() -> listener.onPlansLoadFailed(errorMessage));
-    }
 }

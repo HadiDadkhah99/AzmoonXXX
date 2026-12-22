@@ -292,6 +292,7 @@
     <string name="splash_version_fmt">نسخه %1$s</string>
     <string name="cd_splash_logo">لوگوی آیین‌ران</string>
     <string name="sub_plan_price_toman_fmt">%1$s تومان</string>
+    <string name="sub_sheet_empty_plans">در حال حاضر طرح اشتراکی برای نمایش وجود ندارد.</string>
 
     <string name="please_install_myket" translatable="false">لطفا اپلیکیشن مایکت را نصب کنید</string>
 

@@ -10,7 +10,6 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,12 +22,10 @@ import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.PersianFormat;
 
-import java.util.List;
-
 /**
  * صفحه اسپلش ابتدایی برنامه:
- * پیش از ورود به صفحه اصلی، وضعیت اشتراک، مجاز بودن دوره رایگان و مدت‌زمان دوره رایگان (به ثانیه)
- * را از سرور دریافت می‌کند (تا زمان تنظیم آدرس API، به‌صورت شبیه‌سازی‌شده از SubscriptionManager خوانده می‌شود).
+ * پیش از ورود به صفحه اصلی، وضعیت کاربر، فعال بودن دوره رایگان و اعتبار باقی‌مانده (به ثانیه)
+ * را از سرور دریافت می‌کند.
  */
 public class SplashActivity extends AppCompatActivity {
     private static final long MIN_SPLASH_DURATION_MS = 1500L;
@@ -188,7 +185,8 @@ public class SplashActivity extends AppCompatActivity {
             }
 
             subscriptionManager.applyServerUserStatus(response.isTrialActive, response.credit);
-            loadSubscriptionPlans();
+            isChecking = false;
+            proceedAfterMinDuration();
         }, error -> {
             isChecking = false;
             if (isFinishing() || isDestroyed() || hasNavigated) {
@@ -196,30 +194,6 @@ public class SplashActivity extends AppCompatActivity {
             }
             showErrorState(getString(R.string.err));
         });
-    }
-
-    private void loadSubscriptionPlans() {
-        subscriptionManager.fetchSubscriptionPlans(
-                new SubscriptionManager.OnSubscriptionPlansListener() {
-                    @Override
-                    public void onPlansLoaded(@NonNull List<SubscriptionManager.SubscriptionPlan> plans) {
-                        isChecking = false;
-                        if (isFinishing() || isDestroyed() || hasNavigated) {
-                            return;
-                        }
-                        proceedAfterMinDuration();
-                    }
-
-                    @Override
-                    public void onPlansLoadFailed(@NonNull String errorMessage) {
-                        isChecking = false;
-                        if (isFinishing() || isDestroyed() || hasNavigated) {
-                            return;
-                        }
-                        showErrorState(errorMessage);
-                    }
-                }
-        );
     }
 
     private void proceedAfterMinDuration() {

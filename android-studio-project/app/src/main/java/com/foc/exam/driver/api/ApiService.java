@@ -189,7 +189,7 @@ public class ApiService {
         Type typeToken = new TypeToken<WalletModel>() {
         }.getType();
         Map<String, String> data = new HashMap<>();
-        data.put("token", AppStorage.instance(appContext).getToken());
+        data.put("token", safeParam(AppStorage.instance(appContext).getToken()));
         GsonService<WalletModel> gsonService = new GsonService<>(
                 Request.Method.POST,
                 ApiData.GET_MY_CREDIT,

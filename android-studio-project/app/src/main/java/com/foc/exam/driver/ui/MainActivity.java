@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
 import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
@@ -19,17 +20,22 @@ import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.api.model.wallet.SkuModel;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
 import com.foc.exam.driver.ui.fragment.QuizFragment;
+import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.myket.MyketInAppPurchase;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 import org.greenrobot.eventbus.EventBus;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private MyketInAppPurchase myketInAppPurchase;
@@ -39,8 +45,15 @@ public class MainActivity extends AppCompatActivity {
     private MainObservableViewModel viewModel;
     private SubscriptionManager subscriptionManager;
     private NavController navController;
+    public interface OnMyCreditListener {
+        void onMyCreditLoaded();
+        void onMyCreditFailed(@NonNull String errorMessage);
+    }
+
     private boolean parallelBlocked = false;
     private boolean wasFullAccessActive = false;
+    private boolean isLoadingMyCredit = false;
+    private final List<OnMyCreditListener> myCreditListeners = new ArrayList<>();
 
     private final Handler trialWatchHandler = new Handler(Looper.getMainLooper());
     private final Runnable trialWatchRunnable = new Runnable() {
@@ -214,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
             myketInAppPurchase.release();
             myketInAppPurchase = null;
         }
+        myCreditListeners.clear();
         stopTrialWatcher();
         super.onDestroy();
     }
@@ -298,6 +312,75 @@ public class MainActivity extends AppCompatActivity {
         stopTrialWatcher();
         if (viewModel != null) {
             viewModel.refreshSubscriptionState();
+        }
+    }
+
+    public void refreshMyCreditFromServer(@Nullable OnMyCreditListener listener) {
+        if (parallelBlocked || isFinishing() || isDestroyed()) {
+            return;
+        }
+        if (listener != null && !myCreditListeners.contains(listener)) {
+            myCreditListeners.add(listener);
+        }
+        if (isLoadingMyCredit) {
+            return;
+        }
+        String token = AppStorage.instance(this).getToken();
+        if (token == null || token.trim().isEmpty()) {
+            notifyMyCreditFailed(getString(R.string.err));
+            return;
+        }
+        isLoadingMyCredit = true;
+        ApiService.init(this).getMyCredit(response -> {
+            isLoadingMyCredit = false;
+            if (isFinishing() || isDestroyed() || parallelBlocked) {
+                myCreditListeners.clear();
+                return;
+            }
+            if (response == null || !response.status) {
+                String message = (response != null && response.message != null && !response.message.trim().isEmpty())
+                        ? response.message.trim()
+                        : getString(R.string.err);
+                notifyMyCreditFailed(message);
+                return;
+            }
+            subscriptionManager.applyWalletModel(response);
+            enforceTrialState(false);
+            if (subscriptionManager.hasTimedCountdown()) {
+                startTrialWatcher();
+            } else {
+                stopTrialWatcher();
+            }
+            notifyMyCreditLoaded();
+        }, error -> {
+            isLoadingMyCredit = false;
+            if (isFinishing() || isDestroyed() || parallelBlocked) {
+                myCreditListeners.clear();
+                return;
+            }
+            notifyMyCreditFailed(getString(R.string.err));
+        });
+    }
+
+    public void removeMyCreditListener(@Nullable OnMyCreditListener listener) {
+        if (listener != null) {
+            myCreditListeners.remove(listener);
+        }
+    }
+
+    private void notifyMyCreditLoaded() {
+        List<OnMyCreditListener> snapshot = new ArrayList<>(myCreditListeners);
+        myCreditListeners.clear();
+        for (OnMyCreditListener listener : snapshot) {
+            listener.onMyCreditLoaded();
+        }
+    }
+
+    private void notifyMyCreditFailed(@NonNull String message) {
+        List<OnMyCreditListener> snapshot = new ArrayList<>(myCreditListeners);
+        myCreditListeners.clear();
+        for (OnMyCreditListener listener : snapshot) {
+            listener.onMyCreditFailed(message);
         }
     }
 

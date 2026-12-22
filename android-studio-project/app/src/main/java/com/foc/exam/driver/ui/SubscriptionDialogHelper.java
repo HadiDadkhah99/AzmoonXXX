@@ -102,55 +102,118 @@ public final class SubscriptionDialogHelper {
 
         LayoutInflater inflater = LayoutInflater.from(activity);
         LinearLayout plansContainer = sheetView.findViewById(R.id.plansContainer);
+        View loadingGroup = sheetView.findViewById(R.id.plansLoadingGroup);
+        View errorGroup = sheetView.findViewById(R.id.plansErrorGroup);
+        TextView tvPlansError = sheetView.findViewById(R.id.tvPlansError);
+        Button btnRetry = sheetView.findViewById(R.id.btnRetryLoadPlans);
         Button btnClose = sheetView.findViewById(R.id.btnClosePlansSheet);
 
-        List<SubscriptionManager.SubscriptionPlan> plans =
-                SubscriptionManager.getInstance(activity).getSubscriptionPlans();
+        SubscriptionManager subManager = SubscriptionManager.getInstance(activity);
         int cardSpacingPx = Math.round(10f * activity.getResources().getDisplayMetrics().density);
 
-        plansContainer.removeAllViews();
-        for (int i = 0; i < plans.size(); i++) {
-            final SubscriptionManager.SubscriptionPlan plan = plans.get(i);
-            View card = inflater.inflate(R.layout.item_subscription_plan, plansContainer, false);
+        Runnable renderPlans = () -> {
+            List<SubscriptionManager.SubscriptionPlan> plans = subManager.getSubscriptionPlans();
+            loadingGroup.setVisibility(View.GONE);
+            plansContainer.removeAllViews();
 
-            if (i > 0) {
-                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) card.getLayoutParams();
-                params.topMargin = cardSpacingPx;
-                card.setLayoutParams(params);
+            if (plans.isEmpty()) {
+                plansContainer.setVisibility(View.GONE);
+                tvPlansError.setText(R.string.sub_sheet_empty_plans);
+                errorGroup.setVisibility(View.VISIBLE);
+                return;
             }
 
-            TextView tvTitle = card.findViewById(R.id.tvPlanTitle);
-            TextView tvBestBadge = card.findViewById(R.id.tvPlanBestBadge);
-            TextView tvDescription = card.findViewById(R.id.tvPlanDescription);
-            TextView tvPrice = card.findViewById(R.id.tvPlanPrice);
+            errorGroup.setVisibility(View.GONE);
+            plansContainer.setVisibility(View.VISIBLE);
 
-            tvTitle.setText(plan.getTitle());
-            tvPrice.setText(plan.getPriceText());
+            for (int i = 0; i < plans.size(); i++) {
+                final SubscriptionManager.SubscriptionPlan plan = plans.get(i);
+                View card = inflater.inflate(R.layout.item_subscription_plan, plansContainer, false);
 
-            if (plan.getDescription().isEmpty()) {
-                tvDescription.setVisibility(View.GONE);
-            } else {
-                tvDescription.setVisibility(View.VISIBLE);
-                tvDescription.setText(plan.getDescription());
+                if (i > 0) {
+                    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) card.getLayoutParams();
+                    params.topMargin = cardSpacingPx;
+                    card.setLayoutParams(params);
+                }
+
+                TextView tvTitle = card.findViewById(R.id.tvPlanTitle);
+                TextView tvBestBadge = card.findViewById(R.id.tvPlanBestBadge);
+                TextView tvDescription = card.findViewById(R.id.tvPlanDescription);
+                TextView tvPrice = card.findViewById(R.id.tvPlanPrice);
+
+                tvTitle.setText(plan.getTitle());
+                tvPrice.setText(plan.getPriceText());
+
+                if (plan.getDescription().isEmpty()) {
+                    tvDescription.setVisibility(View.GONE);
+                } else {
+                    tvDescription.setVisibility(View.VISIBLE);
+                    tvDescription.setText(plan.getDescription());
+                }
+
+                boolean isBest = plan.isBestValue();
+                int padStart = card.getPaddingStart();
+                int padTop = card.getPaddingTop();
+                int padEnd = card.getPaddingEnd();
+                int padBottom = card.getPaddingBottom();
+                card.setBackgroundResource(isBest
+                        ? R.drawable.bg_plan_card_featured
+                        : R.drawable.bg_plan_card_standard);
+                card.setPaddingRelative(padStart, padTop, padEnd, padBottom);
+                tvBestBadge.setVisibility(isBest ? View.VISIBLE : View.GONE);
+
+                card.setOnClickListener(v -> {
+                    sheetDialog.dismiss();
+                    activity.activateSubscription(plan);
+                });
+
+                plansContainer.addView(card);
+            }
+        };
+
+        MainActivity.OnMyCreditListener creditListener = new MainActivity.OnMyCreditListener() {
+            @Override
+            public void onMyCreditLoaded() {
+                if (!sheetDialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                renderPlans.run();
             }
 
-            boolean isBest = plan.isBestValue();
-            int padStart = card.getPaddingStart();
-            int padTop = card.getPaddingTop();
-            int padEnd = card.getPaddingEnd();
-            int padBottom = card.getPaddingBottom();
-            card.setBackgroundResource(isBest
-                    ? R.drawable.bg_plan_card_featured
-                    : R.drawable.bg_plan_card_standard);
-            card.setPaddingRelative(padStart, padTop, padEnd, padBottom);
-            tvBestBadge.setVisibility(isBest ? View.VISIBLE : View.GONE);
+            @Override
+            public void onMyCreditFailed(@NonNull String errorMessage) {
+                if (!sheetDialog.isShowing() || activity.isFinishing() || activity.isDestroyed()) {
+                    return;
+                }
+                if (subManager.isPlansLoaded() && !subManager.getSubscriptionPlans().isEmpty()) {
+                    renderPlans.run();
+                    return;
+                }
+                loadingGroup.setVisibility(View.GONE);
+                plansContainer.setVisibility(View.GONE);
+                tvPlansError.setText(errorMessage.isEmpty()
+                        ? activity.getString(R.string.splash_error_network)
+                        : errorMessage);
+                errorGroup.setVisibility(View.VISIBLE);
+            }
+        };
 
-            card.setOnClickListener(v -> {
-                sheetDialog.dismiss();
-                activity.activateSubscription(plan);
-            });
+        btnRetry.setOnClickListener(v -> {
+            errorGroup.setVisibility(View.GONE);
+            plansContainer.setVisibility(View.GONE);
+            loadingGroup.setVisibility(View.VISIBLE);
+            activity.refreshMyCreditFromServer(creditListener);
+        });
 
-            plansContainer.addView(card);
+        sheetDialog.setOnDismissListener(d -> activity.removeMyCreditListener(creditListener));
+
+        if (subManager.isPlansLoaded() && !subManager.getSubscriptionPlans().isEmpty()) {
+            renderPlans.run();
+        } else {
+            errorGroup.setVisibility(View.GONE);
+            plansContainer.setVisibility(View.GONE);
+            loadingGroup.setVisibility(View.VISIBLE);
+            activity.refreshMyCreditFromServer(creditListener);
         }
 
         btnClose.setOnClickListener(v -> sheetDialog.dismiss());
