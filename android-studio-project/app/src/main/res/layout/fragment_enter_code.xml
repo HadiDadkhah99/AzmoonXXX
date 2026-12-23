@@ -51,6 +51,7 @@
             <TextView
                 android:id="@+id/textView9"
                 android:fontFamily="@font/yekanbold"
+                app:fontFamily="@font/yekanbold"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="24dp"
                 android:layout_marginTop="56dp"
@@ -64,6 +65,7 @@
             <TextView
                 android:id="@+id/textView10"
                 android:fontFamily="@font/yekan"
+                app:fontFamily="@font/yekan"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_width="wrap_content"
@@ -113,6 +115,7 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                             android:gravity="center"
                             android:layout_height="wrap_content"
                             android:layout_width="match_parent"
@@ -139,6 +142,7 @@
 
                         <TextView
                             android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                             android:gravity="center"
                             android:layout_height="wrap_content"
                             android:layout_width="match_parent"
@@ -164,6 +168,7 @@
 
                         <TextView
                             android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                             android:gravity="center"
                             android:layout_height="wrap_content"
                             android:layout_width="match_parent"
@@ -191,6 +196,7 @@
                         <TextView
                             android:id="@+id/textView11"
                             android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
                             android:gravity="center"
                             android:layout_height="wrap_content"
                             android:layout_width="match_parent"
@@ -215,6 +221,7 @@
                 android:id="@+id/button2"
                 android:background="@drawable/shape_button_2"
                 android:fontFamily="@font/yekanbold"
+                app:fontFamily="@font/yekanbold"
                 android:layout_height="45dp"
                 android:layout_marginTop="48dp"
                 android:layout_width="0dp"
