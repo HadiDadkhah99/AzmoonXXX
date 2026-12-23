@@ -22,4 +22,7 @@ public class WalletModel{
 
 	@SerializedName("status")
 	public boolean status;
+
+	@SerializedName("is_trial_active")
+	public boolean isTrialActive;
 }
