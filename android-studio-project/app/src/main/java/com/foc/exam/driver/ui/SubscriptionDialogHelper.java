@@ -805,6 +805,45 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
+    public static void showLoginRequiredForPurchaseDialog(
+            @NonNull Activity activity,
+            @Nullable Runnable onLogin
+    ) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        dismissActiveDialog();
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(true);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
+        tvBadge.setText(R.string.sub_login_required_badge);
+        tvTitle.setText(R.string.sub_login_required_title);
+        tvBody.setText(R.string.sub_login_required_body);
+        btnPrimary.setText(R.string.sub_login_required_login);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.sub_login_required_cancel);
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onLogin != null) {
+                onLogin.run();
+            }
+        });
+        btnSecondary.setOnClickListener(v -> dialog.dismiss());
+
+        applyDialogWindowStyle(dialog, activity);
+        trackAndShow(dialog);
+    }
+
     private static void applyDialogWindowStyle(Dialog dialog, Activity activity) {
         Window window = dialog.getWindow();
         if (window != null) {

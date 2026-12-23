@@ -1,6 +1,7 @@
 package com.foc.exam.driver.ui;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -306,8 +307,20 @@ public class MainActivity extends AppCompatActivity {
         }, 240L);
     }
 
+    private boolean isAccountLoggedIn() {
+        AppStorage storage = AppStorage.instance(this);
+        return storage.isLogin() && !storage.isGuestLogin();
+    }
+
     public void activateSubscription(@Nullable SubscriptionManager.SubscriptionPlan plan) {
         if (parallelBlocked || plan == null) return;
+        if (!isAccountLoggedIn()) {
+            SubscriptionDialogHelper.showLoginRequiredForPurchaseDialog(
+                    this,
+                    () -> startActivity(new Intent(this, StartActivity.class))
+            );
+            return;
+        }
         String planId = plan.getId().trim();
         if (planId.isEmpty()) return;
         EventBus.getDefault().post(new SkuModel(planId, plan.getTitle()));

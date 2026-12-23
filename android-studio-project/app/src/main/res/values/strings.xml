@@ -336,4 +336,10 @@
     <string name="profile_logout_confirm_yes">بله، خارج شو</string>
     <string name="profile_logout_confirm_cancel">انصراف</string>
 
+    <string name="sub_login_required_badge">ورود به حساب کاربری</string>
+    <string name="sub_login_required_title">برای خرید اشتراک وارد شوید</string>
+    <string name="sub_login_required_body">برای خرید اشتراک نیاز است ابتدا وارد حساب کاربری خود شوید تا اشتراک روی شماره همراه شما ثبت شود و در صورت حذف یا نصب مجدد برنامه از بین نرود.</string>
+    <string name="sub_login_required_login">ورود</string>
+    <string name="sub_login_required_cancel">لغو</string>
+
 </resources>
