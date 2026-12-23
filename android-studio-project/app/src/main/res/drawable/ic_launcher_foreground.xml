@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft drop shadow for depth -->
+    <group android:translateY="1.8">
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M54,32 a22,22 0 1,0 0,44 a22,22 0 1,0 0,-44 Z"
+            android:strokeColor="#380B1220"
+            android:strokeWidth="6.0" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M33.2,50.8 L46.8,52.8 M74.8,50.8 L61.2,52.8 M54,61.2 L54,75.2"
+            android:strokeColor="#380B1220"
+            android:strokeLineCap="round"
+            android:strokeWidth="5.2" />
+    </group>
+
+    <!-- Outer steering wheel rim -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,32 a22,22 0 1,0 0,44 a22,22 0 1,0 0,-44 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.4" />
+
+    <!-- Subtle inner rim contour -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,34.7 a19.3,19.3 0 1,0 0,38.6 a19.3,19.3 0 1,0 0,-38.6 Z"
+        android:strokeColor="#331692D6"
+        android:strokeWidth="1.0" />
+
+    <!-- Top center sky-blue motorsport marker -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48.68,32.65 A22,22 0 0,1 59.32,32.65"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="6.0" />
+
+    <!-- Left spoke -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M33.2,50.8 L46.8,52.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.8" />
+
+    <!-- Right spoke -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M74.8,50.8 L61.2,52.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4.8" />
+
+    <!-- Bottom spoke -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,61.2 L54,75.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="5.4" />
+
+    <!-- Subtle sky-blue inlay on bottom spoke -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,65.2 L54,71.2"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+
+    <!-- Center hub -->
+    <path
+        android:fillColor="#1692D6"
+        android:pathData="M54,47.2 a6.8,6.8 0 1,0 0,13.6 a6.8,6.8 0 1,0 0,-13.6 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.0" />
+
+    <!-- Inner hub sheen arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M51.1,51.6 A3.8,3.8 0 0,1 56.9,51.6"
+        android:strokeColor="#BAE6FD"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
+</vector>

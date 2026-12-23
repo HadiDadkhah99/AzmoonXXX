@@ -10,44 +10,67 @@
         android:fillColor="#00000000"
         android:pathData="M24,7 a17,17 0 1,0 0,34 a17,17 0 1,0 0,-34 Z"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="3.8" />
+        android:strokeWidth="4.2" />
 
-    <!-- Top center accent marker -->
+    <!-- Subtle inner contour -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M20.5,7.36 A17,17 0 0,1 27.5,7.36"
+        android:pathData="M24,9.1 a14.9,14.9 0 1,0 0,29.8 a14.9,14.9 0 1,0 0,-29.8 Z"
+        android:strokeColor="#331692D6"
+        android:strokeWidth="0.8" />
+
+    <!-- Top center sky-blue marker -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M19.89,7.5 A17,17 0 0,1 28.11,7.5"
         android:strokeColor="#38BDF8"
         android:strokeLineCap="round"
-        android:strokeWidth="4.0" />
+        android:strokeWidth="4.6" />
 
     <!-- Left spoke -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M7.5,21.5 L19.8,23.2"
+        android:pathData="M7.9,21.5 L18.4,23.1"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="3.4" />
+        android:strokeWidth="3.7" />
 
     <!-- Right spoke -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M40.5,21.5 L28.2,23.2"
+        android:pathData="M40.1,21.5 L29.6,23.1"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="3.4" />
+        android:strokeWidth="3.7" />
 
     <!-- Bottom spoke -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M24,28.4 L24,40.4"
+        android:pathData="M24,29.6 L24,40.4"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="3.6" />
+        android:strokeWidth="4.2" />
+
+    <!-- Subtle sky-blue inlay on bottom spoke -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,32.5 L24,37.2"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
 
     <!-- Center hub -->
     <path
         android:fillColor="#1692D6"
-        android:pathData="M24,19.8 a4.2,4.2 0 1,0 0,8.4 a4.2,4.2 0 1,0 0,-8.4 Z"
+        android:pathData="M24,18.8 a5.2,5.2 0 1,0 0,10.4 a5.2,5.2 0 1,0 0,-10.4 Z"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="2.4" />
+        android:strokeWidth="2.3" />
+
+    <!-- Inner hub sheen arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M21.8,22.2 A2.9,2.9 0 0,1 26.2,22.2"
+        android:strokeColor="#BAE6FD"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.1" />
 </vector>
