@@ -11,6 +11,7 @@ import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.api.model.wallet.SkuModel;
+import com.foc.exam.driver.ui.SubscriptionDialogHelper;
 import com.foc.exam.driver.ui.view.LoadingDialog;
 import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.util.AppUtil;
@@ -76,14 +77,7 @@ public class MyketInAppPurchase {
         }
         AppStorage storage = AppStorage.instance(activity);
         if (storage.hasPendingPurchase()) {
-            disposeHelperOnly();
-            isPurchasing = true;
-            String pendingToken = storage.getPendingPurchaseToken();
-            String pendingSku = storage.getPendingProductId();
-            String pendingTitle = storage.getPendingPlanTitle();
-            activeSku = pendingSku;
-            activePlanTitle = pendingTitle.isEmpty() ? null : pendingTitle;
-            sendSecondPaymentToServer(pendingToken, pendingSku, activePlanTitle);
+            retryPendingPurchase();
             return;
         }
         if (sku == null || sku.trim().isEmpty()) {
@@ -209,9 +203,27 @@ public class MyketInAppPurchase {
         }
     }
 
+    public void retryPendingPurchase() {
+        if (!isActivityAlive() || isPurchasing) {
+            return;
+        }
+        AppStorage storage = AppStorage.instance(activity);
+        if (!storage.hasPendingPurchase()) {
+            return;
+        }
+        disposeHelperOnly();
+        isPurchasing = true;
+        String pendingToken = storage.getPendingPurchaseToken();
+        String pendingSku = storage.getPendingProductId();
+        String pendingTitle = storage.getPendingPlanTitle();
+        activeSku = pendingSku;
+        activePlanTitle = pendingTitle.isEmpty() ? null : pendingTitle;
+        sendSecondPaymentToServer(pendingToken, pendingSku, activePlanTitle);
+    }
+
     /**
      * ارسال وضعیت خرید مصرف‌شده به سرور با goSecondPayment.
-     * در صورت قطع اینترنت یا پاسخ null، توکن در AppStorage باقی می‌ماند تا در تلاش بعدی یا اجرای مجدد ارسال شود.
+     * در صورت قطع اینترنت یا پاسخ null، توکن در AppStorage باقی می‌ماند و دیالوگ بررسی مجدد نمایش داده می‌شود.
      */
     private void sendSecondPaymentToServer(
             @Nullable String purchaseToken,
@@ -230,7 +242,7 @@ public class MyketInAppPurchase {
             }
             if (response == null) {
                 disposePayment();
-                showError(activity.getString(R.string.sub_pending_retry_err));
+                showPendingRetryDialog();
                 return;
             }
             AppStorage.instance(activity).clearPendingPurchase();
@@ -259,7 +271,19 @@ public class MyketInAppPurchase {
                 return;
             }
             disposePayment();
-            showError(activity.getString(R.string.sub_pending_retry_err));
+            showPendingRetryDialog();
+        });
+    }
+
+    private void showPendingRetryDialog() {
+        dismissLoading();
+        runOnUi(() -> {
+            if (isActivityAlive()) {
+                SubscriptionDialogHelper.showPendingPurchaseRetryDialog(
+                        activity,
+                        this::retryPendingPurchase
+                );
+            }
         });
     }
 

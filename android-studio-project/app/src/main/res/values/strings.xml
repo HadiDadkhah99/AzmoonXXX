@@ -212,6 +212,11 @@
     <string name="sub_activated_toast">اشتراک ویژه با موفقیت فعال شد!</string>
     <string name="sub_activated_plan_toast_fmt">%1$s با موفقیت فعال شد!</string>
     <string name="sub_pending_retry_err">خطا در ارتباط با سرور. اطلاعات خرید ذخیره شده است؛ پس از اتصال اینترنت دوباره تلاش کنید.</string>
+    <string name="sub_pending_dialog_badge">تایید خرید ناقص</string>
+    <string name="sub_pending_dialog_title">خطا در ارتباط با سرور</string>
+    <string name="sub_pending_dialog_body">پرداخت شما انجام شده و اطلاعات خرید با موفقیت ذخیره شده است، اما به دلیل خطای اینترنت امکان تایید نهایی با سرور وجود نداشت.\n\nلطفاً اتصال اینترنت خود را بررسی کرده و روی «بررسی مجدد خرید» بزنید.</string>
+    <string name="sub_pending_dialog_retry">بررسی مجدد خرید</string>
+    <string name="sub_pending_dialog_later">بعداً</string>
 
     <string name="sub_sheet_badge">انتخاب طرح اشتراک</string>
     <string name="sub_sheet_title">خرید اشتراک ویژه آیین نامه رانندگی</string>
