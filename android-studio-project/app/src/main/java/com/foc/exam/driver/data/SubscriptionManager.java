@@ -8,7 +8,6 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.api.model.wallet.SkuModel;
 import com.foc.exam.driver.api.model.wallet.WalletModel;
@@ -27,7 +26,6 @@ import java.util.Locale;
  * هیچ وضعیت خرید یا پلنی روی حافظه گوشی ذخیره نمی‌شود.
  */
 public class SubscriptionManager {
-    private static final long DEFAULT_TRIAL_DURATION_SECONDS = Math.max(0L, (long) BuildConfig.TRIAL_DURATION_SECONDS);
     private static final long MAX_TRIAL_DURATION_SECONDS = 3650L * 24L * 60L * 60L;
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 10;
 
@@ -111,16 +109,12 @@ public class SubscriptionManager {
     private String activeSubscriptionName = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
     private boolean plansLoaded = false;
-    private long trialDurationSeconds = DEFAULT_TRIAL_DURATION_SECONDS;
+    private long trialDurationSeconds = 0L;
 
     private SubscriptionManager(Context context) {
         this.appContext = context.getApplicationContext();
         this.prefs = this.appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         clearLegacyPurchaseKeys();
-        long savedDuration = prefs.getLong(KEY_TRIAL_DURATION_SECONDS, -1L);
-        if (savedDuration >= 0L) {
-            this.trialDurationSeconds = clampTrialDurationSeconds(savedDuration);
-        }
         if (isTrialAllowed()) {
             syncTrialClock();
         }
@@ -196,7 +190,10 @@ public class SubscriptionManager {
         this.serverTrialUnlimited = false;
         this.serverCreditSeconds = 0L;
         this.serverCreditAnchorElapsedMs = 0L;
+        this.trialDurationSeconds = 0L;
         this.activeSubscriptionName = "";
+        this.cachedPlans = Collections.emptyList();
+        this.plansLoaded = false;
     }
 
     /**
@@ -223,16 +220,24 @@ public class SubscriptionManager {
                         .putLong(KEY_TRIAL_DURATION_SECONDS, clamped)
                         .apply();
             } else {
-                prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, true).apply();
+                this.trialDurationSeconds = 0L;
+                prefs.edit()
+                        .putBoolean(KEY_TRIAL_ALLOWED, true)
+                        .remove(KEY_TRIAL_DURATION_SECONDS)
+                        .apply();
             }
         } else {
             this.serverTrialActive = false;
             this.serverTrialUnlimited = false;
+            this.trialDurationSeconds = 0L;
             this.subscribed = (safeSeconds > 0L);
             if (!this.subscribed) {
                 this.activeSubscriptionName = "";
             }
-            prefs.edit().putBoolean(KEY_TRIAL_ALLOWED, false).apply();
+            prefs.edit()
+                    .putBoolean(KEY_TRIAL_ALLOWED, false)
+                    .remove(KEY_TRIAL_DURATION_SECONDS)
+                    .apply();
         }
     }
 
@@ -290,6 +295,9 @@ public class SubscriptionManager {
      * مدت‌زمان کل دوره رایگان دریافت‌شده از سرور (به ثانیه).
      */
     public synchronized long getTrialDurationSeconds() {
+        if (serverStatusLoaded) {
+            return (serverTrialActive && serverCreditSeconds > 0L) ? serverCreditSeconds : 0L;
+        }
         return trialDurationSeconds;
     }
 
@@ -354,6 +362,10 @@ public class SubscriptionManager {
 
     public void markFirstInstallDialogShown() {
         prefs.edit().putBoolean(KEY_WELCOME_SHOWN, true).apply();
+    }
+
+    public void resetWelcomeDialogFlag() {
+        prefs.edit().putBoolean(KEY_WELCOME_SHOWN, false).apply();
     }
 
     /**

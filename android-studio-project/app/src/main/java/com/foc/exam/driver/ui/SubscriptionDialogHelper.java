@@ -697,6 +697,46 @@ public final class SubscriptionDialogHelper {
         trackAndShow(dialog);
     }
 
+    public static void showLogoutConfirmDialog(
+            MainActivity activity,
+            @NonNull String username,
+            @Nullable Runnable onConfirm
+    ) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        dismissActiveDialog();
+
+        Dialog dialog = new Dialog(activity);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_subscription_prompt, null, false);
+        dialog.setContentView(view);
+        dialog.setCancelable(true);
+
+        TextView tvBadge = view.findViewById(R.id.tvDialogBadge);
+        TextView tvTitle = view.findViewById(R.id.tvDialogTitle);
+        TextView tvBody = view.findViewById(R.id.tvDialogBody);
+        Button btnPrimary = view.findViewById(R.id.btnDialogPrimary);
+        Button btnSecondary = view.findViewById(R.id.btnDialogSecondary);
+
+        tvBadge.setBackgroundResource(R.drawable.bg_corner_status_err);
+        tvBadge.setText(R.string.profile_logout_confirm_badge);
+        tvTitle.setText(R.string.profile_logout_confirm_title);
+        tvBody.setText(activity.getString(R.string.profile_logout_confirm_body, username));
+        btnPrimary.setText(R.string.profile_logout_confirm_yes);
+        btnSecondary.setVisibility(View.VISIBLE);
+        btnSecondary.setText(R.string.profile_logout_confirm_cancel);
+
+        btnPrimary.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (onConfirm != null) {
+                onConfirm.run();
+            }
+        });
+        btnSecondary.setOnClickListener(v -> dialog.dismiss());
+
+        applyDialogWindowStyle(dialog, activity);
+        trackAndShow(dialog);
+    }
+
     public static void showEmptyMistakesDialog(MainActivity activity) {
         if (activity == null || activity.isFinishing()) return;
         dismissActiveDialog();

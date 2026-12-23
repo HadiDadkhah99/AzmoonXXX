@@ -14,6 +14,7 @@ import com.foc.exam.driver.data.QuestionRepository;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.model.CategoryItem;
 import com.foc.exam.driver.model.ExamHistoryItem;
+import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.util.PersianFormat;
 
 import java.util.ArrayList;
@@ -52,6 +53,8 @@ public class MainObservableViewModel extends BaseObservable {
     private String handbookStatusText;
     private int mistakeCount;
     private String mistakesStatusText;
+    private boolean accountLoggedIn;
+    private String accountUsername = "";
 
     public MainObservableViewModel(Context context) {
         this.appContext = context.getApplicationContext();
@@ -65,6 +68,7 @@ public class MainObservableViewModel extends BaseObservable {
         this.renderMode = historyRepository.getRenderMode();
         refreshFromHistory();
         refreshSubscriptionState();
+        refreshAccountState();
     }
 
     public void refreshSubscriptionState() {
@@ -176,6 +180,20 @@ public class MainObservableViewModel extends BaseObservable {
         notifyPropertyChanged(BR.examReadinessText);
         notifyPropertyChanged(BR.examReadinessStatus);
         refreshHandbookAndMistakes();
+        refreshAccountState();
+    }
+
+    public void refreshAccountState() {
+        String user = AppStorage.instance(appContext).getUser();
+        String trimmed = user != null ? user.trim() : "";
+        boolean loggedIn = !trimmed.isEmpty();
+        boolean changed = (loggedIn != this.accountLoggedIn) || !trimmed.equals(this.accountUsername);
+        this.accountLoggedIn = loggedIn;
+        this.accountUsername = trimmed;
+        if (changed) {
+            notifyPropertyChanged(BR.accountLoggedIn);
+            notifyPropertyChanged(BR.accountUsername);
+        }
     }
 
     public void refreshHandbookAndMistakes() {
@@ -465,5 +483,15 @@ public class MainObservableViewModel extends BaseObservable {
     @Bindable
     public String getMistakesStatusText() {
         return mistakesStatusText;
+    }
+
+    @Bindable
+    public boolean isAccountLoggedIn() {
+        return accountLoggedIn;
+    }
+
+    @Bindable
+    public String getAccountUsername() {
+        return accountUsername;
     }
 }

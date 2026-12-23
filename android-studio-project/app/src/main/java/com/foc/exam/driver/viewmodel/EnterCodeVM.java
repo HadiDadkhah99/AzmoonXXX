@@ -15,6 +15,7 @@ import androidx.navigation.NavController;
 import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
 import com.foc.exam.driver.api.ApiService;
+import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.model.EnterCodeModel;
 import com.foc.exam.driver.ui.SplashActivity;
 import com.foc.exam.driver.util.AppStorage;
@@ -116,6 +117,8 @@ public class EnterCodeVM extends BaseObservable {
                         .setId(response.getId())
                         .setLogin(true)
                         .setGuestLogin(false);
+                //reset welcome dialog flag so if server returns isTrialActive=true after login, the dialog shows with server credit duration
+                SubscriptionManager.getInstance(activity).resetWelcomeDialogFlag();
                 //route through SplashActivity so getUser() loads trial/credit status before MainActivity
                 Intent intent = new Intent(activity, SplashActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

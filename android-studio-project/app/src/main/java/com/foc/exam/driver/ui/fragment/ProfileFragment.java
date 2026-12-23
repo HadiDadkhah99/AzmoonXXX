@@ -1,5 +1,6 @@
 package com.foc.exam.driver.ui.fragment;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,10 +20,14 @@ import androidx.transition.TransitionManager;
 
 import com.foc.exam.driver.BR;
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.databinding.FragmentProfileBinding;
 import com.foc.exam.driver.ui.MainActivity;
+import com.foc.exam.driver.ui.SplashActivity;
+import com.foc.exam.driver.ui.StartActivity;
 import com.foc.exam.driver.ui.SubscriptionDialogHelper;
 import com.foc.exam.driver.ui.adapter.HistoryAdapter;
+import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.viewmodel.MainObservableViewModel;
 
 public class ProfileFragment extends Fragment {
@@ -56,12 +61,43 @@ public class ProfileFragment extends Fragment {
 
         binding.btnBuySubscription.setOnClickListener(v -> activity.openSubscriptionPlansOnProfile());
         binding.btnClearHistory.setOnClickListener(v -> onClearHistoryClicked(activity));
+        binding.btnAccountAuth.setOnClickListener(v -> onAccountAuthClicked(activity));
 
         vm.addOnPropertyChangedCallback(vmCallback);
         vm.refreshSubscriptionState();
+        vm.refreshAccountState();
         refreshList();
 
         return binding.getRoot();
+    }
+
+    private void onAccountAuthClicked(MainActivity activity) {
+        if (vm == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        if (vm.isAccountLoggedIn()) {
+            SubscriptionDialogHelper.showLogoutConfirmDialog(
+                    activity,
+                    vm.getAccountUsername(),
+                    () -> performLogout(activity)
+            );
+        } else {
+            activity.startActivity(new Intent(activity, StartActivity.class));
+        }
+    }
+
+    private void performLogout(MainActivity activity) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        AppStorage.instance(activity).clearSession();
+        SubscriptionManager subManager = SubscriptionManager.getInstance(activity);
+        subManager.clearSubscription();
+        subManager.resetWelcomeDialogFlag();
+        Intent intent = new Intent(activity, SplashActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        activity.startActivity(intent);
+        activity.finish();
     }
 
     private void onClearHistoryClicked(MainActivity activity) {
@@ -130,6 +166,7 @@ public class ProfileFragment extends Fragment {
         if (vm != null) {
             vm.refreshFromHistory();
             vm.refreshSubscriptionState();
+            vm.refreshAccountState();
         }
         refreshList();
         if (getActivity() instanceof MainActivity) {

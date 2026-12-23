@@ -316,4 +316,12 @@
     <string name="alert_fix_captcha" translatable="false">لطفا کد تصویر را به درستی وارد کنید</string>
     <string name="alert_fix_code" translatable="false">لطفا کد تایید ۴ رقمی را به درستی وارد کنید</string>
 
+    <string name="profile_account_login">ورود به حساب</string>
+    <string name="profile_account_logout">خروج از حساب</string>
+    <string name="profile_logout_confirm_badge">خروج از حساب</string>
+    <string name="profile_logout_confirm_title">آیا از خروج از حساب کاربری مطمئن هستید؟</string>
+    <string name="profile_logout_confirm_body">با خروج از حساب %1$s، برای دسترسی مجدد به حساب و اشتراک خود باید دوباره وارد شوید.</string>
+    <string name="profile_logout_confirm_yes">بله، خارج شو</string>
+    <string name="profile_logout_confirm_cancel">انصراف</string>
+
 </resources>

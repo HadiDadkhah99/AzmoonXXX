@@ -180,9 +180,12 @@ public class SplashActivity extends AppCompatActivity {
                 return;
             }
 
+            AppStorage storage = AppStorage.instance(SplashActivity.this);
             if (response.token != null && !response.token.trim().isEmpty()) {
-                AppStorage.instance(SplashActivity.this).setToken(response.token.trim());
+                storage.setToken(response.token.trim());
             }
+            String username = response.username != null ? response.username.trim() : "";
+            storage.setUser(username.isEmpty() ? null : username);
 
             subscriptionManager.applyServerUserStatus(response.isTrialActive, response.credit);
             isChecking = false;
