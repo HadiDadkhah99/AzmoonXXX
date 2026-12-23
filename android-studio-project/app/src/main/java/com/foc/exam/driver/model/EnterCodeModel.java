@@ -6,14 +6,14 @@ public class EnterCodeModel {
     private String text="";
 
     public void fix(String text) {
-
+        String safe = text != null ? text : "";
         //save last text
-        this.text = text;
+        this.text = safe;
 
         //clear
         clear();
 
-        if (text == null || text.length() > 4 || text.length() == 0)
+        if (safe.length() > 4 || safe.isEmpty())
             return;
 
 

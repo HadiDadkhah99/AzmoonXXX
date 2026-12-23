@@ -33,38 +33,64 @@ public final class BindingAdapters {
 
     @BindingAdapter({"attachTextWatcher"})
     public static void setTextWatcher(EditText editText, TextWatcher textWatcher) {
+        if (editText == null || textWatcher == null) {
+            return;
+        }
         editText.addTextChangedListener(textWatcher);
     }
 
     @BindingAdapter({"showHideSoftInput"})
     public static void showHideSoftInput(EditText view, boolean flag) {
-
-        InputMethodManager inputMethodManager = (InputMethodManager) view.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (view == null) {
+            return;
+        }
+        InputMethodManager inputMethodManager =
+                (InputMethodManager) view.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
         if (flag) {
             view.requestFocus();
-            inputMethodManager.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
+            if (inputMethodManager != null) {
+                inputMethodManager.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
+            }
         } else {
             view.clearFocus();
-            inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            if (inputMethodManager != null && view.getWindowToken() != null) {
+                inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            }
         }
-
     }
 
     @BindingAdapter({"base64Image"})
     public static void setBase64Image(ImageView imageView, String base64) {
-
-        if (base64 == null || base64.isEmpty()) {
+        if (imageView == null) {
+            return;
+        }
+        if (base64 == null || base64.trim().isEmpty()) {
             imageView.setImageResource(R.drawable.empty);
             return;
         }
-
-        byte[] decodedString = Base64.decode(base64, Base64.DEFAULT);
-        Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-        imageView.setImageBitmap(decodedByte);
+        try {
+            String cleaned = base64.trim();
+            int commaIndex = cleaned.indexOf(',');
+            if (cleaned.startsWith("data:") && commaIndex >= 0) {
+                cleaned = cleaned.substring(commaIndex + 1);
+            }
+            byte[] decodedString = Base64.decode(cleaned, Base64.DEFAULT);
+            Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
+            if (decodedByte != null) {
+                imageView.setImageBitmap(decodedByte);
+            } else {
+                imageView.setImageResource(R.drawable.ic_image_not_loaded);
+            }
+        } catch (Exception ignored) {
+            imageView.setImageResource(R.drawable.ic_image_not_loaded);
+        }
     }
 
     @BindingAdapter({"checkChangeListener"})
     public static void setCheckChangeListener(CheckBox checkBox, CompoundButton.OnCheckedChangeListener changeListener) {
+        if (checkBox == null) {
+            return;
+        }
         checkBox.setOnCheckedChangeListener(changeListener);
     }
 

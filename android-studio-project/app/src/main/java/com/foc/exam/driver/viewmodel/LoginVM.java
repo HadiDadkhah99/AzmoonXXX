@@ -27,8 +27,9 @@ import com.foc.exam.driver.util.AppUtil;
 public class LoginVM extends BaseObservable {
 
     private final Activity context;
-    private NavController navController;
-
+    private final NavController navController;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final View mainView;
 
     //text watcher login
     private TextWatcher enterNumberLoginTextWatcher, captchaTextWatcher;
@@ -38,24 +39,26 @@ public class LoginVM extends BaseObservable {
     private String number = "", captcha = "", captchaID = "", captchaBase64 = null;
 
     //loading login
-    private boolean loadingLogin, captchaLoading = false, privacyAccepted = false;
+    private boolean loadingLogin = false, captchaLoading = false, privacyAccepted = false;
+    private boolean destroyed = false;
 
-    private View mainView;
-
-    //captcha timer
+    //captcha timer & privacy dialog
     private CountDownTimer countDownTimer;
+    private DialogWebHtml privacyDialog;
 
 
     public LoginVM(Activity activity, NavController navController, View mainView) {
-
         this.context = activity;
         this.navController = navController;
         this.mainView = mainView;
 
-
         //init
         init();
         getCaptcha();
+    }
+
+    private boolean isInactive() {
+        return destroyed || context == null || context.isFinishing() || context.isDestroyed();
     }
 
 
@@ -63,36 +66,32 @@ public class LoginVM extends BaseObservable {
         enterNumberLoginTextWatcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                number = s.toString();
-
+                number = s != null ? s.toString().trim() : "";
             }
         };
         captchaTextWatcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-
             }
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-
             }
 
             @Override
             public void afterTextChanged(Editable s) {
-                captcha = s.toString();
-                if (captcha.length() == 4)
+                captcha = s != null ? s.toString().trim() : "";
+                if (captcha.length() == 4) {
                     AppUtil.hideSoftInput(mainView);
+                }
             }
         };
 
@@ -100,51 +99,72 @@ public class LoginVM extends BaseObservable {
             privacyAccepted = isChecked;
             notifyPropertyChanged(BR.privacyAccepted);
         };
-
-
     }
 
-    private void startCaptchaTimer(long second) {
-
-        if (countDownTimer != null)
-            countDownTimer.cancel();
-
-        countDownTimer = new CountDownTimer(second * 1000, 1000) {
+    private void startCaptchaTimer(long seconds) {
+        cancelCaptchaTimer();
+        if (seconds <= 0L || isInactive()) {
+            return;
+        }
+        countDownTimer = new CountDownTimer(seconds * 1000L, 1000L) {
             @Override
             public void onTick(long millisUntilFinished) {
-
             }
 
             @Override
             public void onFinish() {
-
-                getCaptcha();
-
+                if (!isInactive()) {
+                    getCaptcha();
+                }
             }
         };
         countDownTimer.start();
+    }
 
+    private void cancelCaptchaTimer() {
+        if (countDownTimer != null) {
+            countDownTimer.cancel();
+            countDownTimer = null;
+        }
     }
 
     public void getCaptcha() {
-
+        if (isInactive() || captchaLoading) {
+            return;
+        }
+        cancelCaptchaTimer();
         captchaLoading = true;
         notifyPropertyChanged(BR.captchaLoading);
 
         ApiService.init(context).getCaptcha(c -> {
-            this.captchaID = c.getId() + "";
+            if (isInactive()) {
+                return;
+            }
+            captchaLoading = false;
+            if (c == null || c.getId() == null || c.getCaptchaImage() == null || c.getCaptchaImage().trim().isEmpty()) {
+                this.captchaID = "";
+                this.captchaBase64 = null;
+                notifyPropertyChanged(BR.captchaBase64);
+                notifyPropertyChanged(BR.captchaLoading);
+                return;
+            }
+            this.captchaID = String.valueOf(c.getId());
             this.captchaBase64 = c.getCaptchaImage();
             notifyPropertyChanged(BR.captchaBase64);
-            captchaLoading = false;
             notifyPropertyChanged(BR.captchaLoading);
-            startCaptchaTimer(c.getExpire());
+            Long expire = c.getExpire();
+            if (expire != null && expire > 0L) {
+                startCaptchaTimer(expire);
+            }
         }, error -> {
-            this.captchaID = null;
+            if (isInactive()) {
+                return;
+            }
+            this.captchaID = "";
             this.captchaBase64 = null;
             notifyPropertyChanged(BR.captchaBase64);
             captchaLoading = false;
             notifyPropertyChanged(BR.captchaLoading);
-
         });
     }
 
@@ -184,67 +204,75 @@ public class LoginVM extends BaseObservable {
     }
 
     public void nextClick(View v) {
-
+        if (isInactive() || loadingLogin) {
+            return;
+        }
+        if (!privacyAccepted) {
+            return;
+        }
         if (number == null || number.length() != 10 || !number.startsWith("9")) {
             AppUtil.showSnackBar(mainView, context.getString(R.string.alert_fix_number), 0);
             return;
         }
-
-        if (captcha == null || captcha.length() != 4) {
+        if (captcha == null || captcha.length() != 4 || captchaID == null || captchaID.trim().isEmpty()) {
             AppUtil.showSnackBar(mainView, context.getString(R.string.alert_fix_captcha), 0);
             return;
         }
 
-        //hide keyboard
         AppUtil.hideSoftInput(v);
-
-
         go();
-
     }
 
     public void go() {
+        if (isInactive() || loadingLogin) {
+            return;
+        }
 
-
-        //show loading
         loadingLogin = true;
         notifyPropertyChanged(BR.loadingLogin);
 
-        //**
         final String n = number;
+        final String currentCaptchaId = captchaID;
 
-        //send sms code
-        new ApiService(context).sendSmsCode("0" + n, captcha, captchaID, response -> {
-
-            //hide loading
+        ApiService.init(context).sendSmsCode("0" + n, captcha, currentCaptchaId, response -> {
+            if (isInactive()) {
+                return;
+            }
             loadingLogin = false;
             notifyPropertyChanged(BR.loadingLogin);
 
-            //if response is null
-            if (response == null)
+            if (response == null) {
+                AppUtil.showSnackBar(mainView, context.getString(R.string.err), 2);
                 return;
-
-
-            //save token and login
-            if (response.getResult()) {
-
-                Bundle bundle = new Bundle();
-                bundle.putString(EnterCodeFragment.NUMBER, n);
-                navController.navigate(R.id.login_to_enterCode, bundle);
-
-            } else {
-                getCaptcha();
-                AppUtil.showSnackBar(mainView, response.getMessage(), 0);
             }
 
-
+            if (response.getResult()) {
+                if (navController != null
+                        && navController.getCurrentDestination() != null
+                        && navController.getCurrentDestination().getId() == R.id.loginFragment) {
+                    Bundle bundle = new Bundle();
+                    bundle.putString(EnterCodeFragment.NUMBER, n);
+                    navController.navigate(R.id.login_to_enterCode, bundle);
+                }
+            } else {
+                getCaptcha();
+                String msg = response.getMessage();
+                if (msg == null || msg.trim().isEmpty()) {
+                    msg = context.getString(R.string.err);
+                }
+                AppUtil.showSnackBar(mainView, msg, 0);
+            }
         }, error -> {
-            AppUtil.showSnackBar(mainView, error.getMessage(), 0);
+            if (isInactive()) {
+                return;
+            }
             loadingLogin = false;
             notifyPropertyChanged(BR.loadingLogin);
+            String msg = (error != null && error.getMessage() != null && !error.getMessage().trim().isEmpty())
+                    ? error.getMessage()
+                    : context.getString(R.string.err);
+            AppUtil.showSnackBar(mainView, msg, 2);
         });
-
-
     }
 
     public void refreshCaptcha(View v) {
@@ -252,14 +280,35 @@ public class LoginVM extends BaseObservable {
     }
 
     public void clickPrivacy(View v) {
-        new Handler(Looper.getMainLooper()).postDelayed(() ->
-                new DialogWebHtml(context, ApiData.AGREE_PRIVACY_LINK).show(), 8);
+        if (isInactive()) {
+            return;
+        }
+        mainHandler.postDelayed(() -> {
+            if (isInactive()) {
+                return;
+            }
+            dismissPrivacyDialog();
+            privacyDialog = new DialogWebHtml(context, ApiData.AGREE_PRIVACY_LINK);
+            privacyDialog.show();
+        }, 8L);
     }
 
-    public void destroy(){
-        if (countDownTimer != null)
-            countDownTimer.cancel();
+    private void dismissPrivacyDialog() {
+        if (privacyDialog != null) {
+            if (privacyDialog.isShowing()) {
+                try {
+                    privacyDialog.dismiss();
+                } catch (Exception ignored) {
+                }
+            }
+            privacyDialog = null;
+        }
     }
 
-
+    public void destroy() {
+        destroyed = true;
+        cancelCaptchaTimer();
+        mainHandler.removeCallbacksAndMessages(null);
+        dismissPrivacyDialog();
+    }
 }

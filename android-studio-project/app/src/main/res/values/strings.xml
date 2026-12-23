@@ -314,5 +314,6 @@
     <string name="text_hint_number" translatable="false">شماره همراه : 9120000000</string>
     <string name="alert_fix_number" translatable="false">لطفا شماره همراه خود را به درستی وارد کنید</string>
     <string name="alert_fix_captcha" translatable="false">لطفا کد تصویر را به درستی وارد کنید</string>
+    <string name="alert_fix_code" translatable="false">لطفا کد تایید ۴ رقمی را به درستی وارد کنید</string>
 
 </resources>

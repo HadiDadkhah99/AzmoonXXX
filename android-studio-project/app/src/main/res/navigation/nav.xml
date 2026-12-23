@@ -7,14 +7,16 @@
 
     <fragment
         android:id="@+id/loginFragment"
-        android:name="com.foc.rubino.downloader.view.fragment.LoginFragment"
-        android:label="LoginFragment" >
+        android:name="com.foc.exam.driver.ui.fragment.LoginFragment"
+        android:label="LoginFragment"
+        tools:layout="@layout/fragment_login">
         <action
             android:id="@+id/login_to_enterCode"
             app:destination="@id/enterCodeFragment" />
     </fragment>
     <fragment
         android:id="@+id/enterCodeFragment"
-        android:name="com.foc.rubino.downloader.view.fragment.EnterCodeFragment"
-        android:label="EnterCodeFragment" />
+        android:name="com.foc.exam.driver.ui.fragment.EnterCodeFragment"
+        android:label="EnterCodeFragment"
+        tools:layout="@layout/fragment_enter_code" />
 </navigation>

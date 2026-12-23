@@ -132,9 +132,7 @@ public class SplashActivity extends AppCompatActivity {
                     } else if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.getMessage())) {
                         isChecking = false;
                         AppStorage.instance(this).clearSession();
-                        //go to start activity for login with phone number
-                        startActivity(new Intent(this,StartActivity.class));
-                        finish();
+                        openStartActivity();
                     } else {
                         isChecking = false;
                         showErrorState(response.getMessage());
@@ -234,6 +232,18 @@ public class SplashActivity extends AppCompatActivity {
         hasNavigated = true;
         cancelPendingNavigation();
         Intent intent = new Intent(this, MainActivity.class);
+        startActivity(intent);
+        applyFadeTransition();
+        finish();
+    }
+
+    private void openStartActivity() {
+        if (hasNavigated || isFinishing() || isDestroyed()) {
+            return;
+        }
+        hasNavigated = true;
+        cancelPendingNavigation();
+        Intent intent = new Intent(this, StartActivity.class);
         startActivity(intent);
         applyFadeTransition();
         finish();

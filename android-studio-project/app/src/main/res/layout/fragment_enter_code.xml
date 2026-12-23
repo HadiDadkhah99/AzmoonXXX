@@ -19,7 +19,7 @@
         android:layoutDirection="ltr"
         android:layout_height="match_parent"
         android:layout_width="match_parent"
-        tools:context=".view.fragments.EnterCodeFragment">
+        tools:context=".ui.fragment.EnterCodeFragment">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:background="@color/white"
