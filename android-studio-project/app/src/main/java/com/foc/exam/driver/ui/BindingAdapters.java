@@ -1,11 +1,20 @@
 package com.foc.exam.driver.ui;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.text.TextWatcher;
+import android.util.Base64;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -21,6 +30,44 @@ import com.foc.exam.driver.ui.view.SignCanvasView;
 public final class BindingAdapters {
     private BindingAdapters() {
     }
+
+    @BindingAdapter({"attachTextWatcher"})
+    public static void setTextWatcher(EditText editText, TextWatcher textWatcher) {
+        editText.addTextChangedListener(textWatcher);
+    }
+
+    @BindingAdapter({"showHideSoftInput"})
+    public static void showHideSoftInput(EditText view, boolean flag) {
+
+        InputMethodManager inputMethodManager = (InputMethodManager) view.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (flag) {
+            view.requestFocus();
+            inputMethodManager.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
+        } else {
+            view.clearFocus();
+            inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+
+    }
+
+    @BindingAdapter({"base64Image"})
+    public static void setBase64Image(ImageView imageView, String base64) {
+
+        if (base64 == null || base64.isEmpty()) {
+            imageView.setImageResource(R.drawable.empty);
+            return;
+        }
+
+        byte[] decodedString = Base64.decode(base64, Base64.DEFAULT);
+        Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
+        imageView.setImageBitmap(decodedByte);
+    }
+
+    @BindingAdapter({"checkChangeListener"})
+    public static void setCheckChangeListener(CheckBox checkBox, CompoundButton.OnCheckedChangeListener changeListener) {
+        checkBox.setOnCheckedChangeListener(changeListener);
+    }
+
 
     @BindingAdapter("navTint")
     public static void bindNavTint(ImageView view, int color) {

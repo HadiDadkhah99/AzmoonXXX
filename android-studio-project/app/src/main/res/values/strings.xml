@@ -302,4 +302,17 @@
     <string name="err_payment_4" translatable="false">بروز خطای 004 در انجام پرداخت</string>
     <string name="err_payment_9" translatable="false">بروز خطای 009 در انجام پرداخت</string>
     <string name="err" translatable="false">خطا در برقراری ارتباط با سرور. لطفاً دوباره تلاش کنید.</string>
+
+    <string name="confirm">تایید</string>
+    <string name="submit_phone_number" translatable="false">کد تایید</string>
+    <string name="enter_sent_code" translatable="false">کد ارسال شده را وارد کنید</string>
+    <string name="accept_privacy" translatable="false">قوانین و مقررات</string>
+    <string name="accept_privacy_2" translatable="false">را می پذیرم</string>
+    <string name="text_hint_captcha" translatable="false">کد تصویر</string>
+    <string name="login_with_number" translatable="false">ورود با شماره همراه</string>
+    <string name="next2" translatable="false">ورود</string>
+    <string name="text_hint_number" translatable="false">شماره همراه : 9120000000</string>
+    <string name="alert_fix_number" translatable="false">لطفا شماره همراه خود را به درستی وارد کنید</string>
+    <string name="alert_fix_captcha" translatable="false">لطفا کد تصویر را به درستی وارد کنید</string>
+
 </resources>

@@ -132,8 +132,9 @@ public class SplashActivity extends AppCompatActivity {
                     } else if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.getMessage())) {
                         isChecking = false;
                         AppStorage.instance(this).clearSession();
-                        // TODO: پس از افزودن صفحه ورود، به LoginActivity هدایت شود.
-                        showErrorState(getString(R.string.err));
+                        //go to start activity for login with phone number
+                        startActivity(new Intent(this,StartActivity.class));
+                        finish();
                     } else {
                         isChecking = false;
                         showErrorState(response.getMessage());
@@ -173,9 +174,10 @@ public class SplashActivity extends AppCompatActivity {
 
             if (!response.status) {
                 isChecking = false;
-                if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.message)) {
+               /* if ("HAVE_TO_LOGIN".equalsIgnoreCase(response.message)) {
                     AppStorage.instance(SplashActivity.this).clearSession();
-                }
+                }*/
+                //just show error
                 showErrorState(response.message);
                 return;
             }
