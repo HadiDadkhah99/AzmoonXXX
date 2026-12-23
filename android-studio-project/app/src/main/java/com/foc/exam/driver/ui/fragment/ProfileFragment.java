@@ -169,7 +169,8 @@ public class ProfileFragment extends Fragment {
             vm.refreshAccountState();
         }
         refreshList();
-        if (getActivity() instanceof MainActivity) {
+        if (getActivity() instanceof MainActivity
+                && !SubscriptionManager.getInstance(requireContext()).isPlansLoaded()) {
             ((MainActivity) getActivity()).refreshMyCreditFromServer(null);
         }
     }

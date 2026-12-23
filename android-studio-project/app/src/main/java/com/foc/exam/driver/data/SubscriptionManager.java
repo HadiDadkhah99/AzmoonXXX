@@ -602,13 +602,13 @@ public class SubscriptionManager {
         }
         long safeSeconds = Math.max(0L, (long) wallet.credit);
         this.serverStatusLoaded = true;
-        this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
 
         if (wallet.activePlan != null) {
             this.subscribed = true;
             this.serverTrialActive = false;
             this.serverTrialUnlimited = false;
             this.serverCreditSeconds = safeSeconds;
+            this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
             this.activeSubscriptionName = wallet.activePlan.title != null
                     ? wallet.activePlan.title.trim()
                     : "";
@@ -620,10 +620,14 @@ public class SubscriptionManager {
             this.activeSubscriptionName = "";
             this.activeSubscriptionDescription = "";
             if (this.serverTrialActive) {
-                this.serverCreditSeconds = safeSeconds;
-                this.serverTrialUnlimited = (safeSeconds == 0L);
+                if (safeSeconds > 0L) {
+                    this.serverCreditSeconds = safeSeconds;
+                    this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
+                    this.serverTrialUnlimited = false;
+                }
             } else {
                 this.serverCreditSeconds = 0L;
+                this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
                 this.serverTrialUnlimited = false;
             }
         }

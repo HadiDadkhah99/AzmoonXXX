@@ -188,6 +188,35 @@ public class SplashActivity extends AppCompatActivity {
             storage.setUser(username.isEmpty() ? null : username);
 
             subscriptionManager.applyServerUserStatus(response.isTrialActive, response.credit);
+            loadMyCredit();
+        }, error -> {
+            isChecking = false;
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                return;
+            }
+            showErrorState(getString(R.string.err));
+        });
+    }
+
+    private void loadMyCredit() {
+        if (hasNavigated || isFinishing() || isDestroyed()) {
+            isChecking = false;
+            return;
+        }
+        ApiService.init(this).getMyCredit(response -> {
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                isChecking = false;
+                return;
+            }
+            if (response == null || !response.status) {
+                isChecking = false;
+                String msg = (response != null && response.message != null && !response.message.trim().isEmpty())
+                        ? response.message.trim()
+                        : getString(R.string.err);
+                showErrorState(msg);
+                return;
+            }
+            subscriptionManager.applyWalletModel(response);
             isChecking = false;
             proceedAfterMinDuration();
         }, error -> {
