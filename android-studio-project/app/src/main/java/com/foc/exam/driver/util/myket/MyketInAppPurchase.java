@@ -146,6 +146,10 @@ public class MyketInAppPurchase {
             return;
         }
         try {
+            String savedUser = AppStorage.instance(activity).getUser();
+            String developerPayload = (savedUser != null && !savedUser.trim().isEmpty())
+                    ? savedUser.trim()
+                    : AppUtil.getAndroidID(activity);
             mHelper.launchPurchaseFlow(activity, sku, (result, info) -> {
                 if (mHelper == null || !isActivityAlive()) {
                     disposePayment();
@@ -160,7 +164,7 @@ public class MyketInAppPurchase {
 
                 // ابتدا مصرف خرید در مایکت و سپس ارسال اطلاعات به سرور (goSecondPayment).
                 consumeProduct(info, activePlanTitle);
-            }, AppStorage.instance(activity).getUser() == null ? AppUtil.getAndroidID(activity) : AppStorage.instance(activity).getUser());
+            }, developerPayload);
         } catch (Exception e) {
             Log.e(TAG, "launchPurchaseFlow failed", e);
             disposePayment();
