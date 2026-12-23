@@ -80,15 +80,14 @@ public class MainObservableViewModel extends BaseObservable {
         String newTitle;
         String newSubtitle;
         if (newSubscribed) {
-            newBadgeText = appContext.getString(R.string.sub_badge_active);
-            String serverPlanName = subscriptionManager.getActiveSubscriptionName();
-            if (!serverPlanName.isEmpty()) {
-                newTitle = serverPlanName.contains("فعال")
-                        ? serverPlanName
-                        : appContext.getString(R.string.sub_card_title_named_active_fmt, serverPlanName);
-            } else {
-                newTitle = appContext.getString(R.string.sub_card_title_active);
-            }
+            String serverPlanTitle = subscriptionManager.getActiveSubscriptionName();
+            String serverPlanDesc = subscriptionManager.getActiveSubscriptionDescription();
+            newBadgeText = !serverPlanTitle.isEmpty()
+                    ? serverPlanTitle
+                    : appContext.getString(R.string.sub_badge_active);
+            newTitle = !serverPlanDesc.isEmpty()
+                    ? serverPlanDesc
+                    : appContext.getString(R.string.sub_card_title_active);
             newSubtitle = subscriptionManager.getFormattedRemainingSubscription();
         } else if (newTrialActive) {
             if (subscriptionManager.isServerTrialUnlimited()) {

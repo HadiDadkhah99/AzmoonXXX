@@ -27,6 +27,7 @@ import java.util.Locale;
  */
 public class SubscriptionManager {
     private static final long MAX_TRIAL_DURATION_SECONDS = 3650L * 24L * 60L * 60L;
+    private static final long ONE_YEAR_MILLIS = 365L * 24L * 60L * 60L * 1000L;
     public static final int FREE_SIGNS_PREVIEW_LIMIT = 10;
 
     private static final long CLOCK_ROLLBACK_TOLERANCE_MS = 2L * 60L * 1000L;
@@ -107,6 +108,8 @@ public class SubscriptionManager {
     private long serverCreditAnchorElapsedMs = 0L;
     @NonNull
     private String activeSubscriptionName = "";
+    @NonNull
+    private String activeSubscriptionDescription = "";
     private List<SubscriptionPlan> cachedPlans = Collections.emptyList();
     private boolean plansLoaded = false;
     private long trialDurationSeconds = 0L;
@@ -169,6 +172,11 @@ public class SubscriptionManager {
         return isSubscribed() ? activeSubscriptionName : "";
     }
 
+    @NonNull
+    public synchronized String getActiveSubscriptionDescription() {
+        return isSubscribed() ? activeSubscriptionDescription : "";
+    }
+
     public synchronized void activateSubscription() {
         activateSubscription(null);
     }
@@ -181,6 +189,7 @@ public class SubscriptionManager {
         this.serverCreditSeconds = 0L;
         this.serverCreditAnchorElapsedMs = 0L;
         this.activeSubscriptionName = subscriptionName != null ? subscriptionName.trim() : "";
+        this.activeSubscriptionDescription = "";
     }
 
     public synchronized void clearSubscription() {
@@ -192,6 +201,7 @@ public class SubscriptionManager {
         this.serverCreditAnchorElapsedMs = 0L;
         this.trialDurationSeconds = 0L;
         this.activeSubscriptionName = "";
+        this.activeSubscriptionDescription = "";
         this.cachedPlans = Collections.emptyList();
         this.plansLoaded = false;
     }
@@ -210,6 +220,7 @@ public class SubscriptionManager {
         if (isTrialActive) {
             this.subscribed = false;
             this.activeSubscriptionName = "";
+            this.activeSubscriptionDescription = "";
             this.serverTrialActive = true;
             this.serverTrialUnlimited = (safeSeconds == 0L);
             if (safeSeconds > 0L) {
@@ -233,6 +244,7 @@ public class SubscriptionManager {
             this.subscribed = (safeSeconds > 0L);
             if (!this.subscribed) {
                 this.activeSubscriptionName = "";
+                this.activeSubscriptionDescription = "";
             }
             prefs.edit()
                     .putBoolean(KEY_TRIAL_ALLOWED, false)
@@ -449,6 +461,9 @@ public class SubscriptionManager {
             }
             return appContext.getString(R.string.sub_trial_expired_short);
         }
+        if (remainingMs > ONE_YEAR_MILLIS) {
+            return "";
+        }
         return formatRemainingText(
                 remainingMs,
                 R.string.sub_trial_remaining_dh_fmt,
@@ -463,8 +478,8 @@ public class SubscriptionManager {
     @NonNull
     public String getFormattedRemainingSubscription() {
         long remainingMs = getRemainingSubscriptionMillis();
-        if (remainingMs <= 0L) {
-            return appContext.getString(R.string.sub_card_desc_active);
+        if (remainingMs <= 0L || remainingMs > ONE_YEAR_MILLIS) {
+            return "";
         }
         return formatRemainingText(
                 remainingMs,
@@ -597,9 +612,13 @@ public class SubscriptionManager {
             this.activeSubscriptionName = wallet.activePlan.title != null
                     ? wallet.activePlan.title.trim()
                     : "";
+            this.activeSubscriptionDescription = wallet.activePlan.description != null
+                    ? wallet.activePlan.description.trim()
+                    : "";
         } else {
             this.subscribed = false;
             this.activeSubscriptionName = "";
+            this.activeSubscriptionDescription = "";
             if (this.serverTrialActive) {
                 this.serverCreditSeconds = safeSeconds;
                 this.serverTrialUnlimited = (safeSeconds == 0L);

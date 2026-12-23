@@ -295,7 +295,8 @@
                             android:lineSpacingMultiplier="1.2"
                             android:text="@{vm.subscriptionSubtitle}"
                             android:textColor="@color/text_secondary"
-                            android:textSize="11sp" />
+                            android:textSize="11sp"
+                            android:visibility="@{vm.subscriptionSubtitle == null || vm.subscriptionSubtitle.isEmpty() ? View.GONE : View.VISIBLE}" />
                     </LinearLayout>
 
                     <androidx.appcompat.widget.AppCompatButton
