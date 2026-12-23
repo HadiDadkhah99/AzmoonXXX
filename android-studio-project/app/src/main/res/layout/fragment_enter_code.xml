@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layout>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data class="EnterCodeBinding">
 
         <import type="android.view.View" />
+
+        <import type="com.foc.exam.driver.util.AppUtil" />
 
         <variable
             name="viewModel"
@@ -11,241 +15,453 @@
 
     </data>
 
-    <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        xmlns:tools="http://schemas.android.com/tools"
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/surface_bg"
+        android:clickable="true"
         android:focusable="auto"
         android:focusableInTouchMode="true"
         android:layoutDirection="ltr"
-        android:layout_height="match_parent"
-        android:layout_width="match_parent"
+        android:onClick="@{(v)->AppUtil.hideSoftInput(v)}"
         tools:context=".ui.fragment.EnterCodeFragment">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:background="@color/white"
+        <ScrollView
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_width="match_parent">
+            android:fillViewport="true"
+            android:layoutDirection="ltr"
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-
-            <FrameLayout
-                android:id="@+id/imageView4"
-                android:clickable="true"
-                android:focusable="true"
-                android:foreground="?attr/selectableItemBackground"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="48dp"
-                android:layout_width="wrap_content"
-                android:onClick="@{()->viewModel.backClick()}"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layoutDirection="ltr"
+                android:paddingBottom="24dp">
 
+                <!-- Curved Navy Gradient Header -->
+                <View
+                    android:id="@+id/headerBg"
+                    android:layout_width="0dp"
+                    android:layout_height="268dp"
+                    android:background="@drawable/bg_login_header"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:layout_height="32dp"
-                    android:layout_width="32dp"
-                    app:srcCompat="@drawable/ic_arrow_back"
-                    app:tint="@color/charcoal_2" />
-            </FrameLayout>
+                <!-- Subtle Decorative Soft Circles -->
+                <View
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:background="@drawable/bg_login_circle_soft"
+                    android:translationX="44dp"
+                    android:translationY="-48dp"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
-                android:id="@+id/textView9"
-                android:fontFamily="@font/yekanbold"
-                app:fontFamily="@font/yekanbold"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="24dp"
-                android:layout_marginTop="56dp"
-                android:layout_width="wrap_content"
-                android:text="@string/submit_phone_number"
-                android:textColor="@color/charcoal_2"
-                android:textSize="24dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/imageView4" />
+                <View
+                    android:layout_width="116dp"
+                    android:layout_height="116dp"
+                    android:background="@drawable/bg_login_circle_soft"
+                    android:translationX="-32dp"
+                    android:translationY="-12dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/headerBg"
+                    app:layout_constraintLeft_toLeftOf="parent" />
 
-            <TextView
-                android:id="@+id/textView10"
-                android:fontFamily="@font/yekan"
-                app:fontFamily="@font/yekan"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_width="wrap_content"
-                android:text="@string/enter_sent_code"
-                android:textColor="@color/charcoal_1"
-                app:layout_constraintEnd_toEndOf="@+id/textView9"
-                app:layout_constraintTop_toBottomOf="@+id/textView9" />
-
-            <RelativeLayout
-                android:id="@+id/linearLayout6"
-
-                android:layout_height="wrap_content"
-                android:layout_marginTop="56dp"
-                android:layout_width="wrap_content"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textView10">
-
-                <EditText
-                    android:id="@+id/etHiddenCode"
-                    attachTextWatcher="@{viewModel.enterCodeTextWatcher}"
-                    showHideSoftInput="@{viewModel.showKeyboardCodeEnter}"
-                    android:alpha="0"
-                    android:background="@drawable/shape_button_2"
-                    android:digits="0123456789"
+                <!-- Back Button -->
+                <FrameLayout
+                    android:id="@+id/imageView4"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="16dp"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_otp_back_btn"
+                    android:clickable="true"
                     android:focusable="true"
-                    android:focusableInTouchMode="true"
-                    android:inputType="number"
-                    android:layout_height="56dp"
-                    android:layout_width="1dp"
-                    android:maxLength="4"
-                    android:saveEnabled="false" />
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:onClick="@{()->viewModel.backClick()}"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
-                <LinearLayout
-                    android:id="@+id/lin_code"
-                    android:layout_centerInParent="true"
-                    android:layout_height="wrap_content"
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        app:srcCompat="@drawable/ic_arrow_back"
+                        app:tint="@color/white" />
+                </FrameLayout>
+
+                <!-- Verification Icon Badge -->
+                <FrameLayout
+                    android:id="@+id/otpBadge"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_marginTop="42dp"
+                    android:background="@drawable/bg_login_logo_badge"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        app:srcCompat="@drawable/ic_sms_verify" />
+                </FrameLayout>
+
+                <!-- Header Title -->
+                <TextView
+                    android:id="@+id/tvHeaderTitle"
                     android:layout_width="wrap_content"
-                    android:orientation="horizontal">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/yekanbold"
+                    android:text="@string/submit_phone_number"
+                    android:textColor="@color/white"
+                    android:textSize="22sp"
+                    app:fontFamily="@font/yekanbold"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/otpBadge" />
 
-                    <LinearLayout
+                <TextView
+                    android:id="@+id/tvHeaderSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/yekan"
+                    android:text="@string/enter_sent_code"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="12.5sp"
+                    app:fontFamily="@font/yekan"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvHeaderTitle" />
+
+                <!-- Floating Verification Card -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/otpCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginTop="28dp"
+                    android:layout_marginRight="20dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="8dp"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvHeaderSubtitle">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_width="56dp"
-                        android:orientation="vertical">
+                        android:layoutDirection="ltr"
+                        android:paddingLeft="20dp"
+                        android:paddingTop="26dp"
+                        android:paddingRight="20dp"
+                        android:paddingBottom="22dp">
 
                         <TextView
+                            android:id="@+id/textView9"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/yekanbold"
+                            android:text="@string/submit_phone_number"
+                            android:textColor="@color/text_primary"
+                            android:textSize="20sp"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/textView10"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/yekan"
+                            android:text="@string/enter_sent_code"
+                            android:textColor="@color/text_muted"
+                            android:textSize="12.5sp"
+                            app:fontFamily="@font/yekan"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textView9" />
+
+                        <!-- Phone Number Chip -->
+                        <TextView
+                            android:id="@+id/tvPhoneChip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_otp_phone_chip"
+                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            android:paddingLeft="14dp"
+                            android:paddingTop="5dp"
+                            android:paddingRight="14dp"
+                            android:paddingBottom="5dp"
+                            android:text="@{viewModel.displayNumber}"
+                            android:textColor="@color/blue_1"
+                            android:textDirection="ltr"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold"
+                            android:visibility="@{viewModel.displayNumber.isEmpty() ? View.GONE : View.VISIBLE}"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textView10"
+                            tools:text="+98 9120000000" />
+
+                        <!-- 4-Digit OTP Boxes -->
+                        <RelativeLayout
+                            android:id="@+id/linearLayout6"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="24dp"
+                            android:layoutDirection="ltr"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/tvPhoneChip">
+
+                            <EditText
+                                android:id="@+id/etHiddenCode"
+                                attachTextWatcher="@{viewModel.enterCodeTextWatcher}"
+                                showHideSoftInput="@{viewModel.showKeyboardCodeEnter}"
+                                android:layout_width="1dp"
+                                android:layout_height="56dp"
+                                android:alpha="0"
+                                android:background="@android:color/transparent"
+                                android:digits="0123456789"
+                                android:focusable="true"
+                                android:focusableInTouchMode="true"
+                                android:inputType="number"
+                                android:maxLength="4"
+                                android:saveEnabled="false" />
+
+                            <LinearLayout
+                                android:id="@+id/lin_code"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_centerInParent="true"
+                                android:layoutDirection="ltr"
+                                android:orientation="horizontal">
+
+                                <!-- Digit 1 -->
+                                <LinearLayout
+                                    android:layout_width="56dp"
+                                    android:layout_height="62dp"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_marginRight="6dp"
+                                    android:background="@drawable/bg_otp_box"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:onClick="@{()->viewModel.showKeyboard()}"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        android:gravity="center"
+                                        android:text="@{viewModel.enterCodeModel.s1}"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="26sp"
+                                        android:textStyle="bold"
+                                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        tools:text="4" />
+
+                                    <View
+                                        android:layout_width="24dp"
+                                        android:layout_height="3dp"
+                                        android:layout_marginBottom="8dp"
+                                        android:background="@{viewModel.enterCodeModel.text.length() >= 1 ? @drawable/shape_indicator_enter_code_active : @drawable/shape_indicator_enter_code}" />
+                                </LinearLayout>
+
+                                <!-- Digit 2 -->
+                                <LinearLayout
+                                    android:id="@+id/linearLayout2"
+                                    android:layout_width="56dp"
+                                    android:layout_height="62dp"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_marginRight="6dp"
+                                    android:background="@drawable/bg_otp_box"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:onClick="@{()->viewModel.showKeyboard()}"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        android:gravity="center"
+                                        android:text="@{viewModel.enterCodeModel.s2}"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="26sp"
+                                        android:textStyle="bold"
+                                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        tools:text="7" />
+
+                                    <View
+                                        android:layout_width="24dp"
+                                        android:layout_height="3dp"
+                                        android:layout_marginBottom="8dp"
+                                        android:background="@{viewModel.enterCodeModel.text.length() >= 2 ? @drawable/shape_indicator_enter_code_active : @drawable/shape_indicator_enter_code}" />
+                                </LinearLayout>
+
+                                <!-- Digit 3 -->
+                                <LinearLayout
+                                    android:layout_width="56dp"
+                                    android:layout_height="62dp"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_marginRight="6dp"
+                                    android:background="@drawable/bg_otp_box"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:onClick="@{()->viewModel.showKeyboard()}"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        android:gravity="center"
+                                        android:text="@{viewModel.enterCodeModel.s3}"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="26sp"
+                                        android:textStyle="bold"
+                                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num" />
+
+                                    <View
+                                        android:layout_width="24dp"
+                                        android:layout_height="3dp"
+                                        android:layout_marginBottom="8dp"
+                                        android:background="@{viewModel.enterCodeModel.text.length() >= 3 ? @drawable/shape_indicator_enter_code_active : @drawable/shape_indicator_enter_code}" />
+                                </LinearLayout>
+
+                                <!-- Digit 4 -->
+                                <LinearLayout
+                                    android:id="@+id/linearLayout3"
+                                    android:layout_width="56dp"
+                                    android:layout_height="62dp"
+                                    android:layout_marginLeft="6dp"
+                                    android:layout_marginRight="6dp"
+                                    android:background="@drawable/bg_otp_box"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:gravity="center"
+                                    android:onClick="@{()->viewModel.showKeyboard()}"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/textView11"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="0dp"
+                                        android:layout_weight="1"
+                                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                        android:gravity="center"
+                                        android:text="@{viewModel.enterCodeModel.s4}"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="26sp"
+                                        android:textStyle="bold"
+                                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num" />
+
+                                    <View
+                                        android:id="@+id/view5"
+                                        android:layout_width="24dp"
+                                        android:layout_height="3dp"
+                                        android:layout_marginBottom="8dp"
+                                        android:background="@{viewModel.enterCodeModel.text.length() >= 4 ? @drawable/shape_indicator_enter_code_active : @drawable/shape_indicator_enter_code}" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </RelativeLayout>
+
+                        <!-- Confirm Button -->
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/button2"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="26dp"
+                            android:background="@drawable/shape_button_login"
+                            android:fontFamily="@font/yekanbold"
+                            android:onClick="@{()->viewModel.confirmClick()}"
+                            android:text="@string/confirm"
+                            android:textColor="@color/white"
+                            android:textSize="15sp"
+                            android:visibility="@{viewModel.loadingEnterCode?View.INVISIBLE:View.VISIBLE}"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/linearLayout6" />
+
+                        <com.github.ybq.android.spinkit.SpinKitView
+                            android:id="@+id/spin_kit"
+                            style="@style/SpinKitView.Large.Circle"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:visibility="@{viewModel.loadingEnterCode?View.VISIBLE:View.INVISIBLE}"
+                            app:SpinKit_Color="@color/blue_1"
+                            app:layout_constraintBottom_toBottomOf="@+id/button2"
+                            app:layout_constraintLeft_toLeftOf="@+id/button2"
+                            app:layout_constraintRight_toRightOf="@+id/button2"
+                            app:layout_constraintTop_toTopOf="@+id/button2" />
+
+                        <!-- Edit Number Action -->
+                        <TextView
+                            android:id="@+id/tvEditNumber"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:background="?attr/selectableItemBackground"
                             android:clickable="true"
                             android:focusable="true"
-                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            android:gravity="center"
-                            android:layout_height="wrap_content"
-                            android:layout_width="match_parent"
-                            android:onClick="@{()->viewModel.showKeyboard()}"
-                            android:text="@{viewModel.enterCodeModel.s1}"
-                            android:textColor="@color/charcoal_2"
-                            android:textSize="32dp"
-                            android:textStyle="bold" />
+                            android:fontFamily="@font/yekanbold"
+                            android:onClick="@{()->viewModel.backClick()}"
+                            android:paddingLeft="10dp"
+                            android:paddingTop="6dp"
+                            android:paddingRight="10dp"
+                            android:paddingBottom="6dp"
+                            android:text="@string/otp_edit_number"
+                            android:textColor="@color/blue_1"
+                            android:textSize="13sp"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/button2" />
 
-                        <View
-                            android:background="@drawable/shape_indicator_enter_code"
-                            android:layout_height="4dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_width="match_parent" />
-                    </LinearLayout>
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </androidx.cardview.widget.CardView>
 
-                    <LinearLayout
-                        android:id="@+id/linearLayout2"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_width="56dp"
-                        android:orientation="vertical">
+                <!-- Subtle Footer Note -->
+                <TextView
+                    android:id="@+id/tvOtpFooter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="24dp"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginRight="24dp"
+                    android:fontFamily="@font/yekan"
+                    android:gravity="center"
+                    android:text="@string/otp_footer_note"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11.5sp"
+                    app:fontFamily="@font/yekan"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/otpCard"
+                    app:layout_constraintVertical_bias="1.0" />
 
-                        <TextView
-                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            android:gravity="center"
-                            android:layout_height="wrap_content"
-                            android:layout_width="match_parent"
-                            android:onClick="@{()->viewModel.showKeyboard()}"
-                            android:text="@{viewModel.enterCodeModel.s2}"
-                            android:textColor="@color/charcoal_2"
-                            android:textSize="32dp"
-                            android:textStyle="bold" />
-
-                        <View
-                            android:background="@drawable/shape_indicator_enter_code"
-                            android:layout_height="4dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_width="match_parent" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_width="56dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            android:gravity="center"
-                            android:layout_height="wrap_content"
-                            android:layout_width="match_parent"
-                            android:onClick="@{()->viewModel.showKeyboard()}"
-                            android:text="@{viewModel.enterCodeModel.s3}"
-                            android:textColor="@color/charcoal_2"
-                            android:textSize="32dp"
-                            android:textStyle="bold" />
-
-                        <View
-                            android:background="@drawable/shape_indicator_enter_code"
-                            android:layout_height="4dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_width="match_parent" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/linearLayout3"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_width="56dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/textView11"
-                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                            android:gravity="center"
-                            android:layout_height="wrap_content"
-                            android:layout_width="match_parent"
-                            android:onClick="@{()->viewModel.showKeyboard()}"
-                            android:text="@{viewModel.enterCodeModel.s4}"
-                            android:textColor="@color/charcoal_2"
-                            android:textSize="32dp"
-                            android:textStyle="bold" />
-
-                        <View
-                            android:id="@+id/view5"
-                            android:background="@drawable/shape_indicator_enter_code"
-                            android:layout_height="4dp"
-                            android:layout_marginTop="4dp"
-                            android:layout_width="match_parent" />
-                    </LinearLayout>
-                </LinearLayout>
-
-            </RelativeLayout>
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/button2"
-                android:background="@drawable/shape_button_2"
-                android:fontFamily="@font/yekanbold"
-                app:fontFamily="@font/yekanbold"
-                android:layout_height="45dp"
-                android:layout_marginTop="48dp"
-                android:layout_width="0dp"
-                android:onClick="@{()->viewModel.confirmClick()}"
-                android:text="@string/confirm"
-                android:textColor="@color/white"
-                app:layout_constraintEnd_toEndOf="@+id/linearLayout6"
-                app:layout_constraintStart_toStartOf="@+id/linearLayout6"
-                app:layout_constraintTop_toBottomOf="@+id/linearLayout6" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <com.github.ybq.android.spinkit.SpinKitView
-            android:id="@+id/spin_kit"
-            style="@style/SpinKitView.Large.Circle"
-            android:layout_gravity="center|bottom"
-            android:layout_height="32dp"
-            android:layout_marginBottom="16dp"
-            android:layout_width="32dp"
-            android:visibility="@{viewModel.loadingEnterCode?View.VISIBLE:View.INVISIBLE}"
-            app:SpinKit_Color="@color/charcoal_2" />
-
-
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </ScrollView>
     </FrameLayout>
-
 </layout>

@@ -149,6 +149,10 @@ public class EnterCodeVM extends BaseObservable {
         return enterCodeModel;
     }
 
+    public String getDisplayNumber() {
+        return number.isEmpty() ? "" : "+98 " + number;
+    }
+
     @Bindable
     public boolean isShowKeyboardCodeEnter() {
         return showKeyboardCodeEnter;

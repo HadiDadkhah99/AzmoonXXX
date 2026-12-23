@@ -306,6 +306,8 @@
     <string name="confirm">تایید</string>
     <string name="submit_phone_number" translatable="false">کد تایید</string>
     <string name="enter_sent_code" translatable="false">کد ارسال شده را وارد کنید</string>
+    <string name="otp_edit_number">ویرایش شماره همراه</string>
+    <string name="otp_footer_note">اگر کد را دریافت نکردید، شماره را بررسی و دوباره تلاش کنید</string>
     <string name="accept_privacy" translatable="false">قوانین و مقررات</string>
     <string name="accept_privacy_2" translatable="false">را می پذیرم</string>
     <string name="text_hint_captcha" translatable="false">کد تصویر</string>
