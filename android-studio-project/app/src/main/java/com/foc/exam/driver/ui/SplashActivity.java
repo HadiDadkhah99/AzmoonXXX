@@ -195,7 +195,6 @@ public class SplashActivity extends AppCompatActivity {
             String username = response.username != null ? response.username.trim() : "";
             storage.setUser(username.isEmpty() ? null : username);
 
-            subscriptionManager.applyServerUserStatus(response.isTrialActive, response.credit);
             loadMyCredit();
         }, error -> {
             isChecking = false;

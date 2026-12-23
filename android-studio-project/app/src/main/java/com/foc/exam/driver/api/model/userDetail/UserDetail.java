@@ -15,14 +15,6 @@ public class UserDetail {
     @SerializedName("token")
     public String token;
 
-    @SerializedName("credit")
-    public long credit;
-
-
-
-    @SerializedName("is_trial_active")
-    public boolean isTrialActive;
-
     @SerializedName("message")
     public String message="";
 

@@ -206,53 +206,6 @@ public class SubscriptionManager {
         this.plansLoaded = false;
     }
 
-    /**
-     * اعمال پاسخ دریافتی از سرور در اسپلش (فقط در حافظه موقت RAM):
-     * @param isTrialActive          آیا حالت تست برنامه فعال است؟ (اگر true باشد کاربر به کل برنامه دسترسی دارد)
-     * @param remainingCreditSeconds زمان باقی‌مانده از اعتبار/اشتراک یا تست بر حسب ثانیه
-     */
-    public synchronized void applyServerUserStatus(boolean isTrialActive, long remainingCreditSeconds) {
-        long safeSeconds = Math.max(0L, remainingCreditSeconds);
-        this.serverStatusLoaded = true;
-        this.serverCreditSeconds = safeSeconds;
-        this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
-
-        if (isTrialActive) {
-            this.subscribed = false;
-            this.activeSubscriptionName = "";
-            this.activeSubscriptionDescription = "";
-            this.serverTrialActive = true;
-            this.serverTrialUnlimited = (safeSeconds == 0L);
-            if (safeSeconds > 0L) {
-                long clamped = clampTrialDurationSeconds(safeSeconds);
-                this.trialDurationSeconds = clamped;
-                prefs.edit()
-                        .putBoolean(KEY_TRIAL_ALLOWED, true)
-                        .putLong(KEY_TRIAL_DURATION_SECONDS, clamped)
-                        .apply();
-            } else {
-                this.trialDurationSeconds = 0L;
-                prefs.edit()
-                        .putBoolean(KEY_TRIAL_ALLOWED, true)
-                        .remove(KEY_TRIAL_DURATION_SECONDS)
-                        .apply();
-            }
-        } else {
-            this.serverTrialActive = false;
-            this.serverTrialUnlimited = false;
-            this.trialDurationSeconds = 0L;
-            this.subscribed = (safeSeconds > 0L);
-            if (!this.subscribed) {
-                this.activeSubscriptionName = "";
-                this.activeSubscriptionDescription = "";
-            }
-            prefs.edit()
-                    .putBoolean(KEY_TRIAL_ALLOWED, false)
-                    .remove(KEY_TRIAL_DURATION_SECONDS)
-                    .apply();
-        }
-    }
-
     private long getRemainingServerCreditMillis() {
         if (!serverStatusLoaded || serverCreditSeconds <= 0L) {
             return 0L;
@@ -602,34 +555,56 @@ public class SubscriptionManager {
         }
         long safeSeconds = Math.max(0L, (long) wallet.credit);
         this.serverStatusLoaded = true;
+        this.serverCreditSeconds = safeSeconds;
+        this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
 
         if (wallet.activePlan != null) {
             this.subscribed = true;
             this.serverTrialActive = false;
             this.serverTrialUnlimited = false;
-            this.serverCreditSeconds = safeSeconds;
-            this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
+            this.trialDurationSeconds = 0L;
             this.activeSubscriptionName = wallet.activePlan.title != null
                     ? wallet.activePlan.title.trim()
                     : "";
             this.activeSubscriptionDescription = wallet.activePlan.description != null
                     ? wallet.activePlan.description.trim()
                     : "";
-        } else {
+            prefs.edit()
+                    .putBoolean(KEY_TRIAL_ALLOWED, false)
+                    .remove(KEY_TRIAL_DURATION_SECONDS)
+                    .apply();
+        } else if (wallet.isTrialActive) {
             this.subscribed = false;
             this.activeSubscriptionName = "";
             this.activeSubscriptionDescription = "";
-            if (this.serverTrialActive) {
-                if (safeSeconds > 0L) {
-                    this.serverCreditSeconds = safeSeconds;
-                    this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
-                    this.serverTrialUnlimited = false;
-                }
+            this.serverTrialActive = true;
+            this.serverTrialUnlimited = (safeSeconds == 0L);
+            if (safeSeconds > 0L) {
+                long clamped = clampTrialDurationSeconds(safeSeconds);
+                this.trialDurationSeconds = clamped;
+                prefs.edit()
+                        .putBoolean(KEY_TRIAL_ALLOWED, true)
+                        .putLong(KEY_TRIAL_DURATION_SECONDS, clamped)
+                        .apply();
             } else {
-                this.serverCreditSeconds = 0L;
-                this.serverCreditAnchorElapsedMs = SystemClock.elapsedRealtime();
-                this.serverTrialUnlimited = false;
+                this.trialDurationSeconds = 0L;
+                prefs.edit()
+                        .putBoolean(KEY_TRIAL_ALLOWED, true)
+                        .remove(KEY_TRIAL_DURATION_SECONDS)
+                        .apply();
             }
+        } else {
+            this.subscribed = false;
+            this.serverTrialActive = false;
+            this.serverTrialUnlimited = false;
+            this.trialDurationSeconds = 0L;
+            this.serverCreditSeconds = 0L;
+            this.activeSubscriptionName = "";
+            this.activeSubscriptionDescription = "";
+            prefs.edit()
+                    .putBoolean(KEY_TRIAL_ALLOWED, false)
+                    .remove(KEY_TRIAL_DURATION_SECONDS)
+                    .apply();
         }
 
         List<SubscriptionPlan> plans = new ArrayList<>();
