@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">آیین‌ران</string>
+    <string name="app_name">آیین نامه رانندگی</string>
 
     <!-- Bottom Tabs & Topbar Titles -->
     <string name="tab_exam">آزمون</string>
@@ -197,7 +197,7 @@
     <string name="sub_trial_remaining_m_fmt">%1$s دقیقه باقی‌مانده از دسترسی رایگان</string>
     <string name="sub_trial_remaining_s_fmt">%1$s ثانیه باقی‌مانده از دسترسی رایگان</string>
     <string name="sub_trial_unlimited_active">دسترسی آزمایشی به تمام امکانات برنامه فعال است</string>
-    <string name="sub_trial_expired_short">مهلت استفاده رایگان تمام شده است</string>
+    <string name="sub_trial_expired_short">مهلت استفاده تمام شده است</string>
     <string name="sub_trial_expired_short_fmt">مهلت %1$s تمام شده است</string>
     <string name="sub_active_remaining_dh_fmt">%1$s روز و %2$s ساعت باقی‌مانده از اشتراک</string>
     <string name="sub_active_remaining_d_fmt">%1$s روز باقی‌مانده از اشتراک</string>
@@ -213,7 +213,7 @@
     <string name="sub_activated_plan_toast_fmt">%1$s با موفقیت فعال شد!</string>
 
     <string name="sub_sheet_badge">انتخاب طرح اشتراک</string>
-    <string name="sub_sheet_title">خرید اشتراک ویژه آیین‌ران</string>
+    <string name="sub_sheet_title">خرید اشتراک ویژه آیین نامه رانندگی</string>
     <string name="sub_sheet_subtitle">با انتخاب یکی از بسته‌های زیر، دسترسی شما به تمام آزمون‌ها، بازی رانندگی و تابلوها بلافاصله فعال می‌شود.</string>
     <string name="sub_plan_recommended_badge">به‌صرفه‌ترین</string>
     <string name="sub_sheet_cancel">انصراف</string>
@@ -225,7 +225,7 @@
     <string name="sub_welcome_body">از هم‌اکنون تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان مهلت رایگان، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
     <string name="sub_welcome_body_fmt">از هم‌اکنون به مدت %1$s تمامی امکانات برنامه شامل آزمون‌های آیین‌نامه، بازی رانندگی سه بعدی، تست‌های موضوعی و تمام تابلوهای راهنمایی به‌صورت کاملاً رایگان در دسترس شماست.\n\nپس از پایان %1$s، برای استفاده از آزمون‌ها، بازی و مشاهده تمام تابلوها می‌توانید اشتراک تهیه کنید.</string>
     <string name="sub_welcome_pill">هدیه نصب اول</string>
-    <string name="sub_welcome_subtitle">از همین لحظه تمام امکانات آیین‌ران برای شما فعال است:</string>
+    <string name="sub_welcome_subtitle">از همین لحظه تمام امکانات آیین نامه رانندگی برای شما فعال است:</string>
     <string name="sub_welcome_feat_exam">آزمون‌های آیین‌نامه</string>
     <string name="sub_welcome_feat_game">بازی رانندگی سه‌بعدی</string>
     <string name="sub_welcome_feat_topics">تست‌های موضوعی</string>
@@ -290,7 +290,7 @@
     <string name="splash_error_network">لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="splash_btn_retry">تلاش مجدد</string>
     <string name="splash_version_fmt">نسخه %1$s</string>
-    <string name="cd_splash_logo">لوگوی آیین‌ران</string>
+    <string name="cd_splash_logo">لوگوی آیین نامه رانندگی</string>
     <string name="sub_plan_price_toman_fmt">%1$s تومان</string>
     <string name="sub_sheet_empty_plans">در حال حاضر طرح اشتراکی برای نمایش وجود ندارد.</string>
 
