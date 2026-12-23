@@ -171,7 +171,7 @@ public final class HandbookDownloadHelper {
                                     final long cur = downloaded;
                                     mainHandler.post(() -> {
                                         if (!dialog.isShowing() || cancelled.get()) return;
-                                        tvSubtitle.setText(HandbookStorage.HANDBOOK_URL);
+                                        tvSubtitle.setText(R.string.pdf_download_in_progress);
                                         if (knownTotal > 0) {
                                             int pct = Math.min(100, Math.max(0, (int) ((cur * 100L) / knownTotal)));
                                             progressBar.setIndeterminate(false);

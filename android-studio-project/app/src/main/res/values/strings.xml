@@ -256,6 +256,7 @@
     <string name="pdf_download_badge">کتاب آیین‌نامه رانندگی</string>
     <string name="pdf_download_title">در حال دانلود کتاب آیین‌نامه…</string>
     <string name="pdf_download_preparing">در حال اتصال به سرور…</string>
+    <string name="pdf_download_in_progress">لطفاً تا پایان دریافت فایل شکیبا باشید…</string>
     <string name="pdf_download_percent_fmt">%1$s٪</string>
     <string name="pdf_download_size_fmt">%1$s از %2$s مگابایت</string>
     <string name="pdf_download_size_unknown_fmt">%1$s مگابایت دریافت شده</string>
