@@ -9,8 +9,10 @@ import androidx.annotation.Nullable;
 
 import com.foc.exam.driver.BuildConfig;
 import com.foc.exam.driver.R;
+import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.api.model.wallet.SkuModel;
 import com.foc.exam.driver.ui.view.LoadingDialog;
+import com.foc.exam.driver.util.AppStorage;
 import com.foc.exam.driver.util.AppUtil;
 
 import org.greenrobot.eventbus.EventBus;
@@ -64,8 +66,24 @@ public class MyketInAppPurchase {
         goToPurchase(sku, null);
     }
 
+    public boolean isPurchasing() {
+        return isPurchasing;
+    }
+
     public void goToPurchase(@Nullable String sku, @Nullable String planTitle) {
         if (!isActivityAlive() || isPurchasing) {
+            return;
+        }
+        AppStorage storage = AppStorage.instance(activity);
+        if (storage.hasPendingPurchase()) {
+            disposeHelperOnly();
+            isPurchasing = true;
+            String pendingToken = storage.getPendingPurchaseToken();
+            String pendingSku = storage.getPendingProductId();
+            String pendingTitle = storage.getPendingPlanTitle();
+            activeSku = pendingSku;
+            activePlanTitle = pendingTitle.isEmpty() ? null : pendingTitle;
+            sendSecondPaymentToServer(pendingToken, pendingSku, activePlanTitle);
             return;
         }
         if (sku == null || sku.trim().isEmpty()) {
@@ -111,8 +129,8 @@ public class MyketInAppPurchase {
                         if (existingPurchase == null) {
                             purchaseProduct(targetSku);
                         } else {
-                            // خرید قبلی مصرف‌نشده: ابتدا با سرور تایید و سپس مصرف می‌شود.
-                            verifyAndConsumePurchase(existingPurchase);
+                            // خرید قبلی مصرف‌نشده: ابتدا مصرف و سپس وضعیت آن به سرور ارسال می‌شود.
+                            consumeProduct(existingPurchase, activePlanTitle);
                         }
                     });
                 } catch (Exception e) {
@@ -146,8 +164,8 @@ public class MyketInAppPurchase {
                     return;
                 }
 
-                // ابتدا تایید سمت سرور و سپس consume انجام می‌شود تا در صورت قطع اینترنت، خرید نسوزد.
-                verifyAndConsumePurchase(info);
+                // ابتدا مصرف خرید در مایکت و سپس ارسال اطلاعات به سرور (goSecondPayment).
+                consumeProduct(info, activePlanTitle);
             });
         } catch (Exception e) {
             Log.e(TAG, "launchPurchaseFlow failed", e);
@@ -156,45 +174,7 @@ public class MyketInAppPurchase {
         }
     }
 
-    /**
-     * تایید خرید با سرور اختصاصی قبل از consumeAsync.
-     * هشدار: پیش از انتشار نسخه نهایی حتماً تایید توکن با سرور خود را فعال کنید و
-     * فقط در صورت پاسخ موفق سرور، {@link #consumeProduct(Purchase, String, String)} را صدا بزنید.
-     */
-    private void verifyAndConsumePurchase(@NonNull Purchase purchase) {
-        showLoading();
-        /*
-        new ApiService(activity).goSecondPayment(purchase.getToken(), purchase.getSku(), response -> {
-            if (!isActivityAlive()) {
-                disposePayment();
-                return;
-            }
-            if (response == null) {
-                disposePayment();
-                showError(activity.getString(R.string.err));
-                return;
-            }
-            if (response.status) {
-                consumeProduct(purchase, activePlanTitle, response.getMessage());
-            } else {
-                disposePayment();
-                showError(response.getMessage());
-            }
-        }, error -> {
-            disposePayment();
-            showError(activity.getString(R.string.err));
-        });
-        */
-
-        // تا زمان اتصال وب‌سرویس تایید، مستقیماً مصرف و فعال‌سازی موقت انجام می‌شود تا لودینگ قفل نشود.
-        consumeProduct(purchase, activePlanTitle, null);
-    }
-
-    private void consumeProduct(
-            @NonNull Purchase info,
-            @Nullable String resolvedTitle,
-            @Nullable String serverMessage
-    ) {
+    private void consumeProduct(@NonNull Purchase info, @Nullable String resolvedTitle) {
         if (mHelper == null || !isActivityAlive()) {
             disposePayment();
             return;
@@ -207,17 +187,16 @@ public class MyketInAppPurchase {
                     return;
                 }
                 if (result != null && result.isSuccess()) {
-                    String sku = purchase != null ? purchase.getSku() : activeSku;
-                    disposePayment();
-                    String message;
-                    if (serverMessage != null && !serverMessage.trim().isEmpty()) {
-                        message = serverMessage.trim();
-                    } else if (resolvedTitle != null && !resolvedTitle.trim().isEmpty()) {
-                        message = activity.getString(R.string.sub_activated_plan_toast_fmt, resolvedTitle.trim());
-                    } else {
-                        message = activity.getString(R.string.sub_activated_toast);
-                    }
-                    showSuccess(sku, resolvedTitle, message);
+                    String purchaseToken = (purchase != null && purchase.getToken() != null && !purchase.getToken().trim().isEmpty())
+                            ? purchase.getToken()
+                            : info.getToken();
+                    String sku = (purchase != null && purchase.getSku() != null && !purchase.getSku().trim().isEmpty())
+                            ? purchase.getSku()
+                            : (info.getSku() != null && !info.getSku().trim().isEmpty() ? info.getSku() : activeSku);
+                    // ذخیره موقت توکن خرید مصرف‌شده تا در صورت قطع اینترنت، خرید از دست نرود.
+                    AppStorage.instance(activity).savePendingPurchase(purchaseToken, sku, resolvedTitle);
+                    disposeHelperOnly();
+                    sendSecondPaymentToServer(purchaseToken, sku, resolvedTitle);
                 } else {
                     disposePayment();
                     showError(activity.getString(R.string.err_payment_4));
@@ -228,6 +207,60 @@ public class MyketInAppPurchase {
             disposePayment();
             showError(activity.getString(R.string.err_payment_3));
         }
+    }
+
+    /**
+     * ارسال وضعیت خرید مصرف‌شده به سرور با goSecondPayment.
+     * در صورت قطع اینترنت یا پاسخ null، توکن در AppStorage باقی می‌ماند تا در تلاش بعدی یا اجرای مجدد ارسال شود.
+     */
+    private void sendSecondPaymentToServer(
+            @Nullable String purchaseToken,
+            @Nullable String sku,
+            @Nullable String resolvedTitle
+    ) {
+        if (!isActivityAlive()) {
+            disposePayment();
+            return;
+        }
+        showLoading();
+        ApiService.init(activity).goSecondPayment(purchaseToken, sku, response -> {
+            if (!isActivityAlive()) {
+                disposePayment();
+                return;
+            }
+            if (response == null) {
+                disposePayment();
+                showError(activity.getString(R.string.sub_pending_retry_err));
+                return;
+            }
+            AppStorage.instance(activity).clearPendingPurchase();
+            if (response.status) {
+                String serverMessage = response.getMessage();
+                disposePayment();
+                String message;
+                if (serverMessage != null && !serverMessage.trim().isEmpty()) {
+                    message = serverMessage.trim();
+                } else if (resolvedTitle != null && !resolvedTitle.trim().isEmpty()) {
+                    message = activity.getString(R.string.sub_activated_plan_toast_fmt, resolvedTitle.trim());
+                } else {
+                    message = activity.getString(R.string.sub_activated_toast);
+                }
+                showSuccess(sku, resolvedTitle, message);
+            } else {
+                String errMessage = response.getMessage();
+                disposePayment();
+                showError((errMessage != null && !errMessage.trim().isEmpty())
+                        ? errMessage.trim()
+                        : activity.getString(R.string.err));
+            }
+        }, error -> {
+            if (!isActivityAlive()) {
+                disposePayment();
+                return;
+            }
+            disposePayment();
+            showError(activity.getString(R.string.sub_pending_retry_err));
+        });
     }
 
     private void showLoading() {

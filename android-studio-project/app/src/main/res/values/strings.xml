@@ -211,6 +211,7 @@
     <string name="sub_btn_start_trial">متوجه شدم، شروع رایگان</string>
     <string name="sub_activated_toast">اشتراک ویژه با موفقیت فعال شد!</string>
     <string name="sub_activated_plan_toast_fmt">%1$s با موفقیت فعال شد!</string>
+    <string name="sub_pending_retry_err">خطا در ارتباط با سرور. اطلاعات خرید ذخیره شده است؛ پس از اتصال اینترنت دوباره تلاش کنید.</string>
 
     <string name="sub_sheet_badge">انتخاب طرح اشتراک</string>
     <string name="sub_sheet_title">خرید اشتراک ویژه آیین نامه رانندگی</string>

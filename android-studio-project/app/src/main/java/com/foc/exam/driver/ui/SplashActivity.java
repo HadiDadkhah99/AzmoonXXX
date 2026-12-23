@@ -195,13 +195,46 @@ public class SplashActivity extends AppCompatActivity {
             String username = response.username != null ? response.username.trim() : "";
             storage.setUser(username.isEmpty() ? null : username);
 
-            loadMyCredit();
+            syncPendingPurchaseThenLoadCredit();
         }, error -> {
             isChecking = false;
             if (isFinishing() || isDestroyed() || hasNavigated) {
                 return;
             }
             showErrorState(getString(R.string.err));
+        });
+    }
+
+    private void syncPendingPurchaseThenLoadCredit() {
+        if (hasNavigated || isFinishing() || isDestroyed()) {
+            isChecking = false;
+            return;
+        }
+        AppStorage storage = AppStorage.instance(this);
+        if (!storage.hasPendingPurchase()) {
+            loadMyCredit();
+            return;
+        }
+        String pendingToken = storage.getPendingPurchaseToken();
+        String pendingSku = storage.getPendingProductId();
+        ApiService.init(this).goSecondPayment(pendingToken, pendingSku, response -> {
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                isChecking = false;
+                return;
+            }
+            if (response == null) {
+                isChecking = false;
+                showErrorState(getString(R.string.sub_pending_retry_err));
+                return;
+            }
+            storage.clearPendingPurchase();
+            loadMyCredit();
+        }, error -> {
+            isChecking = false;
+            if (isFinishing() || isDestroyed() || hasNavigated) {
+                return;
+            }
+            showErrorState(getString(R.string.sub_pending_retry_err));
         });
     }
 

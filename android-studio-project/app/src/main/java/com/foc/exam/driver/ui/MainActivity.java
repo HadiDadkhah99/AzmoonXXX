@@ -315,12 +315,26 @@ public class MainActivity extends AppCompatActivity {
 
     private void handlePurchaseSuccess(@Nullable String planTitle) {
         if (isFinishing() || isDestroyed() || parallelBlocked) return;
-        subscriptionManager.activateSubscription(planTitle);
-        wasFullAccessActive = true;
-        stopTrialWatcher();
-        if (viewModel != null) {
-            viewModel.refreshSubscriptionState();
-        }
+        refreshMyCreditFromServer(new OnMyCreditListener() {
+            @Override
+            public void onMyCreditLoaded() {
+                if (isFinishing() || isDestroyed() || parallelBlocked) return;
+                if (viewModel != null) {
+                    viewModel.refreshSubscriptionState();
+                }
+            }
+
+            @Override
+            public void onMyCreditFailed(@NonNull String errorMessage) {
+                if (isFinishing() || isDestroyed() || parallelBlocked) return;
+                subscriptionManager.activateSubscription(planTitle);
+                wasFullAccessActive = true;
+                stopTrialWatcher();
+                if (viewModel != null) {
+                    viewModel.refreshSubscriptionState();
+                }
+            }
+        });
     }
 
     public void refreshMyCreditFromServer(@Nullable OnMyCreditListener listener) {
@@ -339,6 +353,37 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         isLoadingMyCredit = true;
+        AppStorage storage = AppStorage.instance(this);
+        if (storage.hasPendingPurchase() && (myketInAppPurchase == null || !myketInAppPurchase.isPurchasing())) {
+            String pendingToken = storage.getPendingPurchaseToken();
+            String pendingSku = storage.getPendingProductId();
+            ApiService.init(this).goSecondPayment(pendingToken, pendingSku, response -> {
+                if (isFinishing() || isDestroyed() || parallelBlocked) {
+                    isLoadingMyCredit = false;
+                    myCreditListeners.clear();
+                    return;
+                }
+                if (response == null) {
+                    isLoadingMyCredit = false;
+                    notifyMyCreditFailed(getString(R.string.sub_pending_retry_err));
+                    return;
+                }
+                storage.clearPendingPurchase();
+                fetchMyCreditInternal();
+            }, error -> {
+                isLoadingMyCredit = false;
+                if (isFinishing() || isDestroyed() || parallelBlocked) {
+                    myCreditListeners.clear();
+                    return;
+                }
+                notifyMyCreditFailed(getString(R.string.sub_pending_retry_err));
+            });
+            return;
+        }
+        fetchMyCreditInternal();
+    }
+
+    private void fetchMyCreditInternal() {
         ApiService.init(this).getMyCredit(response -> {
             isLoadingMyCredit = false;
             if (isFinishing() || isDestroyed() || parallelBlocked) {

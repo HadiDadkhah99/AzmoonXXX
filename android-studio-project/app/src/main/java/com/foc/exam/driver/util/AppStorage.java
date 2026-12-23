@@ -12,6 +12,9 @@ public class AppStorage {
     private static final String GUEST_LOGIN = "guest_login";
     private static final String USER = "user";
     private static final String ID = "id";
+    private static final String PENDING_PURCHASE_TOKEN = "pending_purchase_token";
+    private static final String PENDING_PRODUCT_ID = "pending_product_id";
+    private static final String PENDING_PLAN_TITLE = "pending_plan_title";
 
     public AppStorage(Context context) {
         sharedPreferences = context.getApplicationContext().getSharedPreferences(app_share, Context.MODE_PRIVATE);
@@ -85,5 +88,40 @@ public class AppStorage {
                 .putBoolean(GUEST_LOGIN, false)
                 .apply();
         return this;
+    }
+
+    public void savePendingPurchase(String purchaseToken, String productId, String planTitle) {
+        sharedPreferences.edit()
+                .putString(PENDING_PURCHASE_TOKEN, purchaseToken != null ? purchaseToken.trim() : "")
+                .putString(PENDING_PRODUCT_ID, productId != null ? productId.trim() : "")
+                .putString(PENDING_PLAN_TITLE, planTitle != null ? planTitle.trim() : "")
+                .commit();
+    }
+
+    public boolean hasPendingPurchase() {
+        return !getPendingPurchaseToken().isEmpty() && !getPendingProductId().isEmpty();
+    }
+
+    public String getPendingPurchaseToken() {
+        String value = sharedPreferences.getString(PENDING_PURCHASE_TOKEN, "");
+        return value != null ? value.trim() : "";
+    }
+
+    public String getPendingProductId() {
+        String value = sharedPreferences.getString(PENDING_PRODUCT_ID, "");
+        return value != null ? value.trim() : "";
+    }
+
+    public String getPendingPlanTitle() {
+        String value = sharedPreferences.getString(PENDING_PLAN_TITLE, "");
+        return value != null ? value.trim() : "";
+    }
+
+    public void clearPendingPurchase() {
+        sharedPreferences.edit()
+                .remove(PENDING_PURCHASE_TOKEN)
+                .remove(PENDING_PRODUCT_ID)
+                .remove(PENDING_PLAN_TITLE)
+                .commit();
     }
 }
