@@ -174,14 +174,14 @@
     <string name="sub_badge_active">اشتراک ویژه فعال</string>
     <string name="sub_badge_trial">دوره رایگان فعال</string>
     <string name="sub_badge_trial_fmt">%1$s رایگان فعال</string>
-    <string name="sub_badge_expired">پایان دوره رایگان</string>
+    <string name="sub_badge_expired">پایان مهلت</string>
     <string name="sub_card_title_active">اشتراک ویژه شما فعال است</string>
     <string name="sub_card_title_named_active_fmt">%1$s فعال است</string>
     <string name="sub_card_desc_active">دسترسی نامحدود به تمام آزمون‌ها، بازی سه بعدی و تمامی تابلوها</string>
     <string name="sub_card_title_trial">دوره رایگان نصب اول</string>
     <string name="sub_card_title_trial_fmt">دوره رایگان %1$s نصب اول</string>
-    <string name="sub_card_title_expired">مهلت استفاده رایگان به پایان رسید</string>
-    <string name="sub_card_title_expired_fmt">مهلت رایگان %1$s به پایان رسید</string>
+    <string name="sub_card_title_expired">مهلت استفاده به پایان رسید</string>
+    <string name="sub_card_title_expired_fmt">مهلت استفاده %1$s به پایان رسید</string>
     <string name="sub_card_desc_expired">برای ادامه استفاده از آزمون‌ها، بازی و نمایش تمام تابلوها اشتراک تهیه کنید.</string>
     <string name="duration_days_fmt">%1$s روز</string>
     <string name="duration_days_hours_fmt">%1$s روز و %2$s ساعت</string>
