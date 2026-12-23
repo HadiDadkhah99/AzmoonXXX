@@ -310,6 +310,9 @@
     <string name="accept_privacy_2" translatable="false">را می پذیرم</string>
     <string name="text_hint_captcha" translatable="false">کد تصویر</string>
     <string name="login_with_number" translatable="false">ورود با شماره همراه</string>
+    <string name="login_brand_subtitle">آموزش هوشمند و شبیه‌ساز آزمون آیین‌نامه</string>
+    <string name="login_subtitle">برای ادامه، شماره همراه خود را وارد کنید</string>
+    <string name="login_footer_note">کد تایید از طریق پیامک برای شما ارسال خواهد شد</string>
     <string name="next2" translatable="false">ورود</string>
     <string name="text_hint_number" translatable="false">شماره همراه : 9120000000</string>
     <string name="alert_fix_number" translatable="false">لطفا شماره همراه خود را به درستی وارد کنید</string>

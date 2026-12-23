@@ -45,6 +45,18 @@ public class EnterCodeFragment extends Fragment {
     }
 
     @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        if (binding == null) {
+            return;
+        }
+        binding.etHiddenCode.setText("");
+        if (viewModel != null) {
+            viewModel.resetCode();
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         if (viewModel != null) {
             viewModel.destroy();

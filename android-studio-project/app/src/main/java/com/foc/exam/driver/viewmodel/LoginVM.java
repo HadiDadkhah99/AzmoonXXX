@@ -203,6 +203,15 @@ public class LoginVM extends BaseObservable {
         return privacyAccepted;
     }
 
+    public void resetInputs() {
+        number = "";
+        captcha = "";
+        privacyAccepted = false;
+        loadingLogin = false;
+        notifyPropertyChanged(BR.privacyAccepted);
+        notifyPropertyChanged(BR.loadingLogin);
+    }
+
     public void nextClick(View v) {
         if (isInactive() || loadingLogin) {
             return;

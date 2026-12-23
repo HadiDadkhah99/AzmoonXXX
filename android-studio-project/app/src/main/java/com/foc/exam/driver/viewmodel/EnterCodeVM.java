@@ -178,6 +178,11 @@ public class EnterCodeVM extends BaseObservable {
         notifyPropertyChanged(BR.showKeyboardCodeEnter);
     }
 
+    public void resetCode() {
+        enterCodeModel.fix("");
+        notifyPropertyChanged(BR.enterCodeModel);
+    }
+
     /**
      * back
      */

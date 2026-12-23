@@ -17,380 +17,482 @@
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/surface_bg"
         android:clickable="true"
         android:focusable="true"
         android:layoutDirection="ltr"
         android:onClick="@{(v)->AppUtil.hideSoftInput(v)}"
         tools:context=".ui.fragment.LoginFragment">
 
-
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:fillViewport="true"
             android:layoutDirection="ltr"
-            android:visibility="visible">
+            android:overScrollMode="never"
+            android:scrollbars="none">
 
-            <View
-                android:id="@+id/view5"
-                android:layout_width="0dp"
-                android:layout_height="80dp"
-                android:background="@color/app_blue"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/view4" />
-
-            <View
-                android:id="@+id/view4"
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:background="@color/app_blue"
-                app:layout_constraintBottom_toBottomOf="@+id/imageView"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-
-            <ImageView
-                android:id="@+id/imageView"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:layout_marginTop="36dp"
-                android:adjustViewBounds="true"
-                android:contentDescription="@string/cd_splash_logo"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_splash_logo" />
-
-
-            <androidx.cardview.widget.CardView
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="16dp"
-                android:layout_marginTop="32dp"
-                android:layout_marginRight="16dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="6dp"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toRightOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/view4">
+                android:layoutDirection="ltr"
+                android:paddingBottom="24dp">
 
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layoutDirection="ltr">
+                <!-- Curved Navy Gradient Header -->
+                <View
+                    android:id="@+id/view4"
+                    android:layout_width="0dp"
+                    android:layout_height="268dp"
+                    android:background="@drawable/bg_login_header"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/textView49"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:fontFamily="@font/yekan"
-                        app:fontFamily="@font/yekan"
-                        android:foreground="@drawable/white_ripple"
-                        android:onClick="@{(v)->viewModel.clickPrivacy(v)}"
-                        android:text="@string/accept_privacy"
-                        android:textColor="@color/blue_1"
-                        app:layout_constraintRight_toRightOf="@+id/view18"
-                        app:layout_constraintTop_toBottomOf="@+id/view18" />
+                <!-- Subtle Decorative Soft Circles -->
+                <View
+                    android:layout_width="160dp"
+                    android:layout_height="160dp"
+                    android:background="@drawable/bg_login_circle_soft"
+                    android:translationX="44dp"
+                    android:translationY="-48dp"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-                    <TextView
-                        android:id="@+id/textView50"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginRight="4dp"
-                        android:fontFamily="@font/yekan"
-                        app:fontFamily="@font/yekan"
-                        android:text="@string/accept_privacy_2"
-                        android:textColor="@color/charcoal_2"
-                        app:layout_constraintRight_toLeftOf="@+id/textView49"
-                        app:layout_constraintTop_toTopOf="@+id/textView49" />
+                <View
+                    android:layout_width="116dp"
+                    android:layout_height="116dp"
+                    android:background="@drawable/bg_login_circle_soft"
+                    android:translationX="-32dp"
+                    android:translationY="-12dp"
+                    app:layout_constraintBottom_toBottomOf="@+id/view4"
+                    app:layout_constraintLeft_toLeftOf="parent" />
 
-
-                    <androidx.cardview.widget.CardView
-                        android:id="@+id/view18"
-                        android:layout_width="0dp"
-                        android:layout_height="45dp"
-                        android:layout_marginLeft="16dp"
-                        android:layout_marginTop="8dp"
-                        android:layout_marginRight="16dp"
-                        android:background="@drawable/shape_edit_text_1"
-                        app:cardCornerRadius="10dp"
-                        app:cardElevation="0dp"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/view3">
-
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layoutDirection="ltr">
-
-
-                            <ImageView
-                                android:id="@+id/imageView22"
-                                base64Image="@{viewModel.captchaBase64}"
-                                android:layout_width="110dp"
-                                android:layout_height="0dp"
-                                android:adjustViewBounds="true"
-                                android:scaleType="centerCrop"
-                                android:visibility="@{viewModel.captchaBase64==null||viewModel.captchaLoading?View.INVISIBLE:View.VISIBLE}"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintLeft_toLeftOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                tools:srcCompat="@drawable/test_captcha" />
-
-                            <ImageView
-                                android:id="@+id/imageView24"
-                                android:layout_width="64dp"
-                                android:layout_height="0dp"
-                                android:adjustViewBounds="true"
-                                android:alpha="0.75"
-                                android:padding="2dp"
-                                android:src="@drawable/ic_image_not_loaded"
-                                android:visibility="@{viewModel.captchaBase64==null&amp;&amp;!viewModel.captchaLoading?View.VISIBLE:View.INVISIBLE}"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintLeft_toLeftOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:tint="@color/charcoal_2" />
-
-                            <View
-                                android:id="@+id/view19"
-                                android:layout_width="0dp"
-                                android:layout_height="0dp"
-                                android:background="@drawable/shape_edit_text_1"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintLeft_toLeftOf="parent"
-                                app:layout_constraintRight_toRightOf="parent"
-                                app:layout_constraintTop_toTopOf="parent" />
-
-                            <EditText
-                                android:id="@+id/editTextPhone2"
-                                attachTextWatcher="@{viewModel.captchaTextWatcher}"
-                                android:layout_width="0dp"
-                                android:layout_height="0dp"
-                                android:layout_marginLeft="16dp"
-                                android:layout_marginTop="2dp"
-                                android:layout_marginRight="8dp"
-                                android:layout_marginBottom="2dp"
-                                android:background="@color/white"
-                                android:digits="0123456789"
-                                android:ems="10"
-                                android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                                app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                                android:gravity="center|left"
-                                android:hint="@string/text_hint_captcha"
-                                android:imeOptions="actionDone"
-                                android:inputType="phone"
-                                android:maxLength="4"
-                                android:textColor="@color/charcoal_2"
-                                android:textCursorDrawable="@drawable/shape_edit_text_cursor"
-                                android:textDirection="firstStrong"
-                                android:textSize="16dp"
-                                android:textStyle="bold"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintLeft_toRightOf="@+id/imageView22"
-                                app:layout_constraintRight_toLeftOf="@+id/imageView23"
-                                app:layout_constraintTop_toTopOf="parent" />
-
-                            <ImageView
-                                android:id="@+id/imageView23"
-                                android:layout_width="wrap_content"
-                                android:layout_height="0dp"
-                                android:layout_margin="12dp"
-                                android:adjustViewBounds="true"
-                                android:clickable="true"
-                                android:focusable="true"
-                                android:foreground="@drawable/white_ripple"
-                                android:onClick="@{(v)->viewModel.refreshCaptcha(v)}"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintRight_toRightOf="@+id/view19"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:srcCompat="@drawable/ic_refresh"
-                                app:tint="@color/charcoal_2" />
-
-                            <com.airbnb.lottie.LottieAnimationView
-                                android:id="@+id/animationView"
-                                android:layout_width="64dp"
-                                android:layout_height="0dp"
-                                android:layout_marginVertical="5dp"
-                                android:scaleX="1.25"
-                                android:scaleY="1.25"
-                                android:visibility="@{viewModel.captchaLoading?View.VISIBLE:View.GONE}"
-                                app:layout_constraintBottom_toBottomOf="parent"
-                                app:layout_constraintLeft_toLeftOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:lottie_autoPlay="true"
-                                app:lottie_loop="true"
-                                app:lottie_rawRes="@raw/loading_captcha" />
-
-
-                        </androidx.constraintlayout.widget.ConstraintLayout>
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:id="@+id/textView5"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="32dp"
-                        android:fontFamily="@font/yekanbold"
-                        app:fontFamily="@font/yekanbold"
-                        android:text="@string/login_with_number"
-                        android:textColor="@color/charcoal_2"
-                        android:textSize="24dp"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <View
-                        android:id="@+id/view3"
-                        android:layout_width="0dp"
-                        android:layout_height="45dp"
-                        android:layout_marginLeft="16dp"
-                        android:layout_marginTop="32dp"
-                        android:layout_marginRight="16dp"
-                        android:background="@drawable/shape_edit_text_1"
-                        app:layout_constraintLeft_toLeftOf="parent"
-                        app:layout_constraintRight_toRightOf="parent"
-                        app:layout_constraintTop_toBottomOf="@+id/textView5" />
-
-                    <androidx.appcompat.widget.AppCompatButton
-                        android:id="@+id/button"
-                        android:layout_width="0dp"
-                        android:layout_height="45dp"
-                        android:layout_marginTop="24dp"
-                        android:layout_marginBottom="24dp"
-                        android:alpha="@{viewModel.privacyAccepted?1.0f:0.5f}"
-                        android:background="@drawable/shape_button_2"
-                        android:enabled="@{viewModel.privacyAccepted}"
-                        android:fontFamily="@font/yekanbold"
-                        app:fontFamily="@font/yekanbold"
-                        android:onClick="@{(v)->viewModel.nextClick(v)}"
-                        android:text="@string/next2"
-                        android:textColor="@color/white"
-                        android:visibility="@{viewModel.loadingLogin?View.INVISIBLE:View.VISIBLE}"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintHorizontal_bias="0.0"
-                        app:layout_constraintLeft_toLeftOf="@+id/view3"
-                        app:layout_constraintRight_toRightOf="@+id/view3"
-                        app:layout_constraintTop_toBottomOf="@+id/textView49" />
+                <!-- Logo Emblem -->
+                <FrameLayout
+                    android:id="@+id/logoBadge"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:layout_marginTop="36dp"
+                    android:background="@drawable/bg_login_logo_badge"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
                     <ImageView
-                        android:id="@+id/imageView2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="0dp"
-                        android:layout_marginLeft="16dp"
-                        android:layout_marginTop="14dp"
-                        android:layout_marginBottom="14dp"
+                        android:id="@+id/imageView"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_gravity="center"
                         android:adjustViewBounds="true"
-                        app:layout_constraintBottom_toBottomOf="@+id/view3"
-                        app:layout_constraintLeft_toLeftOf="@+id/view3"
-                        app:layout_constraintTop_toTopOf="@+id/view3"
-                        app:srcCompat="@drawable/ic_flag_iran" />
+                        android:contentDescription="@string/cd_splash_logo"
+                        app:srcCompat="@drawable/ic_splash_logo" />
+                </FrameLayout>
 
-                    <View
-                        android:id="@+id/view"
-                        android:layout_width="0.5dp"
-                        android:layout_height="0dp"
-                        android:background="@color/gray_1"
-                        app:layout_constraintBottom_toBottomOf="@+id/view3"
-                        app:layout_constraintLeft_toRightOf="@+id/imageView3"
-                        app:layout_constraintTop_toTopOf="@+id/view3" />
+                <!-- Brand Name & Tagline -->
+                <TextView
+                    android:id="@+id/tvBrandName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="@font/yekanbold"
+                    android:text="@string/app_name"
+                    android:textColor="@color/white"
+                    android:textSize="22sp"
+                    app:fontFamily="@font/yekanbold"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/logoBadge" />
 
-                    <ImageView
-                        android:id="@+id/imageView3"
-                        android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/tvBrandSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="@font/yekan"
+                    android:text="@string/login_brand_subtitle"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="12.5sp"
+                    app:fontFamily="@font/yekan"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvBrandName" />
+
+                <!-- Floating Login Card -->
+                <androidx.cardview.widget.CardView
+                    android:id="@+id/loginCard"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="20dp"
+                    android:layout_marginTop="28dp"
+                    android:layout_marginRight="20dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="8dp"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/tvBrandSubtitle">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="invisible"
-                        app:layout_constraintBottom_toBottomOf="@+id/view3"
-                        app:layout_constraintLeft_toRightOf="@+id/imageView2"
-                        app:layout_constraintTop_toTopOf="@+id/view3"
-                        app:srcCompat="@drawable/ic_arrow_drop_down"
-                        app:tint="@color/charcoal_2" />
+                        android:layoutDirection="ltr"
+                        android:paddingLeft="20dp"
+                        android:paddingTop="26dp"
+                        android:paddingRight="20dp"
+                        android:paddingBottom="24dp">
 
-                    <TextView
-                        android:id="@+id/textView6"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="16dp"
-                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                        android:text="+98"
-                        android:textColor="@color/charcoal_2"
-                        android:textDirection="ltr"
-                        android:textSize="16dp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@+id/view3"
-                        app:layout_constraintLeft_toRightOf="@+id/imageView3"
-                        app:layout_constraintTop_toTopOf="@+id/view3" />
+                        <!-- Card Title -->
+                        <TextView
+                            android:id="@+id/textView5"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/yekanbold"
+                            android:text="@string/login_with_number"
+                            android:textColor="@color/text_primary"
+                            android:textSize="20sp"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
 
-                    <EditText
-                        android:id="@+id/editTextPhone"
-                        attachTextWatcher="@{viewModel.enterNumberLoginTextWatcher}"
-                        android:layout_width="0dp"
-                        android:layout_height="0dp"
-                        android:layout_marginLeft="16dp"
-                        android:layout_marginTop="2dp"
-                        android:layout_marginRight="8dp"
-                        android:layout_marginBottom="2dp"
-                        android:background="@color/white"
-                        android:digits="0123456789"
-                        android:ems="10"
-                        android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                        app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
-                        android:gravity="center|left"
-                        android:hint="@string/text_hint_number"
-                        android:imeOptions="actionNext"
-                        android:inputType="phone"
-                        android:maxLength="10"
-                        android:textColor="@color/charcoal_2"
-                        android:textCursorDrawable="@drawable/shape_edit_text_cursor"
-                        android:textDirection="firstStrong"
-                        android:textSize="16dp"
-                        android:textStyle="bold"
-                        app:layout_constraintBottom_toBottomOf="@+id/view3"
-                        app:layout_constraintLeft_toRightOf="@+id/textView6"
-                        app:layout_constraintRight_toRightOf="@+id/view3"
-                        app:layout_constraintTop_toTopOf="@+id/view3" />
+                        <TextView
+                            android:id="@+id/tvLoginSubtitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:fontFamily="@font/yekan"
+                            android:text="@string/login_subtitle"
+                            android:textColor="@color/text_muted"
+                            android:textSize="12.5sp"
+                            app:fontFamily="@font/yekan"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textView5" />
 
-                    <com.github.ybq.android.spinkit.SpinKitView
-                        android:id="@+id/spin_kit"
-                        style="@style/SpinKitView.Large.Circle"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_gravity="center|bottom"
-                        android:visibility="@{viewModel.loadingLogin?View.VISIBLE:View.INVISIBLE}"
-                        app:SpinKit_Color="@color/charcoal_2"
-                        app:layout_constraintBottom_toBottomOf="@+id/button"
-                        app:layout_constraintLeft_toLeftOf="@+id/button"
-                        app:layout_constraintRight_toRightOf="@+id/button"
-                        app:layout_constraintTop_toTopOf="@+id/button" />
+                        <!-- Phone Input Container -->
+                        <View
+                            android:id="@+id/view3"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="24dp"
+                            android:background="@drawable/bg_login_input"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/tvLoginSubtitle" />
 
-                    <CheckBox
-                        android:id="@+id/checkBox"
-                        checkChangeListener="@{viewModel.checkedChangeListener}"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginRight="4dp"
-                        android:buttonTint="@color/charcoal_1"
-                        android:checked="false"
-                        android:minWidth="0dp"
-                        android:minHeight="0dp"
-                        app:layout_constraintBottom_toBottomOf="@+id/textView50"
-                        app:layout_constraintRight_toLeftOf="@+id/textView50"
-                        app:layout_constraintTop_toTopOf="@+id/textView50" />
+                        <ImageView
+                            android:id="@+id/imageView2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="0dp"
+                            android:layout_marginLeft="14dp"
+                            android:layout_marginTop="15dp"
+                            android:layout_marginBottom="15dp"
+                            android:adjustViewBounds="true"
+                            app:layout_constraintBottom_toBottomOf="@+id/view3"
+                            app:layout_constraintLeft_toLeftOf="@+id/view3"
+                            app:layout_constraintTop_toTopOf="@+id/view3"
+                            app:srcCompat="@drawable/ic_flag_iran" />
 
+                        <View
+                            android:id="@+id/view"
+                            android:layout_width="1dp"
+                            android:layout_height="22dp"
+                            android:layout_marginLeft="12dp"
+                            android:background="@color/border_card"
+                            app:layout_constraintBottom_toBottomOf="@+id/view3"
+                            app:layout_constraintLeft_toRightOf="@+id/imageView2"
+                            app:layout_constraintTop_toTopOf="@+id/view3" />
 
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                        <TextView
+                            android:id="@+id/textView6"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginLeft="12dp"
+                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            android:text="+98"
+                            android:textColor="@color/text_primary"
+                            android:textDirection="ltr"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:layout_constraintBottom_toBottomOf="@+id/view3"
+                            app:layout_constraintLeft_toRightOf="@+id/view"
+                            app:layout_constraintTop_toTopOf="@+id/view3" />
 
+                        <EditText
+                            android:id="@+id/editTextPhone"
+                            attachTextWatcher="@{viewModel.enterNumberLoginTextWatcher}"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:layout_marginLeft="10dp"
+                            android:layout_marginTop="2dp"
+                            android:layout_marginRight="12dp"
+                            android:layout_marginBottom="2dp"
+                            android:background="@android:color/transparent"
+                            android:digits="0123456789"
+                            android:ems="10"
+                            android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            android:gravity="center|left"
+                            android:hint="@string/text_hint_number"
+                            android:imeOptions="actionNext"
+                            android:inputType="phone"
+                            android:maxLength="10"
+                            android:saveEnabled="false"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/hint_color"
+                            android:textCursorDrawable="@drawable/shape_edit_text_cursor"
+                            android:textDirection="firstStrong"
+                            android:textSize="15sp"
+                            android:textStyle="bold"
+                            app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                            app:layout_constraintBottom_toBottomOf="@+id/view3"
+                            app:layout_constraintLeft_toRightOf="@+id/textView6"
+                            app:layout_constraintRight_toRightOf="@+id/view3"
+                            app:layout_constraintTop_toTopOf="@+id/view3" />
 
-            </androidx.cardview.widget.CardView>
+                        <!-- Captcha Input Card -->
+                        <androidx.cardview.widget.CardView
+                            android:id="@+id/view18"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="12dp"
+                            app:cardBackgroundColor="@color/surface_muted"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/view3">
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                            <androidx.constraintlayout.widget.ConstraintLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:layoutDirection="ltr">
 
+                                <ImageView
+                                    android:id="@+id/imageView22"
+                                    base64Image="@{viewModel.captchaBase64}"
+                                    android:layout_width="110dp"
+                                    android:layout_height="0dp"
+                                    android:adjustViewBounds="true"
+                                    android:background="@color/white"
+                                    android:scaleType="centerCrop"
+                                    android:visibility="@{viewModel.captchaBase64==null||viewModel.captchaLoading?View.INVISIBLE:View.VISIBLE}"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toLeftOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent"
+                                    tools:srcCompat="@drawable/test_captcha" />
 
+                                <ImageView
+                                    android:id="@+id/imageView24"
+                                    android:layout_width="110dp"
+                                    android:layout_height="0dp"
+                                    android:adjustViewBounds="true"
+                                    android:alpha="0.65"
+                                    android:background="@color/white"
+                                    android:padding="10dp"
+                                    android:src="@drawable/ic_image_not_loaded"
+                                    android:visibility="@{viewModel.captchaBase64==null&amp;&amp;!viewModel.captchaLoading?View.VISIBLE:View.INVISIBLE}"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toLeftOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent"
+                                    app:tint="@color/text_muted" />
+
+                                <com.airbnb.lottie.LottieAnimationView
+                                    android:id="@+id/animationView"
+                                    android:layout_width="64dp"
+                                    android:layout_height="0dp"
+                                    android:layout_marginLeft="23dp"
+                                    android:layout_marginTop="5dp"
+                                    android:layout_marginBottom="5dp"
+                                    android:scaleX="1.2"
+                                    android:scaleY="1.2"
+                                    android:visibility="@{viewModel.captchaLoading?View.VISIBLE:View.GONE}"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toLeftOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent"
+                                    app:lottie_autoPlay="true"
+                                    app:lottie_loop="true"
+                                    app:lottie_rawRes="@raw/loading_captcha" />
+
+                                <View
+                                    android:id="@+id/captchaDivider"
+                                    android:layout_width="1dp"
+                                    android:layout_height="0dp"
+                                    android:background="@color/border_card"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toRightOf="@+id/imageView22"
+                                    app:layout_constraintTop_toTopOf="parent" />
+
+                                <EditText
+                                    android:id="@+id/editTextPhone2"
+                                    attachTextWatcher="@{viewModel.captchaTextWatcher}"
+                                    android:layout_width="0dp"
+                                    android:layout_height="0dp"
+                                    android:layout_marginLeft="12dp"
+                                    android:layout_marginTop="2dp"
+                                    android:layout_marginRight="6dp"
+                                    android:layout_marginBottom="2dp"
+                                    android:background="@android:color/transparent"
+                                    android:digits="0123456789"
+                                    android:ems="10"
+                                    android:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                    android:gravity="center|left"
+                                    android:hint="@string/text_hint_captcha"
+                                    android:imeOptions="actionDone"
+                                    android:inputType="phone"
+                                    android:maxLength="4"
+                                    android:saveEnabled="false"
+                                    android:textColor="@color/text_primary"
+                                    android:textColorHint="@color/hint_color"
+                                    android:textCursorDrawable="@drawable/shape_edit_text_cursor"
+                                    android:textDirection="firstStrong"
+                                    android:textSize="15sp"
+                                    android:textStyle="bold"
+                                    app:fontFamily="@font/iran_yekan_reqular_mobile_fa_num"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toRightOf="@+id/captchaDivider"
+                                    app:layout_constraintRight_toLeftOf="@+id/imageView23"
+                                    app:layout_constraintTop_toTopOf="parent" />
+
+                                <ImageView
+                                    android:id="@+id/imageView23"
+                                    android:layout_width="36dp"
+                                    android:layout_height="36dp"
+                                    android:layout_marginRight="6dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:onClick="@{(v)->viewModel.refreshCaptcha(v)}"
+                                    android:padding="8dp"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintRight_toRightOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent"
+                                    app:srcCompat="@drawable/ic_refresh"
+                                    app:tint="@color/text_secondary" />
+
+                                <!-- Crisp Transparent Border Overlay -->
+                                <View
+                                    android:id="@+id/view19"
+                                    android:layout_width="0dp"
+                                    android:layout_height="0dp"
+                                    android:background="@drawable/bg_login_captcha_input"
+                                    android:clickable="false"
+                                    android:focusable="false"
+                                    app:layout_constraintBottom_toBottomOf="parent"
+                                    app:layout_constraintLeft_toLeftOf="parent"
+                                    app:layout_constraintRight_toRightOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent" />
+
+                            </androidx.constraintlayout.widget.ConstraintLayout>
+                        </androidx.cardview.widget.CardView>
+
+                        <!-- Privacy Acceptance Row -->
+                        <TextView
+                            android:id="@+id/textView49"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:fontFamily="@font/yekanbold"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:onClick="@{(v)->viewModel.clickPrivacy(v)}"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="2dp"
+                            android:text="@string/accept_privacy"
+                            android:textColor="@color/blue_1"
+                            android:textSize="13sp"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintRight_toRightOf="@+id/view18"
+                            app:layout_constraintTop_toBottomOf="@+id/view18" />
+
+                        <TextView
+                            android:id="@+id/textView50"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginRight="4dp"
+                            android:fontFamily="@font/yekan"
+                            android:paddingTop="2dp"
+                            android:paddingBottom="2dp"
+                            android:text="@string/accept_privacy_2"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            app:fontFamily="@font/yekan"
+                            app:layout_constraintRight_toLeftOf="@+id/textView49"
+                            app:layout_constraintTop_toTopOf="@+id/textView49" />
+
+                        <androidx.appcompat.widget.AppCompatCheckBox
+                            android:id="@+id/checkBox"
+                            checkChangeListener="@{viewModel.checkedChangeListener}"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_marginRight="8dp"
+                            android:background="@null"
+                            android:button="@drawable/selector_login_checkbox"
+                            android:checked="false"
+                            android:minWidth="0dp"
+                            android:minHeight="0dp"
+                            android:padding="0dp"
+                            android:saveEnabled="false"
+                            app:buttonTint="@null"
+                            app:layout_constraintBottom_toBottomOf="@+id/textView50"
+                            app:layout_constraintRight_toLeftOf="@+id/textView50"
+                            app:layout_constraintTop_toTopOf="@+id/textView50" />
+
+                        <!-- Primary Login Button -->
+                        <androidx.appcompat.widget.AppCompatButton
+                            android:id="@+id/button"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="24dp"
+                            android:alpha="@{viewModel.privacyAccepted?1.0f:0.45f}"
+                            android:background="@drawable/shape_button_login"
+                            android:enabled="@{viewModel.privacyAccepted}"
+                            android:fontFamily="@font/yekanbold"
+                            android:onClick="@{(v)->viewModel.nextClick(v)}"
+                            android:text="@string/next2"
+                            android:textColor="@color/white"
+                            android:textSize="15sp"
+                            android:visibility="@{viewModel.loadingLogin?View.INVISIBLE:View.VISIBLE}"
+                            app:fontFamily="@font/yekanbold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toBottomOf="@+id/textView49" />
+
+                        <com.github.ybq.android.spinkit.SpinKitView
+                            android:id="@+id/spin_kit"
+                            style="@style/SpinKitView.Large.Circle"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:visibility="@{viewModel.loadingLogin?View.VISIBLE:View.INVISIBLE}"
+                            app:SpinKit_Color="@color/blue_1"
+                            app:layout_constraintBottom_toBottomOf="@+id/button"
+                            app:layout_constraintLeft_toLeftOf="@+id/button"
+                            app:layout_constraintRight_toRightOf="@+id/button"
+                            app:layout_constraintTop_toTopOf="@+id/button" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </androidx.cardview.widget.CardView>
+
+                <!-- Subtle Footer Note -->
+                <TextView
+                    android:id="@+id/tvFooterNote"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:fontFamily="@font/yekan"
+                    android:text="@string/login_footer_note"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11.5sp"
+                    app:fontFamily="@font/yekan"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@+id/loginCard"
+                    app:layout_constraintVertical_bias="1.0" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </ScrollView>
     </FrameLayout>
-
 </layout>
