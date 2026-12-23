@@ -29,6 +29,7 @@
             android:name=".ui.StartActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.AeenRan.Start"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
