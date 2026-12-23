@@ -58,6 +58,6 @@
     </style>
 
     <style name="Theme.AeenRan.Start" parent="Theme.AeenRan">
-        <item name="android:layoutDirection">inherit</item>
+        <item name="android:layoutDirection">ltr</item>
     </style>
 </resources>

@@ -1,5 +1,6 @@
 package com.foc.exam.driver.ui;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,6 +28,7 @@ import com.foc.exam.driver.databinding.ActivityMainBinding;
 import com.foc.exam.driver.ui.fragment.GameWebViewFragment;
 import com.foc.exam.driver.ui.fragment.QuizFragment;
 import com.foc.exam.driver.util.AppStorage;
+import com.foc.exam.driver.util.AppUtil;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.myket.MyketInAppPurchase;
@@ -72,8 +74,14 @@ public class MainActivity extends AppCompatActivity {
 
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppUtil.lockLayoutDirection(newBase, true));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppUtil.applyWindowLayoutDirection(this, true);
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main);
         subscriptionManager = SubscriptionManager.getInstance(this);
         viewModel = new MainObservableViewModel(this);

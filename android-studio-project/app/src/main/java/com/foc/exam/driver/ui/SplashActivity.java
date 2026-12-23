@@ -1,5 +1,6 @@
 package com.foc.exam.driver.ui;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -18,6 +19,7 @@ import com.foc.exam.driver.R;
 import com.foc.exam.driver.api.ApiService;
 import com.foc.exam.driver.data.SubscriptionManager;
 import com.foc.exam.driver.util.AppStorage;
+import com.foc.exam.driver.util.AppUtil;
 import com.foc.exam.driver.util.DeviceSecurityHelper;
 import com.foc.exam.driver.util.EdgeToEdgeHelper;
 import com.foc.exam.driver.util.PersianFormat;
@@ -46,8 +48,14 @@ public class SplashActivity extends AppCompatActivity {
     private long checkStartedAtMs = 0L;
 
     @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(AppUtil.lockLayoutDirection(newBase, true));
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AppUtil.applyWindowLayoutDirection(this, true);
         setContentView(R.layout.activity_splash);
 
         splashRoot = findViewById(R.id.splashRoot);

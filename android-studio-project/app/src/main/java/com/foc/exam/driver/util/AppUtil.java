@@ -1,10 +1,14 @@
 package com.foc.exam.driver.util;
 
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.provider.Settings;
+
+import java.util.Locale;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -81,6 +85,24 @@ public class AppUtil {
         if (inputMethodManager != null) {
             inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
         }
+    }
+
+    public static Context lockLayoutDirection(Context base, boolean rtl) {
+        if (base == null) {
+            return null;
+        }
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.setLayoutDirection(rtl ? new Locale("fa") : Locale.ENGLISH);
+        return base.createConfigurationContext(config);
+    }
+
+    public static void applyWindowLayoutDirection(Activity activity, boolean rtl) {
+        if (activity == null || activity.getWindow() == null) {
+            return;
+        }
+        activity.getWindow().getDecorView().setLayoutDirection(
+                rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR
+        );
     }
 
 }
